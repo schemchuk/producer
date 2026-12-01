@@ -37,3 +37,29 @@ only when the previous channel is monetized and no earlier one has fallen below 
 - **Accounting later:** what the producer must record now (costs, income per channel) so
   accounting can start without a rewrite.
 - **Name and repo:** `producer`, public (`schemchuk/producer`), already decided.
+
+## Round 1 (2026-12-01)
+
+1. **Monetization gate.** Agreed: "reached" = accepted into the YouTube Partner Program with
+   ad revenue (the lower tier without ads does not count). "Fell below" = lost partner status,
+   or income below half of its best 3-month period for 3 months in a row. Views alone do not
+   count.
+2. **Who decides.** Agreed: his "так" for a new channel, any spending and anything with legal
+   risk. Everything else (titles, schedule, format, style choice for the director, stopping a
+   weak series) the producer does alone and reports in Telegram; he may roll back any action.
+3. **A new-channel proposal.** Agreed, one page: niche and language; 3-5 channels grown from
+   zero with their numbers; format and how we make it with our tools; path to monetization
+   and its timeline; legal check (rights, AI label, platform rules); risks and how we differ;
+   cost (0 EUR for now).
+4. **Watching YouTube.** Agreed: "fast from zero" = channel under 6 months old with 10k
+   subscribers or 1M views; any language, English first; a full scan weekly; a card per find
+   (what, how made, tools, growth rate, why it works). Added by him: it also collects
+   statistics and learns intensively for **at least one month** before the first proposal.
+   During that month it sends him only short messages: that it is working, and when it needs
+   him. After the month: a detailed report and the first channel proposal, then discussion.
+5. **Owner of record.** He, as a private person in Germany. A company is founded only once
+   there is steady income worthy of Germany.
+   Added by him: the producer uses the whole studio chain (director -> assembly -> postpilot,
+   up to publishing in social networks) and does not build its own copies: write once, reuse
+   a hundred times.
+6. **Director shared between the producer's channels and his projects:** not answered yet.
