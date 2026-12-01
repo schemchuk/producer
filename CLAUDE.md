@@ -3,8 +3,9 @@
 Read BRIEF.md (Volodymyr's intent), docs/studio-map.md (what the studio has now) and
 docs/STATUS.md (where we are) before anything else.
 
-The producer's judgement does not depend on the brain: its decisions about channels are not
-shaped by his words, his world or his style, and nobody but Volodymyr may influence them.
+The producer's judgement about its own channels does not depend on the brain: those decisions
+are not shaped by his words, his world or his style, and nobody but Volodymyr may influence
+them. On his own projects the brain is law (authenticity).
 Building the producer follows Volodymyr's rules for coding agents (decided 2026-12-01): they
 come into every Claude Code session from the brain plugin; agents without the plugin read
 `~/.local/share/brain/rules/*.md` at session start. This file holds project facts only; where
@@ -18,9 +19,10 @@ no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
 - `../director`: turns a script into a shot plan. The producer is one of its learning
   sources. Do not change it from this project; hand it findings through an agreed format.
 - `assembly` (not started): renders a shot plan into video. Link to the producer is open.
-- `../../hivewood`, `../../beekeeper-ai-integrator`: his own
-  world, not the producer's channels. They live as written; the producer may only
-  recommend improvements. Never change them from here.
+- `../../hivewood`, `../../beekeeper-ai-integrator`: his own projects, handed to the
+  producer (interview round 3). Brain is law there: never change his voice, world or heroes.
+  Work in them only after the producer's first own channel exists and he gives permission;
+  then only by each repo's own rules and gates, via branches and PRs.
 - `../../postpilot`: publishing and platform numbers. A likely data source for monitoring.
 - Accounting (future project, once there is income): the producer must leave room for it.
 - Public repository: craft only. Nothing personal and nothing from the private brain.

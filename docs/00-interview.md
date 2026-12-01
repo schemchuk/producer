@@ -100,3 +100,26 @@ He said the spec is too early. New intent, which changes BRIEF points 8-9:
 Open questions from this (round 3): which projects; how the brain-free judgement of BRIEF 8
 fits the authenticity condition; write access to his repos; whether his projects count in the
 one-channel-at-a-time gate; the folder and its repos; the list of human-only work.
+
+## Round 3 (2026-12-01)
+
+1. **His projects.** He hands over both Hivewood and the beekeeper factory. From now on he
+   plans no new projects himself: new projects come only from the producer.
+2. **Brain and authenticity.** Agreed, two modes. His projects: the brain is law (his words,
+   world, heroes, style); the producer decides growth (schedule, formats, titles, covers,
+   platforms) but never changes his voice or world; every piece passes an automatic
+   authenticity check against the brain before publishing; in doubt, it asks him. The
+   producer's own channels stay free of the brain.
+3. **His repos.** Agreed: the producer may change code and content there, only by each
+   repo's own rules and gates, through branches and PRs, one agent per checkout.
+4. **His channels and the gate.** His channels live independently of monetization until he
+   decides otherwise. Their own track; the producer may only improve them and does not
+   answer for their monetization. The hard rules (one at a time, monetization gate) apply
+   only to channels the producer creates.
+5. **When it takes over his projects.** Only after it has created its own first channel, and
+   only with his permission: it asks him, or waits for his direct instruction.
+6. **Folder and human-only work.** Agreed: `studio/channels/`, one repo per channel, created
+   after his "так" on the first proposal, private by default. He will advise on folder
+   grouping later. The producer keeps a "human only" list (his "так / ні", accounts and keys
+   in `.env`, identity and tax data, signatures and payments, his voice and face when a
+   project needs them) and does everything else itself.
