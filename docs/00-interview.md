@@ -123,3 +123,25 @@ one-channel-at-a-time gate; the folder and its repos; the list of human-only wor
    grouping later. The producer keeps a "human only" list (his "так / ні", accounts and keys
    in `.env`, identity and tax data, signatures and payments, his voice and face when a
    project needs them) and does everything else itself.
+
+## Summary (confirmed "так", 2026-12-01; gate 1 closed)
+
+1. The producer watches YouTube, learns, proposes, launches and grows channels to
+   monetization. New studio projects come only from it.
+2. Its channels: monetized = YPP with ads; fell = lost status or 3 months below half of the
+   best 3-month income. Next channel only when the previous is monetized and none fell.
+3. His projects (Hivewood, beekeeper): own track, independent of monetization; the producer
+   only improves them, after its first own channel and with his permission or instruction.
+4. Authenticity: on his projects the brain is law, automatic check before publishing, asks
+   in doubt. Its own channels are free in theme, language and style.
+5. Decisions: his "так" for a new channel, any spending, any legal risk; the rest alone,
+   reported in Telegram, any action can be rolled back.
+6. Law: official YouTube Data API only, no scraping against platform rules; owner of record
+   is he, a private person in Germany.
+7. Learning: one month of learning first (only "working" messages), then weekly from three
+   sources; lessons kept only if tests pass, rolled back with one command.
+8. Studio chain shared (director -> assembly -> postpilot), no copies; "how made" findings
+   go to the director in a format agreed in its repo.
+9. Accounting: per channel per month: costs, income, production time.
+10. Independence: own projects in `studio/channels/`, one private repo per channel, built
+    with Claude by the project rules; he does only "human only" work.
