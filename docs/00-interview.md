@@ -15,8 +15,15 @@ only when the previous channel is monetized and no earlier one has fallen below 
 - **Monetization gate:** which program and threshold counts as "reached" (YouTube Partner
   Program and its tiers, other platforms?), and what "fell below the level" means
   (lost status, falling views, falling income?) and over what period.
-- **The first channel:** is Hivewood the first channel the producer watches, or does the
-  producer pick the first one itself? What about the beekeeper factory?
+- **The first channel:** the producer picks its first channel itself (Hivewood and the
+  beekeeper factory are his world, not its channels). What must a recommendation for a new
+  channel contain before he says "так"?
+- **The legal limit:** how the producer proves a channel stays within the law (platform
+  rules, copyright, AI labelling, advertising, tax) before launch and while it runs; who
+  the channels' owner of record is.
+- **Independence from the brain:** its judgement is free of the brain; do the brain's rules
+  for coding agents still apply to building the producer, and may the director (which
+  learns from the producer) still be shared with his own projects?
 - **Who decides:** the producer recommends; does he approve each new channel, or only
   spending? How far may the producer act alone when "fixing" a channel (titles, schedule,
   format, style choice for the director)?

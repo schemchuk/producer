@@ -14,7 +14,7 @@ when a project is born, moves or changes its role.
  accounting   money in and out                                    (later, after income)
 ```
 
-Content projects use these layers: Hivewood (cartoon reels, the first consumer of the
+Content projects of his own world use these layers: Hivewood (cartoon reels, the first consumer of the
 director), the beekeeper factory (automation showcase, action / ad style). Moving Hivewood,
 the beekeeper factory, postpilot and the brain into `studio/` is a separate step after
 Hivewood reel 002 is released.
@@ -51,6 +51,10 @@ and how they make; feed the director; recommend new channel projects; monitor an
 channels it created; open the next project only when the previous channel is monetized and
 no earlier channel has fallen below its level. Open: the link to `assembly`, the data
 sources, and room for accounting.
+
+Its own channels: any theme, any language; its judgement is independent of the brain and
+answers only to him; the one hard limit is the law. Hivewood and the beekeeper factory are
+his world and not its channels: there it only recommends.
 
 ## Studio-wide constraints
 

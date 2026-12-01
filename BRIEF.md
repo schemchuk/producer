@@ -26,6 +26,20 @@ whether a channel works. That is the producer.
 7. **Accounting later.** Once there is income, a separate accounting project follows. Keep
    this in mind for scaling.
 
+## Independence and freedom (his words, 2026-12-01)
+
+8. **Its own judgement.** The producer works without the brain's limits: its decisions are
+   not shaped by the brain (his words, his world, his style). Nobody but Volodymyr may
+   influence its decisions.
+9. **His world stays his.** Hivewood (the gossip reels) and the beekeeper factory live as
+   already written. They are not the producer's channels; it may only recommend
+   improvements, if it wants to.
+10. **Free in theme.** Channels the producer is responsible for may have any theme, any
+    language and any other freedom.
+11. **One hard limit: the law.** Nothing its channels do may put him in legal trouble
+    (criminal or civil): platform rules, copyright, AI labelling, advertising and tax law
+    where he lives.
+
 ## Already fixed by the studio (from the director's interview)
 
 - All the firm's projects live under `~/VS_Code_projects/studio/`.
