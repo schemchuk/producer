@@ -15,9 +15,8 @@ when a project is born, moves or changes its role.
 ```
 
 Content projects of his own world use these layers: Hivewood (cartoon reels, the first consumer of the
-director), the beekeeper factory (automation showcase, action / ad style). Moving Hivewood,
-the beekeeper factory, postpilot and the brain into `studio/` is a separate step after
-Hivewood reel 002 is released.
+director), the beekeeper factory (automation showcase, action / ad style). Moving Hivewood, the beekeeper factory, postpilot and the brain into `studio/` was
+cancelled by Volodymyr on 2026-12-01; they stay where they are. He will set a different task.
 
 ## Director (where it is)
 

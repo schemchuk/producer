@@ -18,7 +18,7 @@ no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
 - `../director`: turns a script into a shot plan. The producer is one of its learning
   sources. Do not change it from this project; hand it findings through an agreed format.
 - `assembly` (not started): renders a shot plan into video. Link to the producer is open.
-- `../../hivewood` (to move to `../hivewood`), `../../beekeeper-ai-integrator`: his own
+- `../../hivewood`, `../../beekeeper-ai-integrator`: his own
   world, not the producer's channels. They live as written; the producer may only
   recommend improvements. Never change them from here.
 - `../../postpilot`: publishing and platform numbers. A likely data source for monitoring.
