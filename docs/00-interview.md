@@ -62,4 +62,26 @@ only when the previous channel is monetized and no earlier one has fallen below 
    Added by him: the producer uses the whole studio chain (director -> assembly -> postpilot,
    up to publishing in social networks) and does not build its own copies: write once, reuse
    a hundred times.
-6. **Director shared between the producer's channels and his projects:** not answered yet.
+6. **Director shared:** see round 2.
+
+## Round 2 (2026-12-01)
+
+6. **One director for all.** Yes: the same director serves his own projects and the
+   producer's channels. No duplicate tools.
+7. **Data on other channels.** Agreed: the official YouTube Data API (free quota), his key
+   in `.env` when the task starts; no scraping against platform rules; our own channels'
+   numbers from `postpilot`. Nothing criminal, ever. **First learning task of the producer:**
+   find every possible monitoring source that breaks no law.
+8. **Self-learning.** Agreed for now: weekly, three sources (market, our channels' numbers,
+   how past recommendations turned out); a lesson changes only knowledge files, is kept only
+   if all tests pass, rolls back with one command; a weekly short summary, during the
+   learning month only "working". **Second learning task:** find every possible way for the
+   producer to learn by itself.
+9. **Findings for the director.** Agreed: the "how made" part of each finding card goes to
+   a folder the director reads in its weekly learning; the format is agreed in the director
+   repo, not changed from here.
+10. **Records for accounting.** Agreed: per channel per month: costs, income (from
+    `postpilot`), production time. Costs include neural networks and subscriptions.
+    Open, for the accounting project: whether accounting may read his mailbox to find costs;
+    he waits for a recommendation.
+11. **Telegram.** He gives his personal bot.
