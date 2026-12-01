@@ -21,9 +21,9 @@ only when the previous channel is monetized and no earlier one has fallen below 
 - **The legal limit:** how the producer proves a channel stays within the law (platform
   rules, copyright, AI labelling, advertising, tax) before launch and while it runs; who
   the channels' owner of record is.
-- **Independence from the brain:** its judgement is free of the brain; do the brain's rules
-  for coding agents still apply to building the producer, and may the director (which
-  learns from the producer) still be shared with his own projects?
+- **Independence from the brain:** its judgement is free of the brain (the rules for coding
+  agents do apply to building it, decided 2026-12-01). May the director, which learns from
+  the producer, still be shared between its channels and his own projects?
 - **Who decides:** the producer recommends; does he approve each new channel, or only
   spending? How far may the producer act alone when "fixing" a channel (titles, schedule,
   format, style choice for the director)?

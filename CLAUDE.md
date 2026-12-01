@@ -5,8 +5,10 @@ docs/STATUS.md (where we are) before anything else.
 
 The producer's judgement does not depend on the brain: its decisions about channels are not
 shaped by his words, his world or his style, and nobody but Volodymyr may influence them.
-Whether the brain's rules for coding agents (gates, git, safety) apply to building this
-project is decided in the interview; until then they apply, and this file wins over them.
+Building the producer follows Volodymyr's rules for coding agents (decided 2026-12-01): they
+come into every Claude Code session from the brain plugin; agents without the plugin read
+`~/.local/share/brain/rules/*.md` at session start. This file holds project facts only; where
+it says more than those rules, this file wins.
 
 ## Process
 Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`). No code and
