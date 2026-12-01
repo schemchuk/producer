@@ -53,7 +53,8 @@ no earlier channel has fallen below its level. Open: the link to `assembly`, the
 sources, and room for accounting.
 
 Its own channels: any theme, any language; its judgement is independent of the brain and
-answers only to him; the one hard limit is the law. Hivewood and the beekeeper factory are
+answers only to him; the one hard limit is the law. It keeps learning by itself, like the director,
+but in its own field (what makes channels grow and earn). Hivewood and the beekeeper factory are
 his world and not its channels: there it only recommends.
 
 ## Studio-wide constraints

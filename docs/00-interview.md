@@ -29,6 +29,9 @@ only when the previous channel is monetized and no earlier one has fallen below 
   format, style choice for the director)?
 - **What "watching YouTube" means:** which niches and languages, how a "fast-growing from
   zero" channel is defined, how often, and what is kept from each find.
+- **Self-learning (a condition of its existence):** what it learns from (the market, its
+  own channels' numbers, how its past recommendations turned out), how often, how a lesson
+  is tested and rolled back, how he hears what it learned. Same guard as the director?
 - **Link to the director:** what a finding looks like when handed to the director's learning.
 - **Link to assembly and postpilot:** who owns platform numbers, who orders a render.
 - **Accounting later:** what the producer must record now (costs, income per channel) so

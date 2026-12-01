@@ -40,6 +40,12 @@ whether a channel works. That is the producer.
     (criminal or civil): platform rules, copyright, AI labelling, advertising and tax law
     where he lives.
 
+## Self-learning (his words, 2026-12-01)
+
+12. **A condition of its existence: it keeps learning by itself**, like the director, but in
+    its own field: what makes channels grow and earn, niches, formats, platform rules and
+    algorithms, and the results of its own channels and recommendations.
+
 ## Already fixed by the studio (from the director's interview)
 
 - All the firm's projects live under `~/VS_Code_projects/studio/`.
