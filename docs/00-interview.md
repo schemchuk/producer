@@ -85,3 +85,18 @@ only when the previous channel is monetized and no earlier one has fallen below 
     Open, for the accounting project: whether accounting may read his mailbox to find costs;
     he waits for a recommendation.
 11. **Telegram.** He gives his personal bot.
+
+## His additions before round 3 (2026-12-01)
+
+He said the spec is too early. New intent, which changes BRIEF points 8-9:
+
+- He is ready to hand **his own projects** to the producer, to lead them to success
+  together with Claude. **The one condition: keep his authenticity.**
+- In `studio/` the producer may create a folder for its own projects, once he allows it to
+  start the first one.
+- Maximum independence: projects are written with Claude by the rules for writing projects;
+  he gets only the work that cannot be done without a human.
+
+Open questions from this (round 3): which projects; how the brain-free judgement of BRIEF 8
+fits the authenticity condition; write access to his repos; whether his projects count in the
+one-channel-at-a-time gate; the folder and its repos; the list of human-only work.
