@@ -1,6 +1,6 @@
 # 01 — Spec
 
-Status: draft 2026-12-02, waiting for his "так".
+Status: confirmed by his "так" 2026-12-02 (gate 2 closed).
 
 What the producer does and why. No technology here: that is gate 3.
 Source: `BRIEF.md` and the confirmed summary in `docs/00-interview.md` (gate 1, 2026-12-01).
