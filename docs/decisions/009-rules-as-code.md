@@ -1,6 +1,6 @@
 # 009 — Gate, finding and source rules are deterministic code
 
-Status: proposed (follows from spec criteria 1, 2, 4, 5)
+Status: accepted 2026-12-02 (follows from spec criteria 1, 2, 4, 5)
 ## Context
 These rules decide what may be proposed and what data may be used; they must not drift.
 ## Decision

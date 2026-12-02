@@ -1,6 +1,6 @@
 # 005 — Findings to the director by a versioned contract; orders by its CLI
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 F3: the producer feeds the director's weekly learning and never changes the director.
 ## Decision

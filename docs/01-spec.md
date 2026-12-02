@@ -57,8 +57,9 @@ now on new studio projects come only from the producer.
 
 ### F5. Launch a channel
 
-- After his "так": one repo per channel under `studio/channels/`, private by default, built
-  with Claude by his rules for projects (gates, tasks, PRs).
+- After his "так": a private code repo per channel under `studio/channels/`, built with
+  Claude by his rules for projects (gates, tasks, PRs), and a public release repo that holds
+  only finished, AI-labelled videos for postpilot (amended 2026-12-02, ADR 006).
 - Production goes through the shared studio chain (director -> assembly -> postpilot, up to
   publishing in social networks). The producer builds no copies of these tools.
 - Accounts, keys and identity steps go to his "human only" list (F10); everything else the

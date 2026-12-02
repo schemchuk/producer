@@ -1,6 +1,6 @@
 # 003 — The API quota is spent in daily slices with a cache
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 YouTube Data API: 10 000 free units a day; `search.list` costs 100, `channels.list` and
 `videos.list` cost 1 per call (up to 50 ids).

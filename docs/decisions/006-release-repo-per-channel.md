@@ -1,6 +1,6 @@
 # 006 — A public release repo per channel; numbers from postpilot
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 Postpilot publishes only from public GitHub releases; the spec keeps channel repos private.
 ## Decision

@@ -1,6 +1,6 @@
 # 007 — The authenticity check lives in the brain, built with F9
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 F9: every piece for Hivewood and the beekeeper factory is checked against the brain. Several
 projects need the same check.

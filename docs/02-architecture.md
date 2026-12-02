@@ -1,6 +1,6 @@
 # 02 — Architecture
 
-Status: draft 2026-12-02, waiting for his "так" (gate 3). Choices 001-008 were picked by him
+Status: approved 2026-12-02 (his "так", gate 3). Choices 001-008 were picked by him
 with buttons on 2026-12-02; 009-010 follow from the spec's acceptance criteria.
 Source: `docs/01-spec.md`. Each major choice has a decision record in `docs/decisions/`.
 
@@ -66,10 +66,9 @@ own channels never reads the brain's words, world or style.
 `YOUTUBE_API_KEY`, `PRODUCER_BOT_TOKEN`, `PRODUCER_OWNER_CHAT_ID`. Each is asked for only when
 the task that needs it starts, with a step-by-step guide.
 
-## Spec changes this needs
+## Spec changes
 
-- F5: "one repo per channel, private" becomes "a private code repo and a public release repo
-  per channel" (ADR 006). Released videos are public anyway.
+- F5 amended 2026-12-02: a private code repo and a public release repo per channel (ADR 006).
 
 ## What he does by hand (F10)
 

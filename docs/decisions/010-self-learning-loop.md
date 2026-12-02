@@ -1,6 +1,6 @@
 # 010 — Weekly self-learning loop, like the director's
 
-Status: proposed (follows from spec F12, criterion 9)
+Status: accepted 2026-12-02 (follows from spec F12, criterion 9)
 ## Context
 F12: learn weekly from the market, own channels and past advice; never break what works.
 ## Decision

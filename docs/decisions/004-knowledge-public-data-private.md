@@ -1,6 +1,6 @@
 # 004 — Knowledge in the public repo, data in a private one
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 The public repo is a portfolio of craft; cards are market intelligence.
 ## Decision

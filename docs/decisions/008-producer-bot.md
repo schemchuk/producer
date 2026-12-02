@@ -1,6 +1,6 @@
 # 008 — Its own Telegram bot "продюсер"
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 F13: short messages, reports, proposals with "так / ні", voice answers.
 ## Decision

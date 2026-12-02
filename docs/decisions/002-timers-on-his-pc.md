@@ -1,6 +1,6 @@
 # 002 — Runs on systemd user timers on his PC
 
-Status: proposed (picked by him 2026-12-02)
+Status: accepted 2026-12-02 (picked by him 2026-12-02)
 ## Context
 Scans and learning must run without him, free, within the Claude subscription.
 ## Decision
