@@ -21,9 +21,14 @@ Handoff for the next session (updated 2026-12-03).
 - **Done:** T05 (PR #6, 2026-12-03): `producer numbers [--project]` checks every `stats/v1`
   file, skips and names a bad one (exit 1), rebuilds `cache/numbers.sqlite` in the data
   clone (git-ignored there), joins videos to episode and plan by id. Live: 2 Hivewood videos.
-- **Next step:** T06, quality findings. `findings/v1` now lets a finding point at a `line_id`
-  alone (his "так" 2026-12-03; schemchuk/director#3, copy here PR #7), so line-only Hivewood
-  videos get findings. T06 also pins the brain package and its CI read token (moved from T01).
+- **Done:** T06 (PR #8, 2026-12-03): `producer findings [--project]`: four detectors in
+  `knowledge/quality/` (early drop, boundary drop, rewatch, weak finish vs project median)
+  point at beat / shot / line by id; `claude -p` via the pinned brain (dbffba6) writes only
+  the hypothesis; `findings/<date>.json` in the data clone, checked against `findings/v1`.
+  Under 5 curves: "not enough data" (Hivewood: 0 curves so far). `yt-retention` vendored.
+  CI reads the brain with `BRAIN_READ_TOKEN` (fine-grained, read-only, his, 2026-12-03).
+  `uv sync` locally fetches the brain over SSH via a git `insteadOf`.
+- **Next step:** T07, bot "продюсер" and the weekly quality run (needs H1: BotFather).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
