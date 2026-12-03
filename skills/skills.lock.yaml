@@ -1,4 +1,6 @@
 # Vendored free skills (director ADR 007): pinned to a commit, checked, copied with the license.
+# Text only: the producer reads a skill into a prompt; its model jobs have no tools (T17).
+# `producer skills` checks this file; each line it flags must be under `reviewed` with a reason.
 yt-retention:
   source: https://github.com/utillayer/youtube-agent-skill
   version: v1.2.0
@@ -11,3 +13,58 @@ yt-retention:
     2026-12-03: SKILL.md read in full, no hidden instructions; retention.py not vendored
     (the producer's model call has no tools; the text is only a reading guide).
   used_by: prompts/hypothesis.md (T06)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/retention.py", why: script not vendored}
+    - {kind: writes, line: "../yt-edit/deadair.py", why: names a script that is not vendored}
+yt-viral:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: e58d8af0ecab34b57cda171241978906b6ab58b26b4b4b3f13e000e8972aa399
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-03: SKILL.md read in full, no hidden instructions; swipe.py read (local files
+    only, imports yt-script's hookscore) and not vendored. Its yt-dlp lines are advice to a
+    person; the producer collects channels only through the YouTube Data API (T10, T11).
+  used_by: none yet (reading guide for outliers against a channel's own median)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/swipe.py", why: script not vendored}
+    - {kind: network, line: "yt-dlp", why: advice text; our jobs have no tools or network}
+    - {kind: writes, line: "> a.json", why: part of the yt-dlp advice line, never run here}
+    - {kind: writes, line: "../yt-script/", why: names a sibling skill, not vendored}
+yt-audit:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: 75bb009f0d9a60146b0f73c9e520e6dae707d4c378f13ab040963c59e1e4dbf0
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-03: SKILL.md read in full, no hidden instructions; it has no script of its own
+    and names yt-package and yt-script tools, which are not vendored.
+  used_by: none yet (reading guide for a review of an own channel)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: writes, line: "allowed-tools:", why: paths of scripts that are not vendored}
+    - {kind: writes, line: "~/.claude/youtube/voice.md", why: our jobs cannot read or write files}
+    - {kind: writes, line: "${CLAUDE_SKILL_DIR}/../yt-", why: names scripts that are not vendored}
+yt-research:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: 3fe4eb74aee12043beb62e8784e49cb8eab04b54073ebe8dcd9edca0618afa80
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-03: SKILL.md read in full, no hidden instructions; sourcekit.py read (local text
+    files only, writes an index next to the given source) and not vendored.
+  used_by: none yet (reading guide for a retelling channel's source check)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/sourcekit.py", why: script not vendored}

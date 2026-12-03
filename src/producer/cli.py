@@ -91,6 +91,9 @@ def build_parser() -> argparse.ArgumentParser:
     undo_lesson_cmd.add_argument("lesson", help="the lesson id, e.g. lesson-0001")
     commands.add_parser("lessons", help="the lesson log: kept, dropped, undone (no network)")
     commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
+    commands.add_parser(
+        "skills", help="check the vendored skills: pinned, text only, reviewed (no network)"
+    )
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
@@ -597,6 +600,23 @@ def _lessons() -> int:
     return 0
 
 
+def _skills() -> int:
+    from producer import skills
+
+    try:
+        issues = skills.check()
+        names = sorted(skills.load_lock())
+    except skills.SkillsError as error:
+        print(f"skills check failed: {error}", file=sys.stderr)
+        return 2
+    bad = {i.skill for i in issues}
+    for name in names:
+        print(f"{name}: {'issues' if name in bad else 'ok'}")
+    for issue in issues:
+        print(issue, file=sys.stderr)
+    return 1 if issues else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -634,6 +654,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _lessons()
     if args.command == "learning":
         return _learning()
+    if args.command == "skills":
+        return _skills()
     if args.command == "quota":
         return _quota()
     if args.command == "weekly":
