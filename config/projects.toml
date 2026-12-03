@@ -15,4 +15,6 @@ stats = "~/VS_Code_projects/hivewood/stats"
 [[project]]
 name = "beekeeper"
 kind = "his"
-# No export yet: added with T08.
+# Folder of the factory's `stats/v1` export (beekeeper T38, producer T08): its Shorts on
+# the main channel, his own videos left out.
+stats = "~/VS_Code_projects/beekeeper-ai-integrator/stats"

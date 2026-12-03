@@ -8,6 +8,7 @@ import pytest
 from brain.claude import Claude, ClaudeError, Job
 from brain.claude import Run as ClaudeRun
 
+import curves
 from curves import FIVE_SHAPES, stats_doc
 from producer import config, contracts, findings, numbers
 from producer.cli import main
@@ -170,3 +171,61 @@ def test_cli_unknown_project_is_a_config_error(
     monkeypatch.setattr(findings, "claude", Recorded)
     assert main(["findings", "--project", "nobody"]) == 2
     assert "unknown project" in capsys.readouterr().err
+
+
+TWO = """
+[data]
+path = "{data}"
+
+[[project]]
+name = "hivewood"
+kind = "his"
+stats = "{hivewood}"
+
+[[project]]
+name = "beekeeper"
+kind = "his"
+stats = "{beekeeper}"
+"""
+
+
+def _two(
+    tmp_path: Path, beekeeper: list[tuple[str, Any]], hivewood: list[tuple[str, Any]] = FIVE
+) -> config.Config:
+    """Hivewood and the beekeeper factory side by side (T08), each with its own export."""
+    folders = {name: tmp_path / name for name in ("data", "hivewood", "beekeeper")}
+    for folder in folders.values():
+        folder.mkdir()
+    for project, videos in (("hivewood", hivewood), ("beekeeper", beekeeper)):
+        for video_id, shape in videos:
+            vid = video_id if project == "hivewood" else f"bee{video_id}"
+            doc = stats_doc(shape, vid, project=project)
+            (folders[project] / f"{vid}.json").write_text(json.dumps(doc), encoding="utf-8")
+    cfg = config.parse(TWO.format(**folders), repo_root=tmp_path / "repo")
+    numbers.refresh(cfg)
+    return cfg
+
+
+def test_two_projects_read_side_by_side_and_findings_stay_per_project(tmp_path: Path) -> None:
+    """T08: a weak finish is weak against its own project's median, never the other's.
+
+    Pooled into one median, the five steady Hivewood curves would make all five factory
+    curves a weak finish; per project the factory's own median is just as weak.
+    """
+    weak_five = [(f"weak{i}", curves.weak) for i in range(5)]
+    steady = [(f"vidS{i}", curves.slide) for i in range(5)]
+    cfg = _two(tmp_path, weak_five, hivewood=[*FIVE, *steady])
+    run = findings.run(cfg, Recorded(), now=NOW)
+    assert run.not_enough == {}
+    assert {f["source"]["project"] for f in run.findings} == {"hivewood"}
+    assert not any(f["source"]["video_id"].startswith("bee") for f in run.findings)
+    assert len(run.findings) == 4
+    only = findings.run(cfg, Recorded(), projects=["beekeeper"], now=NOW)
+    assert only.findings == []
+
+
+def test_a_project_under_five_videos_does_not_stop_the_other(tmp_path: Path) -> None:
+    cfg = _two(tmp_path, FIVE[:3])
+    run = findings.run(cfg, Recorded(), now=NOW)
+    assert run.not_enough == {"beekeeper": 3}
+    assert {f["source"]["project"] for f in run.findings} == {"hivewood"}
