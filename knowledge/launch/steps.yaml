@@ -1,0 +1,47 @@
+# Launching a channel (spec F5, ADR 006, task T14). Run only after his "так" on the channel
+# proposal; `producer launch <id> --dry-run` shows this plan at any time and creates nothing.
+# Steps run in this order. `who: producer` steps the code does itself and checks first, so a
+# rerun creates nothing twice. `who: him` steps (spec F10, "human only") go to Telegram one at a
+# time, each with one direct link, and wait for `producer launch <id> --done <step>`.
+# Placeholders: $name $slug $owner $code_repo $release_repo $channel_dir $account $handle.
+steps:
+  - id: code-repo
+    who: producer
+    text: >-
+      Private code repo $code_repo, cloned to $channel_dir, seeded with CLAUDE.md, BRIEF.md
+      (the proposal page) and docs/STATUS.md: its gate 1 (interview) comes next.
+  - id: release-repo
+    who: producer
+    text: >-
+      Public release repo $release_repo with a README only: it holds finished, AI-labelled
+      videos as releases for postpilot, nothing else.
+  - id: brain
+    who: him
+    link: https://github.com/schemchuk/brain
+    text: >-
+      Канал «$name» має свій репо $channel_dir. Мозок міняєш лише ти: скажи в сесії каналу
+      «підключи до мозку», щоб він отримав твої правила.
+  - id: youtube-channel
+    who: him
+    link: https://www.youtube.com/channel_switcher
+    text: >-
+      Створи бренд-канал YouTube «$name» з handle $handle (той самий Google-логін, що й
+      shemchuk): «Створити канал» на сторінці перемикання каналів.
+  - id: youtube-token
+    who: him
+    link: https://github.com/schemchuk/postpilot/blob/main/docs/runbook.md#extra-accounts-adr-027-done-2026-11-30-for-plitkivtsi
+    text: >-
+      Дай postpilot право публікувати на $handle: згода в браузері (обери бренд-канал, не
+      shemchuk) і `postpilot youtube-import-token --account $account`, як у розділі
+      runbook «Extra accounts».
+  - id: postpilot-pr
+    who: producer
+    text: >-
+      PR in schemchuk/postpilot: project $slug and account $account in config/projects.toml
+      (approval "tap", 1 a day, YouTube only), by its publishing contract.
+  - id: postpilot-ok
+    who: him
+    link: https://github.com/schemchuk/postpilot/pulls
+    text: >-
+      PR «register $slug» у postpilot чекає твого OK: новий проєкт публікує лише туди, куди
+      ти дозволив. Перший реліз каналу теж лише з твого OK.
