@@ -46,9 +46,17 @@ Handoff for the next session (updated 2026-12-03).
   off the list is refused before sending; a test fails on any URL in the code not covered),
   `knowledge/market/fast-from-zero.yaml` + `producer.market`, contract `card/v1` (every
   number names a listed source), seven proposal parts + template, `producer.proposals`.
+- **Done:** T08 (PR #12, 2026-12-03): the factory's T38 (schemchuk/beekeeper-ai-integrator#70,
+  as its own task, his word "берися за T08"): `beekeeper stats` writes `stats/v1` for its
+  Shorts on the main channel "shemchuk" (UCBitajaLEkWktRwP3-_3UfA), matched by title against
+  the first line of `post_de.txt`, so his own videos stay out. `YOUTUBE_API_KEY` copied into
+  the factory's `.env`. Live: 003, 004, 005 written, all pass `producer.contracts`; `producer
+  numbers` reads 5 videos. Findings are judged per project (test).
+- **Open:** `beekeeper-stats.timer` (daily 07:30 Berlin, `deploy/` in the factory) is not
+  installed yet: the agent's permission to enable a systemd timer was refused; install steps
+  in the factory's `docs/factory.md`.
 - **Next step:** T11 scan and cards (daily timer, YouTube Data API -> fast-from-zero ->
-  `card/v1` in the data clone). T08 (factory `stats/v1` export) is unblocked; it reads the
-  main channel, so it must keep only the factory's videos.
+  `card/v1` in the data clone).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
