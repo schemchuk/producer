@@ -5,7 +5,7 @@ and a map of which skills each project uses. Neither replaces a project's own ga
 below are input for each project's `docs/03-tasks.md`, written there when that project reaches
 gate 4.
 
-## 1. The `studio/team/` folder (moved 2026-12-02, postpilot still waiting)
+## 1. The `studio/team/` folder (moved 2026-12-02, postpilot 2026-12-03)
 
 Done 2026-12-02: brain, director and producer moved with `mv`; the old paths
 (`studio/director`, `studio/producer`, `~/VS_Code_projects/my_vision_of-_the_world`) are
@@ -13,8 +13,10 @@ symlinks to the new ones, so services, `.venv`s, open editors and other repos ke
 Fixed: brain `projects.toml`, `~/.local/share/brain/.env` link, neighbour paths in the three
 CLAUDE.md files, Claude Code memory copied to the new path names. Checked: brain tests
 (194 passed), brain MCP search, brain-bot / hivewood / beekeeper services active.
-Postpilot waits: an agent was active there during the move. Same steps, then its path in
-the brain's `projects.toml`. The symlinks go once nothing uses the old paths (Hivewood's
+Postpilot moved 2026-12-03 once free (last session ended 2026-12-02 22:22, no process in
+it): `mv`, symlink `~/VS_Code_projects/postpilot`, Claude Code memory copied, neighbour paths
+fixed, core tests passed. Its path in the brain's `projects.toml` is left to him: the
+producer does not change the brain (his word, 2026-12-03); the symlink keeps it working. The symlinks go once nothing uses the old paths (Hivewood's
 `brain.py` comment and VS Code workspaces still name them).
 
 Target layout:
