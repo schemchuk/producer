@@ -1,0 +1,23 @@
+{
+  "contract": "card/v1",
+  "channel": {
+    "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+    "title": "Sample Channel",
+    "language": "en",
+    "country": "US",
+    "created": { "value": "2026-08-01", "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" }
+  },
+  "found": "2026-12-03",
+  "numbers": {
+    "subscribers": { "value": 12500, "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" },
+    "views": { "value": 2400000, "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" },
+    "videos": { "value": 48, "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" },
+    "subscribers_per_day": { "value": 101.6, "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" },
+    "views_per_day": { "value": 19512.2, "source": "youtube-data-api", "read_at": "2026-12-03T10:00:00Z" }
+  },
+  "rule": { "id": "fast-from-zero", "met": ["subscribers", "views"], "age_days": 124 },
+  "shows": "Short explainers of how everyday things work.",
+  "made": "Vertical, 40-60 s, one narrator, stock-like generated shots changing every 2 s, captions on every word.",
+  "tools": ["text-to-speech", "image-to-video"],
+  "why": "A question in the first second and an answer in the last; nothing in between repeats."
+}

@@ -3,6 +3,7 @@
 | File | Owner | Copied from |
 |---|---|---|
 | `stats.v1.json` | the producer (ADR 011) | (this repo) |
+| `card.v1.json` | the producer (spec F1, private cards in `producer-data`) | (this repo) |
 | `findings.v1.json` | the director (`schemchuk/director`, ADR 010) | `schema/findings.v1.json` at `172a46bb87d60bf7ae34ff23a1a915bc3a999670` |
 
 The owner's repo is the source of truth. A change goes there first by a PR; then this copy is

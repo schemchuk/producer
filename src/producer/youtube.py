@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 from brain.telegram import load_env
 
+from producer import sources
 from producer.config import REPO_ROOT, Config
 
 ENV_FILE = REPO_ROOT / ".env"
@@ -77,9 +78,11 @@ def http_fetch(key: str, timeout: float = 30) -> Fetch:
     """The real transport: GET `API + endpoint` with the key; errors never show the key."""
 
     def fetch(endpoint: str, params: Mapping[str, str]) -> dict[str, Any]:
+        url = f"{API}{endpoint}"
+        sources.check_url(url)  # refused before anything is sent (spec F2, ADR 009)
         query = urllib.parse.urlencode({**params, "key": key})
         try:
-            with urllib.request.urlopen(f"{API}{endpoint}?{query}", timeout=timeout) as answer:
+            with urllib.request.urlopen(f"{url}?{query}", timeout=timeout) as answer:
                 body: dict[str, Any] = json.load(answer)
                 return body
         except urllib.error.HTTPError as error:
