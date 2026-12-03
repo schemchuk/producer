@@ -17,7 +17,7 @@ Handoff for the next session (updated 2026-12-03).
   Hivewood's export is its T23 with his "так" (schemchuk/hivewood#38): `hivewood stats`
   and a daily run after its 08:00 report write `~/VS_Code_projects/hivewood/stats/`.
   Live files for 002 and 003 pass `producer.contracts`, both "not enough data" so far.
-  The live Hivewood checkout still has to pull #38 and restart its service (see below).
+  The live Hivewood checkout pulled #38 and its service was restarted (his OK).
 - **Next step:** T05, `producer numbers`. For T06: Hivewood's timeline has lines only
   (`l<index>`), no beats or shots until the director's plans; `findings/v1` needs a beat or
   a shot id, so T06 must decide how a finding points at a line-only video.
