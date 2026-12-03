@@ -4,7 +4,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from producer import __version__, config
+from producer import __version__, config, numbers
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -15,6 +15,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"producer {__version__}")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("projects", help="list the projects in config/projects.toml")
+    numbers_cmd = commands.add_parser(
+        "numbers", help="read the stats/v1 files of his projects into the cache"
+    )
+    numbers_cmd.add_argument(
+        "--project", action="append", default=[], help="read only this project (repeatable)"
+    )
     return parser
 
 
@@ -36,10 +42,45 @@ def _projects() -> int:
     return 0
 
 
+def _percent(value: float | None) -> str:
+    return "-" if value is None else f"{value:.1f}%"
+
+
+def _numbers(names: list[str]) -> int:
+    try:
+        cfg = config.load()
+        report = numbers.refresh(cfg, names)
+        cached = numbers.videos(cfg)
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    read = {name: set(ids) for name, ids in report.read.items()}
+    for (project, episode), items in numbers.by_episode(cached).items():
+        if project not in read:
+            continue
+        print(f"{project} {episode}")
+        for v in items:
+            plan = v.plan_id or "no plan"
+            retention = "curve" if v.retention_status == "ok" else "not enough data"
+            print(
+                f"  {v.video_id} {v.published_at[:10]} views {v.views}"
+                f" avg {_percent(v.average_view_percentage)} {retention} [{plan}]"
+            )
+    for name in report.no_export:
+        print(f"{name}: no stats export yet")
+    total = sum(len(ids) for ids in read.values())
+    print(f"read {total} video(s) into {numbers.cache_path(cfg)}")
+    for skipped in report.skipped:
+        print(f"skipped {skipped.path}: {skipped.reason}", file=sys.stderr)
+    return 1 if report.skipped else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "projects":
         return _projects()
+    if args.command == "numbers":
+        return _numbers(args.project)
     parser.print_help()
     return 0

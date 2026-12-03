@@ -1,0 +1,227 @@
+"""Read the `stats/v1` files of his projects into a SQLite cache in the data clone (T05).
+
+Each project's export folder holds one file per video. Every file is checked against its
+contract; a file that fails is skipped and named, never half read. The cache is rebuilt
+from the files for each project read, so it never holds a video the export dropped.
+Videos are joined to their episode and the director's plan by the ids in each file.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from producer import contracts
+from producer.config import Config, ConfigError, Project
+
+CACHE = Path("cache") / "numbers.sqlite"
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS videos (
+    project TEXT NOT NULL,
+    video_id TEXT PRIMARY KEY,
+    episode_id TEXT NOT NULL,
+    plan_id TEXT,
+    published_at TEXT NOT NULL,
+    period_start TEXT NOT NULL,
+    period_end TEXT NOT NULL,
+    duration_s REAL NOT NULL,
+    views INTEGER NOT NULL,
+    engaged_views INTEGER NOT NULL,
+    average_view_percentage REAL,
+    average_view_duration_s REAL,
+    retention_status TEXT NOT NULL,
+    made_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS retention (
+    video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
+    elapsed_ratio REAL NOT NULL,
+    audience_watch_ratio REAL NOT NULL,
+    relative_performance REAL NOT NULL,
+    PRIMARY KEY (video_id, elapsed_ratio)
+);
+CREATE TABLE IF NOT EXISTS timeline (
+    video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    segment_id TEXT NOT NULL,
+    start_s REAL NOT NULL,
+    end_s REAL NOT NULL,
+    PRIMARY KEY (video_id, position)
+);
+CREATE INDEX IF NOT EXISTS videos_episode ON videos(project, episode_id);
+CREATE INDEX IF NOT EXISTS videos_plan ON videos(plan_id);
+"""
+
+
+@dataclass(frozen=True)
+class Skipped:
+    path: Path
+    reason: str
+
+
+@dataclass
+class Report:
+    read: dict[str, list[str]] = field(default_factory=dict)
+    skipped: list[Skipped] = field(default_factory=list)
+    no_export: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Video:
+    project: str
+    video_id: str
+    episode_id: str
+    plan_id: str | None
+    published_at: str
+    views: int
+    average_view_percentage: float | None
+    retention_status: str
+
+
+def cache_path(cfg: Config) -> Path:
+    return cfg.data / CACHE
+
+
+def connect(cfg: Config) -> sqlite3.Connection:
+    """Open the cache in the data clone, creating its tables; the clone must exist."""
+    if not cfg.data.is_dir():
+        raise ConfigError(f"data clone {cfg.data} does not exist")
+    path = cache_path(cfg)
+    path.parent.mkdir(exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(_SCHEMA)
+    return conn
+
+
+def _check_file(path: Path, project: Project) -> dict[str, Any]:
+    doc = contracts.load(path, "stats")
+    if doc["project"] != project.name:
+        raise contracts.ContractError(
+            f"{path}: project is {doc['project']!r}, the config reads it as {project.name!r}"
+        )
+    if path.stem != doc["video_id"]:
+        raise contracts.ContractError(
+            f"{path}: file name does not match video_id {doc['video_id']!r}"
+        )
+    return doc
+
+
+def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
+    totals, retention = doc["totals"], doc["retention"]
+    conn.execute(
+        "INSERT INTO videos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            doc["project"],
+            doc["video_id"],
+            doc["episode_id"],
+            doc["plan_id"],
+            doc["published_at"],
+            doc["period"]["start"],
+            doc["period"]["end"],
+            doc["duration_s"],
+            totals["views"],
+            totals["engaged_views"],
+            totals["average_view_percentage"],
+            totals["average_view_duration_s"],
+            retention["status"],
+            doc["made_at"],
+        ),
+    )
+    conn.executemany(
+        "INSERT INTO retention VALUES (?, ?, ?, ?)",
+        [
+            (
+                doc["video_id"],
+                p["elapsedVideoTimeRatio"],
+                p["audienceWatchRatio"],
+                p["relativeRetentionPerformance"],
+            )
+            for p in retention.get("points", [])
+        ],
+    )
+    conn.executemany(
+        "INSERT INTO timeline VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            (doc["video_id"], i, s["kind"], s["id"], s["start_s"], s["end_s"])
+            for i, s in enumerate(doc["timeline"])
+        ],
+    )
+
+
+def read_project(conn: sqlite3.Connection, project: Project, report: Report) -> None:
+    """Rebuild the cache of one project from its export folder."""
+    docs: list[dict[str, Any]] = []
+    seen: dict[str, Path] = {}
+    for path in sorted(project.stats_dir().glob("*.json")):
+        try:
+            doc = _check_file(path, project)
+        except contracts.ContractError as error:
+            report.skipped.append(Skipped(path, str(error)))
+            continue
+        docs.append(doc)
+        seen[doc["video_id"]] = path
+    with conn:
+        conn.execute("DELETE FROM videos WHERE project = ?", (project.name,))
+        for doc in docs:
+            try:
+                _insert(conn, doc)
+            except sqlite3.IntegrityError as error:
+                # A video id another project already holds: name it, keep the rest.
+                report.skipped.append(Skipped(seen[doc["video_id"]], f"not cached: {error}"))
+                continue
+            report.read.setdefault(project.name, []).append(doc["video_id"])
+
+
+def refresh(cfg: Config, names: Iterable[str] = ()) -> Report:
+    """Read the named projects, or every project with an export when none is named."""
+    wanted = list(names)
+    projects = [cfg.project(n) for n in wanted] if wanted else list(cfg.projects)
+    report = Report()
+    conn = connect(cfg)
+    try:
+        for project in projects:
+            if project.stats is None and not wanted:
+                report.no_export.append(project.name)
+                continue
+            read_project(conn, project, report)
+    finally:
+        conn.close()
+    return report
+
+
+def videos(cfg: Config, project: str | None = None) -> list[Video]:
+    """Cached videos joined to their episode and plan, by project, episode, then date."""
+    conn = connect(cfg)
+    try:
+        rows = conn.execute(
+            "SELECT project, video_id, episode_id, plan_id, published_at, views,"
+            " average_view_percentage, retention_status FROM videos"
+            " WHERE ? IS NULL OR project = ?"
+            " ORDER BY project, episode_id, published_at, video_id",
+            (project, project),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [Video(*row) for row in rows]
+
+
+def by_episode(items: Iterable[Video]) -> dict[tuple[str, str], list[Video]]:
+    """Videos grouped by (project, episode id)."""
+    groups: dict[tuple[str, str], list[Video]] = {}
+    for video in items:
+        groups.setdefault((video.project, video.episode_id), []).append(video)
+    return groups
+
+
+def by_plan(items: Iterable[Video]) -> dict[str, list[Video]]:
+    """Videos made from a director's plan, grouped by plan id; videos without a plan left out."""
+    groups: dict[str, list[Video]] = {}
+    for video in items:
+        if video.plan_id is not None:
+            groups.setdefault(video.plan_id, []).append(video)
+    return groups
