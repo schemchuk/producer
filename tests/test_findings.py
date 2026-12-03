@@ -8,7 +8,7 @@ import pytest
 from brain.claude import Claude, ClaudeError, Job
 from brain.claude import Run as ClaudeRun
 
-from curves import bump, early, slide, stats_doc, step_at
+from curves import FIVE_SHAPES, stats_doc
 from producer import config, contracts, findings, numbers
 from producer.cli import main
 
@@ -23,13 +23,7 @@ name = "sample-project"
 kind = "his"
 stats = "{stats}"
 """
-FIVE = [
-    ("vid0000000A", slide),
-    ("vid0000000B", slide),
-    ("vid0000000C", bump),
-    ("vid0000000D", early),
-    ("vid0000000E", step_at(5.0)),
-]
+FIVE = FIVE_SHAPES
 
 
 class Recorded:
