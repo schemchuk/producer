@@ -16,8 +16,11 @@ Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`). 
 no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
 
 ## Neighbours
-- `../director`: turns a script into a shot plan. The producer is one of its learning
-  sources. Do not change it from this project; hand it findings through an agreed format.
+- **Write access (his word, 2026-12-03):** the producer may change every studio project
+  except the brain, each only by its own rules and gates, via branches and PRs, one agent
+  per checkout. Anything needed in the brain goes to him; the producer never changes it.
+- `../director`: turns a script into a shot plan, directed by the producer. The producer is
+  one of its learning sources and may change it (its findings format is agreed there).
 - `assembly` (not started): renders a shot plan into video. Link to the producer is open.
 - `../../../hivewood`, `../../../beekeeper-ai-integrator`: his own projects. Since
   2026-12-03 a training ground for the team's video quality (spec F9), within the limits

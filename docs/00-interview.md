@@ -162,3 +162,6 @@ Also 2026-12-03:
 - **The team is led by the producer.** Every team project (director, assembly, postpilot,
   accounting) is written knowing it is directed by the producer, and the order in which the
   team is built follows the producer's needs.
+- **Write access.** The producer may change every project except the brain (the director
+  included). When something is needed in the brain, it contacts him. On Hivewood and the
+  beekeeper factory the limits above still hold.

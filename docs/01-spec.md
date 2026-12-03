@@ -22,6 +22,8 @@ now on new studio projects come only from the producer.
   projects together; details at its own interview.
 - **The whole team** (director, assembly, postpilot, accounting) is built to be directed by
   the producer, and is built in the order the producer needs it (his word, 2026-12-03).
+  The producer may change any of these projects by their own rules and gates; never the
+  brain (for the brain it goes to him).
 
 ## What it does
 

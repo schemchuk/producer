@@ -62,6 +62,8 @@ access.
 
 - The producer leads the team: director, assembly, postpilot and accounting are built to be
   directed by it, in the order it needs them (his word, 2026-12-03).
+- The producer may change every project except the brain, by each project's own rules and
+  gates; for the brain it goes to him.
 
 - Free for now: within the Claude subscription; free engines for the next two months.
 - No human approval of routine work; anything costing money waits for his "так".
