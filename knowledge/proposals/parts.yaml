@@ -1,17 +1,25 @@
 # The seven parts of a channel proposal (spec F4, ADR 009). A proposal missing any part is
-# not sent (acceptance criterion 4). `heading` is the part's heading in `template.md`.
+# not sent (acceptance criterion 4). `heading` is the part's heading in `template.md`;
+# `label` is the heading he reads in Telegram (the page `producer propose` writes).
 parts:
   - id: niche
     heading: Niche and language
+    label: Ніша і мова
   - id: examples
     heading: Channels grown from zero
+    label: Канали, що виросли з нуля
   - id: format
     heading: Format and how we make it
+    label: Формат і як ми його робимо
   - id: monetization
     heading: Path to monetization
+    label: Шлях до монетизації
   - id: legal
     heading: Legal check
+    label: Юридична перевірка
   - id: risks
     heading: Risks and how we differ
+    label: Ризики і чим ми відрізняємось
   - id: cost
     heading: Cost
+    label: Вартість

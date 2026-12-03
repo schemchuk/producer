@@ -35,6 +35,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="today's market scan: queries -> channels -> the rule -> cards (the timer's job)",
     )
     commands.add_parser("cards", help="statistics over the market cards (no network)")
+    commands.add_parser("gate", help="may a new channel be proposed now, and why not (no network)")
+    propose_cmd = commands.add_parser(
+        "propose", help="write a channel proposal from the cards and send it with так / ні"
+    )
+    propose_cmd.add_argument(
+        "--dry-run", action="store_true", help="write the page to proposals/, send nothing"
+    )
     commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
@@ -148,6 +155,63 @@ def _findings(names: list[str], asker: findings.Asker | None = None) -> int:
     return 0
 
 
+def _gate() -> int:
+    from producer import gate
+
+    try:
+        cfg = config.load()
+        verdict = gate.check(cfg.data)
+    except (config.ConfigError, gate.GateError) as error:
+        print(f"gate error: {error}", file=sys.stderr)
+        return 2
+    for channel in verdict.channels:
+        state = "monetized" if channel.monetized else "not monetized"
+        print(f"{channel.id}: {state}, {len(channel.income)} month(s) of income")
+    if verdict.open:
+        print("gate open: a new channel may be proposed")
+        return 0
+    print("gate closed:")
+    for reason in verdict.reasons:
+        print(f"  {reason}")
+    return 1
+
+
+def _propose(dry_run: bool) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, gate, learning, propose, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+        if dry_run:
+            result = propose.run(cfg, findings.claude(), now)
+        else:
+            learning.allow("proposal", now.date())
+            with Telegram(bot.load_config()) as telegram:
+                result = propose.run(cfg, findings.claude(), now, telegram)
+    except (config.ConfigError, gate.GateError, learning.LearningError, TelegramError) as e:
+        print(f"no proposal: {e}", file=sys.stderr)
+        return 2
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (ClaudeError, contracts.ContractError, ValueError) as error:
+        print(f"no proposal: {error}", file=sys.stderr)
+        return 1
+    if result.path:
+        print(f"page: {result.path}")
+    for reason in result.refused:
+        print(f"not sent: {reason}", file=sys.stderr)
+    if result.sent:
+        print(f"sent {result.proposal_id}: waits for так / ні, 7 days")
+    problem = weekly.commit_data(cfg, now, ("proposals", "records"), "channel proposal")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 1 if result.refused else 0
+
+
 def _learning() -> int:
     from producer import learning
 
@@ -259,6 +323,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _scan()
     if args.command == "cards":
         return _cards()
+    if args.command == "gate":
+        return _gate()
+    if args.command == "propose":
+        return _propose(args.dry_run)
     if args.command == "learning":
         return _learning()
     if args.command == "quota":

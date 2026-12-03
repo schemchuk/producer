@@ -1,8 +1,8 @@
 """The seven parts of a channel proposal (T09, spec F4, ADR 009).
 
-`knowledge/proposals/parts.yaml` names the parts and their headings; `template.md` is the
-one-page form. `missing` says which parts a written page lacks: a page with any part
-missing, or a part left empty, is not sent (acceptance criterion 4).
+`knowledge/proposals/parts.yaml` names the parts, their headings and the Ukrainian labels he
+reads in Telegram; `template.md` is the one-page form. `missing` says which parts a written
+page lacks: a page with any part missing, or a part left empty, is not sent (criterion 4).
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ class PartsError(Exception):
 class Part:
     id: str
     heading: str
+    label: str
 
 
 def load_parts(path: Path = PARTS) -> tuple[Part, ...]:
@@ -39,10 +40,10 @@ def load_parts(path: Path = PARTS) -> tuple[Part, ...]:
     parts = []
     for item in raw:
         if not isinstance(item, dict) or not all(
-            isinstance(item.get(k), str) and item[k] for k in ("id", "heading")
+            isinstance(item.get(k), str) and item[k] for k in ("id", "heading", "label")
         ):
-            raise PartsError(f"{path}: each part needs an 'id' and a 'heading'")
-        parts.append(Part(id=item["id"], heading=item["heading"]))
+            raise PartsError(f"{path}: each part needs an 'id', a 'heading' and a 'label'")
+        parts.append(Part(id=item["id"], heading=item["heading"], label=item["label"]))
     if len({p.id for p in parts}) != len(parts):
         raise PartsError(f"{path}: part ids must be unique")
     return tuple(parts)
@@ -63,7 +64,10 @@ def _key(heading: str) -> str:
 
 
 def missing(page: str, parts: tuple[Part, ...] | None = None) -> list[str]:
-    """Ids of the parts the page lacks or leaves empty, in the parts' order."""
+    """Ids of the parts the page lacks or leaves empty, in the parts' order.
+
+    A part is found under its heading or under its Ukrainian label.
+    """
     parts = parts or load_parts()
     have = sections(page)
-    return [p.id for p in parts if not have.get(_key(p.heading))]
+    return [p.id for p in parts if not (have.get(_key(p.heading)) or have.get(_key(p.label)))]
