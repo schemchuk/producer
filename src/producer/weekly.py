@@ -60,7 +60,12 @@ def report(run: findings.Run, numbers_report: numbers.Report) -> str:
     return "\n".join(lines)
 
 
-def commit_data(cfg: config.Config, when: datetime) -> str | None:
+def commit_data(
+    cfg: config.Config,
+    when: datetime,
+    folders: tuple[str, ...] = ("findings", "records"),
+    run: str = "weekly quality run",
+) -> str | None:
     """Commit and push the run's files in the data clone; the reason when it failed."""
 
     def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -68,12 +73,12 @@ def commit_data(cfg: config.Config, when: datetime) -> str | None:
             ["git", "-C", str(cfg.data), *args], capture_output=True, text=True, check=False
         )
 
-    folders = [name for name in ("findings", "records") if (cfg.data / name).is_dir()]
-    if folders:
-        git("add", "--", *folders)
+    present = [name for name in folders if (cfg.data / name).is_dir()]
+    if present:
+        git("add", "--", *present)
     if git("diff", "--cached", "--quiet").returncode == 0:
         return None
-    done = git("commit", "-q", "-m", f"data: weekly quality run {when:%Y-%m-%d}")
+    done = git("commit", "-q", "-m", f"data: {run} {when:%Y-%m-%d}")
     if done.returncode != 0:
         return f"commit: {done.stderr.strip()[:200]}"
     pushed = git("push", "-q")

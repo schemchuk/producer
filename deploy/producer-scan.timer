@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer market scan (daily, just after YouTube's quota day starts at midnight Pacific)
+
+[Timer]
+OnCalendar=*-*-* 10:30:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

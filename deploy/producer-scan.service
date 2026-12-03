@@ -1,0 +1,13 @@
+[Unit]
+Description=Producer market scan: today's queries -> channels -> fast-from-zero -> cards
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+ExecStart=%h/.local/share/producer/.venv/bin/producer scan
+# claude -p runs as him, on his subscription (ADR 002); it needs his PATH.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=45min
