@@ -1,0 +1,33 @@
+{
+  "kind": "youtube#channelListResponse",
+  "etag": "sample",
+  "pageInfo": {"totalResults": 2, "resultsPerPage": 5},
+  "items": [
+    {
+      "kind": "youtube#channel",
+      "etag": "a",
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "snippet": {"title": "Sample channel A", "publishedAt": "2026-06-01T10:00:00Z"},
+      "contentDetails": {"relatedPlaylists": {"likes": "", "uploads": "UUaaaaaaaaaaaaaaaaaaaaaa"}},
+      "statistics": {
+        "viewCount": "1200000",
+        "subscriberCount": "41000",
+        "hiddenSubscriberCount": false,
+        "videoCount": "38"
+      }
+    },
+    {
+      "kind": "youtube#channel",
+      "etag": "b",
+      "id": "UCbbbbbbbbbbbbbbbbbbbbbb",
+      "snippet": {"title": "Sample channel B", "publishedAt": "2025-01-15T08:30:00Z"},
+      "contentDetails": {"relatedPlaylists": {"likes": "", "uploads": "UUbbbbbbbbbbbbbbbbbbbbbb"}},
+      "statistics": {
+        "viewCount": "5000",
+        "subscriberCount": "120",
+        "hiddenSubscriberCount": false,
+        "videoCount": "12"
+      }
+    }
+  ]
+}

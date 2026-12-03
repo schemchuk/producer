@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     findings_cmd.add_argument(
         "--project", action="append", default=[], help="only this project (repeatable)"
     )
+    commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -140,6 +141,26 @@ def _findings(names: list[str], asker: findings.Asker | None = None) -> int:
     return 0
 
 
+def _quota() -> int:
+    from producer import youtube
+
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+
+    def offline(endpoint: str, params: object) -> dict[str, object]:
+        raise youtube.YouTubeError("quota reads the cache only")
+
+    with youtube.Client(youtube.cache_path(cfg), offline) as client:
+        print(f"quota day {client.day()} (Pacific time)")
+        print(f"spent {client.spent()} of {youtube.DAILY_UNITS}")
+        print(f"  scan {client.spent('scan')} of {youtube.SCAN_UNITS}")
+        print(f"  own {client.spent('own')}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -149,6 +170,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _numbers(args.project)
     if args.command == "findings":
         return _findings(args.project)
+    if args.command == "quota":
+        return _quota()
     if args.command == "weekly":
         from producer import weekly
 

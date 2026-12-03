@@ -1,0 +1,20 @@
+{
+  "kind": "youtube#searchListResponse",
+  "etag": "sample",
+  "regionCode": "US",
+  "pageInfo": {"totalResults": 2, "resultsPerPage": 50},
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "etag": "s1",
+      "id": {"kind": "youtube#channel", "channelId": "UCaaaaaaaaaaaaaaaaaaaaaa"},
+      "snippet": {"channelId": "UCaaaaaaaaaaaaaaaaaaaaaa", "title": "Sample channel A"}
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "s2",
+      "id": {"kind": "youtube#channel", "channelId": "UCbbbbbbbbbbbbbbbbbbbbbb"},
+      "snippet": {"channelId": "UCbbbbbbbbbbbbbbbbbbbbbb", "title": "Sample channel B"}
+    }
+  ]
+}
