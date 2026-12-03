@@ -54,7 +54,9 @@ sources, and room for accounting.
 Its own channels: any theme, any language; its judgement is independent of the brain and
 answers only to him; the one hard limit is the law. It keeps learning by itself, like the director,
 but in its own field (what makes channels grow and earn). Hivewood and the beekeeper factory are
-his world and not its channels: there it only recommends.
+his world and not its channels. Since 2026-12-03 they are the team's training ground for video
+quality, within the director's limits; their growth is not the producer's until he grants full
+access.
 
 ## Studio-wide constraints
 

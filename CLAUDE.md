@@ -19,10 +19,11 @@ no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
 - `../director`: turns a script into a shot plan. The producer is one of its learning
   sources. Do not change it from this project; hand it findings through an agreed format.
 - `assembly` (not started): renders a shot plan into video. Link to the producer is open.
-- `../../../hivewood`, `../../../beekeeper-ai-integrator`: his own projects, handed to the
-  producer (interview round 3). Brain is law there: never change his voice, world or heroes.
-  Work in them only after the producer's first own channel exists and he gives permission;
-  then only by each repo's own rules and gates, via branches and PRs.
+- `../../../hivewood`, `../../../beekeeper-ai-integrator`: his own projects. Since
+  2026-12-03 a training ground for the team's video quality (spec F9), within the limits
+  given to the director. Brain is law there: never change his voice, words, world or heroes.
+  Not responsible for their growth (schedule, titles, covers, platforms) until he grants full
+  access. Work in them only by each repo's own rules and gates, via branches and PRs.
 - `../../../postpilot`: publishing and platform numbers. A likely data source for monitoring.
 - Accounting (future project, once there is income): the producer must leave room for it.
 - Public repository: craft only. Nothing personal and nothing from the private brain.

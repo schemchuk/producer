@@ -145,3 +145,12 @@ one-channel-at-a-time gate; the folder and its repos; the list of human-only wor
 9. Accounting: per channel per month: costs, income, production time.
 10. Independence: own projects in `studio/channels/`, one private repo per channel, built
     with Claude by the project rules; he does only "human only" work.
+
+## Change (2026-12-03, his words in chat)
+
+He corrected round 3, point 5 ("later" was his mistake). From now on the producer and the
+team (director, assembly) work on Hivewood and the beekeeper factory, without waiting for
+the producer's first own channel, but only to improve the quality of the videos, within the
+limits already given to the director. The two projects are a training ground where the team
+sharpens its craft of making video. Until he grants full access, the producer does not
+answer for the growth of those channels.
