@@ -9,7 +9,8 @@ change only files here. Market finds themselves are private (`producer-data`, AD
 | [`sources.yaml`](sources.yaml) | The lawful source list: the only places data may come from, and what was refused | `producer.sources` |
 | [`market/fast-from-zero.yaml`](market/fast-from-zero.yaml) | Which channels the market scan keeps | `producer.market` |
 | [`market/queries.yaml`](market/queries.yaml) | What the daily scan asks YouTube, one weekday slice a day | `producer.scan` |
-| [`proposals/`](proposals/) | The seven parts of a channel proposal and its one-page template | `producer.proposals` |
+| [`proposals/`](proposals/) | The seven parts of a channel proposal (with the Ukrainian labels he reads) and its one-page template | `producer.proposals`, `producer.propose` |
+| [`gate.yaml`](gate.yaml) | The monetization gate: when a new channel may be proposed (monetized, fallen) | `producer.gate` |
 | [`learning.yaml`](learning.yaml) | The learning month: only "working" and requests for him in Telegram until it ends | `producer.learning` |
 | [`quality/`](quality/) | Detectors of the training ground (retention curves) | `producer.quality` |
 

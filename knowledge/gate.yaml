@@ -1,0 +1,11 @@
+# The monetization gate (spec F7, ADR 009, criterion 5). Read by `producer.gate`.
+#
+# Monetized: accepted into the YouTube Partner Program with ad revenue (the lower tier
+# without ads does not count). Fallen: lost partner status, or monthly income below `share`
+# of the best `window`-month period's monthly average for `months_below` months in a row,
+# counted back from the latest recorded month. Views alone never count.
+# The next channel may be proposed only when the previous one is monetized and none has
+# fallen; a channel he said "так" to counts as a channel from that moment.
+window: 3
+share: 0.5
+months_below: 3

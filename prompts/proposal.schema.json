@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "name"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,30}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "niche": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ids",
+        "note"
+      ],
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
+    "format": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "monetization": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "legal": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "risks": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "cost": {
+      "type": "string",
+      "maxLength": 250
+    }
+  }
+}
