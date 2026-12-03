@@ -21,6 +21,7 @@ from producer.config import REPO_ROOT
 
 WHITELIST = REPO_ROOT / "knowledge" / "sources.yaml"
 KINDS = ("api", "files")
+LOOPBACK = ("127.0.0.1", "localhost")  # plain http is allowed only to this machine
 _ID = re.compile(r"^[a-z][a-z0-9-]*$")
 
 Kind = Literal["api", "files"]
@@ -76,9 +77,15 @@ def _entry(raw: Any, path: Path) -> Source:
             raise SourceError(f"{path}: api source {sid!r} has no urls")
         for url in urls:
             parts = urlsplit(url)
-            if parts.scheme != "https" or not parts.netloc or not parts.path.endswith("/"):
+            local = parts.scheme == "http" and parts.hostname in LOOPBACK
+            if (
+                (parts.scheme != "https" and not local)
+                or not parts.netloc
+                or not parts.path.endswith("/")
+            ):
                 raise SourceError(
-                    f"{path}: source {sid!r}: url {url!r} must be https and end with '/'"
+                    f"{path}: source {sid!r}: url {url!r} must be https"
+                    " (http only to this machine) and end with '/'"
                 )
     elif urls:
         raise SourceError(f"{path}: files source {sid!r} must not have urls")

@@ -1,6 +1,6 @@
 # 012 — Free models write words from public data, on trial; Claude stays the fallback
 
-Status: proposed 2026-12-03
+Status: accepted 2026-12-03 (his word: "приступай до т18")
 ## Context
 Since 2026-12-03 his PC runs FreeLLMAPI (`~/freellmapi`, `127.0.0.1:3001`): one local,
 OpenAI-compatible endpoint over the free tiers of many model providers. Every model call of

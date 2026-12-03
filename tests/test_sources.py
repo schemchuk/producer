@@ -96,7 +96,11 @@ def test_unknown_source_id_is_refused(tmp_path: Path) -> None:
         (("urls: [https://api.example.org/v1/]", "urls: []"), "has no urls"),
         (
             ("urls: [https://api.example.org/v1/]", "urls: [https://api.example.org/v1]"),
-            "must be https and end with '/'",
+            "must be https",
+        ),
+        (
+            ("urls: [https://api.example.org/v1/]", "urls: [http://api.example.org/v1/]"),
+            "http only to this machine",
         ),
         (("id: files-one", "id: api-one"), "listed twice"),
         (

@@ -1,0 +1,18 @@
+# Which model writes which job (ADR 012). A change here is a reviewed change.
+#
+# Every job not listed here is written by `claude -p` through the brain's runner. A listed
+# job with `writer: freellmapi` is first sent to the local FreeLLMAPI router; a batch that
+# fails (server down, timeout, not JSON, off the schema, wrong ids) is written by `claude -p`.
+# Only `input: public` is allowed: free tiers may train on what they receive, so his
+# numbers, findings, proposals, lessons and anything from the brain never go there; a job
+# listed with any other input is refused before a request is sent.
+#
+# The trial runs to `trial_end`. After it Claude checks `review` random free-written cards
+# against their input and asks him "так / ні"; the free writer stays on only after his "так"
+# (`ні` or silence: back to `claude -p`, nothing to edit).
+trial_end: 2027-01-03
+review: 10
+jobs:
+  card:
+    writer: freellmapi
+    input: public
