@@ -48,8 +48,8 @@ now on new studio projects come only from the producer.
 ### F3. Feed the director
 
 - The "how made" part of each card goes to a place the director reads in its weekly
-  learning. The format is agreed in the director's repo; the producer never changes the
-  director.
+  learning. The format is agreed in the director's repo (amended 2026-12-03: the producer
+  may now change the director's repo too, by its gates).
 
 ### F4. Propose a new channel
 
@@ -167,6 +167,8 @@ now on new studio projects come only from the producer.
 11. On his projects a piece that fails the authenticity check is not published, and nothing
     the team did there changed his voice, words, world or heroes.
 12. Nothing personal and nothing from the private brain is in the public repository.
+13. On the training ground (F9 now) every finding names the video, the moment and the beat
+    or shot it points at, and holds no text of his lines (added 2026-12-03).
 
 ## Non-goals
 

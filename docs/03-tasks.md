@@ -1,0 +1,161 @@
+# 03 — Tasks
+
+Status: draft 2026-12-03, waiting for his "так" (gate 4). Source: `docs/01-spec.md`,
+`docs/02-architecture.md`, ADRs 001-011.
+One task = one branch `feat/<id>-<slug>` = one PR under ~400 changed non-test lines.
+Tests never call Claude, Telegram, YouTube or the web: fakes and recorded answers.
+Spec acceptance criteria are marked AC1..AC13.
+
+## Order
+
+Two tracks. The training ground comes first: Hivewood publishes every day, so the team can
+learn on real numbers from week one. Own channels follow; their learning month (F2) starts
+as soon as T09 runs.
+
+- **A. Training ground for video quality (F9 now):** T01 -> T02 -> T03 -> T04 -> T05 ->
+  T06 -> T07 -> T08.
+- **B. Own channels:** T09 -> T10 -> T11 -> T12 -> T13 -> T14 -> T15 -> T16 -> T17.
+
+What the producer needs from the team, in this order (the team is built by the producer's
+needs, his word 2026-12-03):
+
+1. **Director:** contract `findings/v1` agreed (T03 here), then the director's own T01-T06
+   (plans for Hivewood reels) before its web learning (T10). Its T11 reads the same
+   `stats/v1` files as T04 here.
+2. **Hivewood:** the `stats/v1` export (T04 here, a task in Hivewood by its gates).
+3. **Assembly:** its interview right after the director can direct a Hivewood reel, so plans
+   become better videos.
+4. **Beekeeper factory:** the same export once Hivewood's works (T08).
+5. **Accounting:** its interview when the first cost or income appears (T15 keeps the room).
+
+## Tasks
+
+### A. Training ground for video quality
+
+### T01 — Project skeleton and CI (ADR 001)
+- `pyproject.toml` (Python 3.12, uv), package `src/producer/`, CLI `producer --version`,
+  ruff, mypy strict, pytest, pre-commit with the brain's leak guard, `brain` pinned to a
+  commit, MIT `LICENSE`, README (what, why, status).
+- GitHub Actions: lint, types, tests, leak guard. Needs his OK before merge (workflow file).
+- **Done when:** CI is green on the PR; `uv run producer --version` works. AC12.
+
+### T02 — Data repo and config (ADR 004)
+- Private repo `schemchuk/producer-data`, clone `~/.local/share/producer-data`;
+  `config/projects.toml` in this repo: his projects with the path to each `stats/v1`
+  export, own channels later. `producer.paths`, `producer.config`.
+- **Tests:** config loads; unknown project, missing path and a public data path fail clearly.
+- **Needs:** H2.
+
+### T03 — Contract `findings/v1` (ADR 005)
+- `schema/findings.v1.json`: one finding = source (project, video id, plan id if any),
+  the moment (seconds and share of the video), what the numbers show, the beat or shot id,
+  a hypothesis, a confidence, and a rule id; never the text of a line.
+- Proposed by a PR in the director's repo, merged there; the same file vendored here with
+  its commit.
+- **Tests:** sample passes; a finding with line text, without a source or with an unknown
+  major fails.
+
+### T04 — Contract `stats/v1` and Hivewood's export (ADR 011)
+- `schema/stats.v1.json` here: video id, episode id, plan id (empty until the director),
+  published at, views, engaged views, average view percentage, the retention curve
+  (`audienceWatchRatio` and `relativeRetentionPerformance` by `elapsedVideoTimeRatio`), and
+  the timeline (beats and shots by id with start and end seconds).
+- In Hivewood, as its own task by its gates: a daily export to `stats/<video>.json` with
+  its existing read-only YouTube Analytics token. Within F9 limits: no change to its
+  scripts, heroes, schedule or titles.
+- **Tests:** here, schema samples; in Hivewood, a recorded Analytics answer becomes a valid
+  file, and a video without enough views is written as "not enough data", not as zeros.
+
+### T05 — Read the numbers of his projects
+- `producer numbers [--project hivewood]`: reads every `stats/v1` file, validates it, keeps
+  a SQLite cache in the data clone, and joins videos to episodes and plans by id.
+- **Tests:** fixtures of three videos; an invalid file is skipped and named; join by id.
+
+### T06 — Quality findings (rules as code, ADR 009)
+- Deterministic detectors in `knowledge/quality/*.yaml`: a sharp drop in the first seconds,
+  a drop at a beat or shot boundary, a rise (rewatch) at a moment, and a weak finish against
+  the project's own median. Each hit points at the beat or shot by the timeline.
+- `claude -p` with the `yt-retention` skill only writes the hypothesis text for each hit;
+  it never decides whether a hit exists. Output `findings/<date>.json` in the data clone.
+- Below 5 videos per project: no finding, only "not enough data".
+- **Tests:** curve fixtures hit and miss each detector; the hypothesis step uses a recorded
+  answer; no line text in any finding. AC8, AC13.
+
+### T07 — Bot, weekly quality run and live clone (ADR 002, ADR 008)
+- Bot "продюсер" on the brain package's Telegram client: owner only, `send report`,
+  `send proposal` with "так / ні", 7-day expiry as "ні".
+- Live clone `~/.local/share/producer`, systemd user timer: weekly `numbers` -> `findings`
+  -> a short Telegram report (what was found, which findings went to the director).
+- **Tests:** fake Telegram: buttons, expiry, a foreign chat ignored; timer unit renders.
+- **Needs:** H1.
+
+### T08 — Beekeeper factory on the training ground
+- The same `stats/v1` export in beekeeper-ai-integrator, as its own task by its rules, and
+  its path in `config/projects.toml`.
+- **Tests:** in the factory, a recorded Analytics answer becomes a valid file; here, two
+  projects read side by side, findings kept per project.
+- **Needs:** H3.
+
+### B. Own channels
+
+### T09 — Knowledge files and the lawful source list (F1, F2)
+- `knowledge/`: source whitelist, card schema, "fast from zero" rule, proposal template;
+  `producer.sources` refuses any source outside the whitelist.
+- **Tests:** a source not on the list fails a test. AC2.
+
+### T10 — YouTube Data API with cache and daily slices (ADR 003)
+- Client for search, channels and videos; every answer cached in the data clone; daily
+  budget of 8 000 units, 2 000 kept for own channels; a channel is not fetched again inside
+  its refresh window.
+- **Tests:** recorded answers; the budget stops a run; a cached channel costs 0 units.
+- **Needs:** H4.
+
+### T11 — Scan and cards (F1)
+- Daily `scan` timer: queries -> channels -> the rule -> cards (YAML in the data clone),
+  each number with its source; statistics grow over the cards.
+- **Tests:** a channel that meets the rule gets a card, one that does not gets none; every
+  number names its source. AC1.
+
+### T12 — The learning month (F2)
+- The two first learning tasks as written findings: every lawful monitoring source, every
+  way for the producer to learn by itself. Only "working" and requests for him in Telegram.
+- **Tests:** in learning mode any other message is refused. AC3.
+
+### T13 — Gate and proposal (F4, F7)
+- `gate`: monetized, fallen, may propose, as code. `propose`: `claude -p` writes the page,
+  the 7-part check blocks an incomplete one, the bot sends it with "так / ні".
+- **Tests:** gate cases from the spec; a page missing a part is not sent. AC4, AC5, AC7.
+
+### T14 — Launch a channel (F5, ADR 006)
+- After his "так": channel code repo under `studio/channels/`, public release repo, the
+  postpilot registration PR; human steps go out one by one.
+- **Tests:** dry run creates the plan of repos and steps; nothing is created without "так".
+- **Needs:** H5 for each channel.
+
+### T15 — Grow, undo and records (F6, F11)
+- `act` and `undo` with an action log; monthly records per project (costs, income,
+  production time), readable per project and for all projects together.
+- **Tests:** an action is logged and undone by one command; records sum per project and in
+  total. AC6, AC10.
+
+### T16 — Self-learning loop (F12, ADR 010)
+- Weekly `learn`: market, own numbers, past advice, and the training ground's findings ->
+  lessons applied one by one, kept only if all tests pass, logged, undone by one command.
+- **Tests:** a lesson that breaks a test is dropped and logged; a kept one rolls back. AC9.
+
+### T17 — Skills check
+- `yt-viral`, `yt-audit`, `yt-retention`, `yt-research` vendored with their commit and
+  checked the director's way (no network, no shell, writes only where told).
+- **Tests:** a skill that calls the network fails the check.
+
+## His steps
+
+One at a time, each when its task starts, one direct link each.
+
+- **H1:** a new bot in BotFather (name "продюсер"), token into `.env` (T07).
+- **H2:** OK to create the private repo `schemchuk/producer-data` (T02).
+- **H3:** read-only YouTube Analytics for the beekeeper factory's channel, like Hivewood's
+  H7 (T08).
+- **H4:** a YouTube Data API key into `.env` (T10).
+- **H5:** "так" on each channel proposal, then its accounts (T14).
+- **H6:** OK in chat to merge T01 (it adds `.github/workflows/`).
