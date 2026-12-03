@@ -34,7 +34,9 @@ own channels never reads the brain's words, world or style.
 
 - **Core**: package `producer` (Python 3.12, uv), one CLI: `scan`, `cards`, `gate`,
   `propose`, `act`, `undo`, `learn`, `record`. Model calls only through `brain.claude`
-  (headless `claude -p` within the subscription). ADR 001.
+  (headless `claude -p` within the subscription). ADR 001. One exception on trial: jobs
+  listed in `knowledge/models.yaml` with public input only (the cards' words) go to the
+  local FreeLLMAPI first, `claude -p` as fallback. ADR 012.
 - **Runs**: systemd user timers on his PC (`Persistent=true`, so a missed run happens at the
   next boot): scan daily, learn weekly. ADR 002.
 - **Quota**: the weekly scan is split into 7 daily slices of at most 8 000 units; 2 000 stay
@@ -63,7 +65,7 @@ own channels never reads the brain's words, world or style.
 
 ## Secrets (all in `.env`, never in git)
 
-`YOUTUBE_API_KEY`, `PRODUCER_BOT_TOKEN`, `PRODUCER_OWNER_CHAT_ID`. Each is asked for only when
+`YOUTUBE_API_KEY`, `PRODUCER_BOT_TOKEN`, `PRODUCER_OWNER_CHAT_ID`, `FREELLMAPI_API_KEY` (T18). Each is asked for only when
 the task that needs it starts, with a step-by-step guide.
 
 ## Spec changes

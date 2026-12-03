@@ -103,7 +103,11 @@ Handoff for the next session (updated 2026-12-03).
 - **All tasks T01-T17 done.** Live clone push URL is SSH; `producer-learn.timer` still to be
   enabled (blocked for the agent): `systemctl --user enable --now producer-learn.timer` after
   linking its two units (`deploy/README.md`).
-- **Next step:** what the producer needs next from the team (03-tasks order): the director's
+- **Proposed (2026-12-03, waiting for his "так"):** ADR 012 + T18: cards' words by the local
+  FreeLLMAPI (installed 2026-12-03, `~/freellmapi`, user service `freellmapi`, MCP
+  `freellmapi` in Claude Code at user scope; OmniRoute removed), `claude -p` as fallback,
+  trial to 2027-01-03.
+- **Next step:** after his "так", T18. Then what the producer needs next from the team (03-tasks order): the director's
   gate 4 ("так" on its `docs/03-tasks.md`), then its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not

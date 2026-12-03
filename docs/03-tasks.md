@@ -15,6 +15,7 @@ as soon as T09 runs.
 - **A. Training ground for video quality (F9 now):** T01 -> T02 -> T03 -> T04 -> T05 ->
   T06 -> T07 -> T08.
 - **B. Own channels:** T09 -> T10 -> T11 -> T12 -> T13 -> T14 -> T15 -> T16 -> T17.
+- **C. Free models on trial (ADR 012, added 2026-12-03):** T18.
 
 What the producer needs from the team, in this order (the team is built by the producer's
 needs, his word 2026-12-03):
@@ -147,6 +148,20 @@ needs, his word 2026-12-03):
 - `yt-viral`, `yt-audit`, `yt-retention`, `yt-research` vendored with their commit and
   checked the director's way (no network, no shell, writes only where told).
 - **Tests:** a skill that calls the network fails the check.
+
+### C. Free models on trial
+
+### T18 — Cards' words by free models, Claude as fallback (ADR 012)
+- `knowledge/models.yaml` (job -> writer, input kind, trial end); `producer.freellm`: OpenAI
+  chat call to the local FreeLLMAPI, answer checked against the job's JSON schema; `scan`
+  asks it first for `card`, falls back to `claude -p` per batch; `records/models.json` log;
+  `producer models` report; `freellmapi` entry in `knowledge/sources.yaml`; the key into
+  `.env` of both clones (read from FreeLLMAPI's local database, never shown).
+- At the trial's end: Claude checks 10 random free-written cards against their data, the
+  result goes to him as так / ні (keep or switch back).
+- **Tests:** a job not listed, or with input other than public, is refused before any
+  request; a bad answer (not JSON, schema error, timeout, server down) falls back to
+  `claude -p` and is logged; an accepted batch writes the same cards as today.
 
 ## His steps
 
