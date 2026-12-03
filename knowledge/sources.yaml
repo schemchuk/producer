@@ -41,6 +41,14 @@ refused:
     why: >-
       YouTube's Terms of Service forbid accessing the service by automated means other than
       the API (spec F1).
+  - what: The public feed youtube.com/feeds/videos.xml.
+    why: >-
+      Not part of the YouTube API Services and not covered by their terms; automated use is
+      not clearly allowed, and the Data API already gives the same data.
+  - what: Scraping the Google Trends website, or unofficial Trends libraries.
+    why: >-
+      Automated access outside an official API; the Google Trends API (alpha, by
+      application) is the lawful way (docs/learning/01-monitoring-sources.md).
   - what: Third-party stats sites and unofficial YouTube APIs without their own licence.
     why: >-
       Their data is scraped from YouTube, so using it carries the same breach; a paid licensed

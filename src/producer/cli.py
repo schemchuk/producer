@@ -35,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="today's market scan: queries -> channels -> the rule -> cards (the timer's job)",
     )
     commands.add_parser("cards", help="statistics over the market cards (no network)")
+    commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
@@ -147,6 +148,25 @@ def _findings(names: list[str], asker: findings.Asker | None = None) -> int:
     return 0
 
 
+def _learning() -> int:
+    from producer import learning
+
+    try:
+        period = learning.load()
+    except learning.LearningError as error:
+        print(f"learning error: {error}", file=sys.stderr)
+        return 2
+    today = datetime.now(UTC).date()
+    print(f"learning month {period.start} .. {period.end} (end not included), {period.days} days")
+    if period.active(today):
+        print(f"today day {period.day(today)}: only 'working' and 'request' messages are sent")
+    elif today < period.start:
+        print("not started yet")
+    else:
+        print("over: reports and proposals may be sent")
+    return 0
+
+
 def _quota() -> int:
     from producer import youtube
 
@@ -239,6 +259,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _scan()
     if args.command == "cards":
         return _cards()
+    if args.command == "learning":
+        return _learning()
     if args.command == "quota":
         return _quota()
     if args.command == "weekly":
