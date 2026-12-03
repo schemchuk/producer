@@ -13,9 +13,14 @@ Handoff for the next session (updated 2026-12-03).
   `~/.local/share/producer-data`), `config/projects.toml`, `producer projects`.
 - **Done:** T03 (PR #4, 2026-12-03): `findings/v1` merged in the director (schemchuk/director#2,
   its ADR 010), copy in `schema/` pinned in `schema/README.md`, `producer.contracts`.
-- **Next step:** T04, contract `stats/v1` here, then Hivewood's export as a task there by its
-  gates. Carry over from T03 review: `format: date-time` is not checked yet (jsonschema
-  needs its `format` extra); add it with `stats/v1`, which has dates too.
+- **Done:** T04 (2026-12-03): `stats/v1` here (PR #5, date and date-time now checked);
+  Hivewood's export is its T23 with his "так" (schemchuk/hivewood#38): `hivewood stats`
+  and a daily run after its 08:00 report write `~/VS_Code_projects/hivewood/stats/`.
+  Live files for 002 and 003 pass `producer.contracts`, both "not enough data" so far.
+  The live Hivewood checkout still has to pull #38 and restart its service (see below).
+- **Next step:** T05, `producer numbers`. For T06: Hivewood's timeline has lines only
+  (`l<index>`), no beats or shots until the director's plans; `findings/v1` needs a beat or
+  a shot id, so T06 must decide how a finding points at a line-only video.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
