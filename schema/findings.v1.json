@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/schemchuk/director/schema/findings.v1.json",
+  "title": "findings/v1",
+  "description": "Findings the producer hands to the director's learning (director ADR 010, producer ADR 005). One file per run. A finding points at a video, a moment and a beat or shot by id; it never holds the text of a line. A new kind or field is added as a new minor (findings/v1.N) only when old readers can skip it; anything else is findings/v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "made_at", "findings"],
+  "properties": {
+    "contract": {
+      "description": "Contract name and major. Readers pick the schema by the major and refuse an unknown one.",
+      "type": "string",
+      "const": "findings/v1"
+    },
+    "made_at": {
+      "description": "When the producer made this file, UTC, ISO 8601.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/quality" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "share": {
+      "description": "Share of the video's length, 0 = start, 1 = end.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "quality": {
+      "description": "A quality finding from the training ground: what the audience did at one moment of one video.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "source", "moment", "target", "numbers", "hypothesis", "confidence", "rule"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "const": "quality" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["project", "video_id"],
+          "properties": {
+            "project": { "$ref": "#/$defs/id" },
+            "video_id": { "$ref": "#/$defs/id" },
+            "episode_id": { "$ref": "#/$defs/id" },
+            "plan_id": {
+              "description": "The director's plan id when the video was made from a plan.",
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "moment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start_s", "end_s", "start_share", "end_share"],
+          "properties": {
+            "start_s": { "type": "number", "minimum": 0 },
+            "end_s": { "type": "number", "minimum": 0 },
+            "start_share": { "$ref": "#/$defs/share" },
+            "end_share": { "$ref": "#/$defs/share" }
+          }
+        },
+        "target": {
+          "description": "What the moment points at in the video's timeline, by id only.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "anyOf": [{ "required": ["beat_id"] }, { "required": ["shot_id"] }],
+          "properties": {
+            "beat_id": { "$ref": "#/$defs/id" },
+            "shot_id": { "$ref": "#/$defs/id" },
+            "line_id": {
+              "description": "The id of a line in the script, never its text.",
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "numbers": {
+          "description": "What the numbers show.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metric", "value", "baseline", "videos"],
+          "properties": {
+            "metric": {
+              "type": "string",
+              "enum": ["audienceWatchRatio", "relativeRetentionPerformance", "averageViewPercentage"]
+            },
+            "value": { "type": "number", "description": "The metric at the moment." },
+            "baseline": {
+              "type": "number",
+              "description": "What it is compared with: the value just before the moment, or the project's median."
+            },
+            "baseline_kind": { "type": "string", "enum": ["before", "project_median"] },
+            "videos": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many videos of the project the comparison stands on."
+            }
+          }
+        },
+        "hypothesis": {
+          "description": "Why it may have happened, about direction and craft only. Short; no line text.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "rule": {
+          "description": "The id of the producer's detector that made the finding.",
+          "$ref": "#/$defs/id"
+        }
+      }
+    }
+  }
+}
