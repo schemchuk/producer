@@ -79,6 +79,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     records_cmd.add_argument("--project", action="append", default=[], help="only this project")
     records_cmd.add_argument("--month", help="only this month, YYYY-MM")
+    learn_cmd = commands.add_parser(
+        "learn", help="weekly lessons to knowledge/: each alone, kept only if all tests pass"
+    )
+    learn_cmd.add_argument(
+        "--dry-run", action="store_true", help="list the lessons it would try, change nothing"
+    )
+    undo_lesson_cmd = commands.add_parser(
+        "undo-lesson", help="revert a kept lesson (git revert, tests must pass)"
+    )
+    undo_lesson_cmd.add_argument("lesson", help="the lesson id, e.g. lesson-0001")
+    commands.add_parser("lessons", help="the lesson log: kept, dropped, undone (no network)")
     commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
@@ -492,7 +503,7 @@ def _scan() -> int:
         print(f"  new {channel_id}")
     if report.stopped:
         print(f"stopped early: {report.stopped}")
-    problem = weekly.commit_data(cfg, datetime.now(UTC), ("cards",), "market scan")
+    problem = weekly.commit_data(cfg, datetime.now(UTC), ("cards", "records"), "market scan")
     if problem:
         print(f"data not saved to the repo: {problem}", file=sys.stderr)
         return 1
@@ -520,6 +531,69 @@ def _cards() -> int:
     )
     if s.tools:
         print("tools: " + ", ".join(f"{k} {n}" for k, n in s.tools))
+    return 0
+
+
+def _learn(dry_run: bool) -> int:
+    from producer import bot, learn, learning, scan, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+        if dry_run:
+            settings = learn.load_settings()
+            lessons, note = learn.market_lessons(cfg, settings, config.REPO_ROOT)
+            for lesson in lessons:
+                print(f"would try ({lesson.source}): {lesson.title}: {lesson.why}")
+            for line in ([note] if note else []) + learn.waiting(cfg):
+                print(f"waiting: {line}")
+            return 0
+        summary = learn.run(cfg, now=now)
+    except (config.ConfigError, learn.LearnError, scan.QueriesError) as error:
+        summary = learn.Summary(problem=str(error))
+    else:
+        problem = weekly.commit_data(cfg, now, ("records",), "learning run")
+        if problem and not summary.problem:
+            summary.problem = f"журнал уроків не збережено: {problem}"
+    text, kind = learn.message(summary, learning.load(), now)
+    from brain.telegram import Telegram
+
+    with Telegram(bot.load_config()) as telegram:
+        bot.send_report(telegram, text, kind)
+    print(text)
+    return 1 if summary.problem else 0
+
+
+def _undo_lesson(lesson_id: str) -> int:
+    from producer import learn, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+        entry = learn.undo(cfg, lesson_id, now=now)
+    except (config.ConfigError, learn.LearnError) as error:
+        print(f"undo-lesson failed: {error}", file=sys.stderr)
+        return 1
+    print(f"{entry['id']} undone: {entry['title']}")
+    problem = weekly.commit_data(cfg, now, ("records",), "undo lesson")
+    if problem:
+        print(f"log not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _lessons() -> int:
+    from producer import learn
+
+    try:
+        items = learn.read_log(config.load())
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    if not items:
+        print("no lessons yet")
+    for e in items:
+        print(f"{e['id']} {e['date']} {e['status']:<8} {e['source']:<8} {e['title']}")
     return 0
 
 
@@ -552,6 +626,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _record(args.project, args.month, args.cost, args.income, args.minutes)
     if args.command == "records":
         return _records(args.project, args.month)
+    if args.command == "learn":
+        return _learn(args.dry_run)
+    if args.command == "undo-lesson":
+        return _undo_lesson(args.lesson)
+    if args.command == "lessons":
+        return _lessons()
     if args.command == "learning":
         return _learning()
     if args.command == "quota":

@@ -14,3 +14,9 @@ Proven in the director (director ADR 006); git is the lesson log.
 Free model memory: not testable, not reversible.
 ## Consequences
 Lessons that touch thresholds of ADR 009 are tested like any other change.
+Built in T16 (2026-12-03): the timer is Monday 11:00, after the quality run. A lesson is one
+exact text change to a file `knowledge/learn.yaml` allows (never the source list, the gate,
+the learning month, actions, launches or proposals). Kept lessons are commits on `main` of
+the live clone with a `Lesson:` trailer, pushed over SSH; the log of every lesson (kept,
+dropped with the test output, refused, undone) is `records/lessons.json` in the data clone.
+A lesson once tried is never offered again. First source: the scan's yield per query.
