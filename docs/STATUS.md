@@ -32,9 +32,14 @@ Handoff for the next session (updated 2026-12-03).
   так / ні, 7 days of silence = ні), `producer weekly` (numbers -> findings -> report, data
   clone committed and pushed). Live clone `~/.local/share/producer` with `.env`; units in
   `deploy/` (weekly timer Mondays 09:30). H1 done (token in `.env`).
+- **Done:** T10 (PR #10, 2026-12-03): `producer.youtube` (search, channels, videos), answers
+  cached in `cache/youtube.sqlite` of the data clone, units per Pacific quota day (scan up to
+  8 000, own channels keep 2 000), `producer quota`. H4 done: key in `.env` of both clones,
+  checked live (1 unit, repeat from cache).
 - **Live (2026-12-03):** `producer-bot.service` active, `producer-weekly.timer` enabled
   (next Mon 09:30); first run by the service sent the report and pushed data 911b5f5.
-- **Next step:** T08, beekeeper factory export (needs H3: its YouTube Analytics access).
+- **Next step:** T09, knowledge files and the source whitelist (no blocker), then T11 scan.
+  T08 waits for H3 (the beekeeper factory's YouTube Analytics access).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
