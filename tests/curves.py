@@ -79,3 +79,14 @@ def stats_doc(shape: Shape, video_id: str, project: str = "sample-project") -> d
         {"kind": s.kind, "id": s.id, "start_s": s.start_s, "end_s": s.end_s} for s in TIMELINE
     ]
     return doc
+
+
+# Five videos of one project: two plain, a rewatch, an early loss (also a weak finish) and a
+# cliff at a line boundary. The recorded hypothesis answer is for exactly these.
+FIVE_SHAPES: list[tuple[str, Shape]] = [
+    ("vid0000000A", slide),
+    ("vid0000000B", slide),
+    ("vid0000000C", bump),
+    ("vid0000000D", early),
+    ("vid0000000E", step_at(5.0)),
+]

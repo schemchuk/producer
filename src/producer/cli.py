@@ -29,7 +29,35 @@ def build_parser() -> argparse.ArgumentParser:
     findings_cmd.add_argument(
         "--project", action="append", default=[], help="only this project (repeatable)"
     )
+    commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
+    commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
+
+
+def _bot() -> int:
+    import signal
+    import threading
+
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot
+
+    try:
+        cfg = config.load()
+        telegram = Telegram(bot.load_config())
+    except (config.ConfigError, TelegramError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    with telegram:
+        telegram.set_commands(bot.menu())
+        print(f"bot @{telegram.get_me()} serves chat {telegram.config.chat_id}")
+        try:
+            bot.serve(telegram, telegram, cfg.data, stop)
+        except KeyboardInterrupt:
+            pass
+    return 0
 
 
 def _projects() -> int:
@@ -121,5 +149,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _numbers(args.project)
     if args.command == "findings":
         return _findings(args.project)
+    if args.command == "weekly":
+        from producer import weekly
+
+        return weekly.main()
+    if args.command == "bot":
+        return _bot()
     parser.print_help()
     return 0
