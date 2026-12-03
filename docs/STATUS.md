@@ -3,11 +3,11 @@
 Handoff for the next session (updated 2026-12-03).
 
 - **Gate:** 1 closed ("так" 2026-12-01). 2 closed ("так" 2026-12-02, `docs/01-spec.md`).
-  3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010).
+  3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010). 4 closed ("так"
+  2026-12-03, `docs/03-tasks.md`, ADR 011).
 - **Born from:** director session 2026-12-01 (see BRIEF.md, docs/studio-map.md).
 - **Repo:** public, `schemchuk/producer`, at `~/VS_Code_projects/studio/team/producer`.
-- **Next step:** gate 4: `docs/03-tasks.md` and ADR 011 drafted 2026-12-03, waiting for his
-  "так"; then T01.
+- **Next step:** T01 (branch `feat/T01-skeleton`).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.

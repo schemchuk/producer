@@ -1,6 +1,6 @@
 # 03 — Tasks
 
-Status: draft 2026-12-03, waiting for his "так" (gate 4). Source: `docs/01-spec.md`,
+Status: approved 2026-12-03 (his "так", gate 4). Source: `docs/01-spec.md`,
 `docs/02-architecture.md`, ADRs 001-011.
 One task = one branch `feat/<id>-<slug>` = one PR under ~400 changed non-test lines.
 Tests never call Claude, Telegram, YouTube or the web: fakes and recorded answers.

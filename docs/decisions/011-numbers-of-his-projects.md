@@ -1,6 +1,6 @@
 # 011 — Numbers of his projects come from each project's own stats export
 
-Status: proposed 2026-12-03 (with `docs/03-tasks.md`, waiting for his "так")
+Status: accepted 2026-12-03 (his "так" with `docs/03-tasks.md`)
 ## Context
 Since 2026-12-03 Hivewood and the beekeeper factory are the team's training ground for video
 quality (spec F9). Quality needs the audience retention curve and watch-to-the-end of each
