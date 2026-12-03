@@ -11,8 +11,11 @@ Handoff for the next session (updated 2026-12-03).
   The brain pin and its CI read token moved to T06, the first task that calls the brain.
 - **Done:** T02 (PR #3, 2026-12-03): private `schemchuk/producer-data` (clone
   `~/.local/share/producer-data`), `config/projects.toml`, `producer projects`.
-- **Next step:** T03, contract `findings/v1`: schema here, proposed and merged by a PR in
-  the director's repo.
+- **Done:** T03 (PR #4, 2026-12-03): `findings/v1` merged in the director (schemchuk/director#2,
+  its ADR 010), copy in `schema/` pinned in `schema/README.md`, `producer.contracts`.
+- **Next step:** T04, contract `stats/v1` here, then Hivewood's export as a task there by its
+  gates. Carry over from T03 review: `format: date-time` is not checked yet (jsonschema
+  needs its `format` extra); add it with `stats/v1`, which has dates too.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
