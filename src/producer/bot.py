@@ -15,8 +15,9 @@ import fcntl
 import json
 import os
 import re
+import sys
 import threading
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -231,8 +232,12 @@ def serve(
     data: Path,
     stop: threading.Event,
     clock: Any = lambda: datetime.now(UTC),
+    after: Callable[[datetime], object] | None = None,
 ) -> None:
-    """Long polling until `stop` is set: expire old proposals, then handle new updates."""
+    """Long polling until `stop` is set: expire old proposals, then handle new updates.
+
+    `after` runs once a round, after the answers were recorded (actions waiting for "так").
+    """
     store, state = Store(data), data / STATE
     offset = _offset(state)
     while not stop.is_set():
@@ -244,6 +249,11 @@ def serve(
             continue
         for update in updates:
             handle(chat, store, update, clock())
+        if after is not None:
+            try:
+                after(clock())
+            except Exception as error:  # the bot keeps serving; the journal shows why
+                print(f"after-round job failed: {error}", file=sys.stderr)
         state.parent.mkdir(parents=True, exist_ok=True)
         state.write_text(json.dumps({"offset": offset}), encoding="utf-8")
 

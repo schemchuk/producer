@@ -11,7 +11,8 @@ Own channels live in `records/channels.yaml` of the data clone:
 
 A channel proposal he said "так" to (`records/proposals.json`) is a channel from that
 moment, even before it has a line here. The gate is open only when the newest channel is
-monetized and none has fallen; every reason it is closed is said in plain words.
+monetized and none has fallen; every reason it is closed is said in plain words. Income
+recorded in the monthly records (`records/money/<channel>.yaml`, T15) wins over `income` here.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from typing import Any
 
 import yaml
 
+from producer import records
 from producer.bot import YES, Store
 from producer.config import REPO_ROOT
 
@@ -162,6 +164,8 @@ def check(data: Path, rules: Rules | None = None) -> Verdict:
     reasons = [f"proposal {p.id} waits for his answer" for p in proposals if p.status == "open"]
     agreed = [p for p in sorted(proposals, key=lambda p: p.sent_at) if p.status == YES]
     channels += [Channel(p.id) for p in agreed if p.id not in known]
+    for channel in channels:  # monthly records (F11) win over income typed into channels.yaml
+        channel.income.update(records.income(data, channel.id))
     reasons += [why for c in channels if (why := fallen(c, rules))]
     if channels and not channels[-1].monetized and channels[-1].partner_lost is None:
         reasons.append(f"{channels[-1].id} is not monetized yet (no ad revenue)")

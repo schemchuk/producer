@@ -50,6 +50,35 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run", action="store_true", help="show the plan and what is done, create nothing"
     )
     launch_cmd.add_argument("--done", metavar="STEP", help="mark one of his steps done, go on")
+    act_cmd = commands.add_parser(
+        "act", help="change a setting of an own channel, log it, report it (undo by `undo`)"
+    )
+    act_cmd.add_argument("channel", help="own channel id, e.g. channel-<slug>")
+    act_cmd.add_argument(
+        "setting", help="title, cover, schedule, format, director-style, series/<name>"
+    )
+    act_cmd.add_argument("value", help="the new value, one line")
+    act_cmd.add_argument("--why", required=True, help="the reason, sent with the report")
+    act_cmd.add_argument("--cost", type=float, default=0.0, help="EUR it costs (asks him above 0)")
+    act_cmd.add_argument("--legal-doubt", action="store_true", help="ask him first: legal doubt")
+    undo_cmd = commands.add_parser("undo", help="undo an action (default: the latest done one)")
+    undo_cmd.add_argument("action", nargs="?", help="the action id, e.g. act-0003")
+    commands.add_parser("actions", help="the action log of own channels (no network)")
+    record_cmd = commands.add_parser(
+        "record", help="set one month of a project's records: costs, income, production time"
+    )
+    record_cmd.add_argument("project", help="his project, an own channel, or `studio` (shared)")
+    record_cmd.add_argument("month", help="YYYY-MM")
+    record_cmd.add_argument(
+        "--cost", action="append", default=[], metavar="WHAT=EUR", help="a cost (repeatable)"
+    )
+    record_cmd.add_argument("--income", type=float, help="income in EUR")
+    record_cmd.add_argument("--minutes", type=int, help="production time in minutes")
+    records_cmd = commands.add_parser(
+        "records", help="monthly records per project and for all projects together"
+    )
+    records_cmd.add_argument("--project", action="append", default=[], help="only this project")
+    records_cmd.add_argument("--month", help="only this month, YYYY-MM")
     commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
@@ -63,7 +92,7 @@ def _bot() -> int:
 
     from brain.telegram import Telegram, TelegramError
 
-    from producer import bot
+    from producer import bot, grow
 
     try:
         cfg = config.load()
@@ -77,7 +106,10 @@ def _bot() -> int:
         telegram.set_commands(bot.menu())
         print(f"bot @{telegram.get_me()} serves chat {telegram.config.chat_id}")
         try:
-            bot.serve(telegram, telegram, cfg.data, stop)
+            bot.serve(
+                telegram, telegram, cfg.data, stop,
+                after=lambda now: grow.settle(cfg.data, telegram, now),
+            )  # fmt: skip
         except KeyboardInterrupt:
             pass
     return 0
@@ -260,6 +292,139 @@ def _launch(proposal_id: str, dry_run: bool, step: str | None) -> int:
     return code
 
 
+def _act(channel: str, setting: str, value: str, why: str, cost: float, doubt: bool) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, gate, grow, learning, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    code = 0
+    try:
+        with Telegram(bot.load_config()) as telegram:
+            done = grow.act(cfg.data, channel, setting, value, why, telegram, now, cost, doubt)
+    except (grow.GrowError, gate.GateError, learning.LearningError, TelegramError) as error:
+        print(f"act refused: {error}", file=sys.stderr)
+        return 1
+    if done.status == grow.WAITS:
+        print(f"{done.id} waits for his так (sent with так / ні)")
+    else:
+        print(f"{done.id} done: {channel} {setting} = {done.new} (was {done.old}); reported")
+    problem = weekly.commit_data(cfg, now, ("records",), "channel action")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        code = 1
+    return code
+
+
+def _undo(action_id: str | None) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, grow, learning, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    try:
+        with Telegram(bot.load_config()) as telegram:
+            done = grow.undo(cfg.data, telegram, now, action_id)
+    except (grow.GrowError, learning.LearningError, TelegramError) as error:
+        print(f"undo refused: {error}", file=sys.stderr)
+        return 1
+    print(f"{done.id} undone: {done.channel} {done.field} = {done.old}; reported")
+    problem = weekly.commit_data(cfg, now, ("records",), "undo channel action")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _actions() -> int:
+    from producer import grow
+
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    log = grow.Log(cfg.data).all()
+    if not log:
+        print("no actions yet")
+    for a in log:
+        print(f"{a.id} [{a.status}] {a.at} {a.channel} {a.field}: {a.old} -> {a.new} ({a.why})")
+    return 0
+
+
+def _known(cfg: config.Config) -> tuple[str, ...]:
+    from producer import gate
+
+    own = tuple(c.id for c in gate.check(cfg.data).channels)
+    return tuple(p.name for p in cfg.projects) + own
+
+
+def _record(
+    project: str, month: str, costs: list[str], income: float | None, minutes: int | None
+) -> int:
+    from producer import gate, records, weekly
+
+    try:
+        cfg = config.load()
+        parsed = {}
+        for item in costs:
+            name, eq, eur = item.partition("=")
+            if not eq:
+                raise records.RecordsError(f"a cost is WHAT=EUR, not {item!r}")
+            try:
+                parsed[name.strip()] = float(eur)
+            except ValueError as error:
+                raise records.RecordsError(f"cost {name!r}: {eur!r} is not a number") from error
+        entry = records.record(
+            cfg.data, project, month, _known(cfg), parsed or None, income, minutes
+        )
+    except (config.ConfigError, gate.GateError, records.RecordsError) as error:
+        print(f"record refused: {error}", file=sys.stderr)
+        return 1
+    income_text = "-" if entry.income is None else f"{entry.income:.2f}"
+    print(
+        f"{project} {month}: costs {entry.cost:.2f} EUR, income {income_text} EUR, "
+        f"{entry.minutes} min"
+    )
+    problem = weekly.commit_data(cfg, datetime.now(UTC), ("records",), "monthly records")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _records(names: list[str], month: str | None) -> int:
+    from producer import gate, records
+
+    try:
+        cfg = config.load()
+        chosen = names or records.projects(cfg.data, _known(cfg))
+        per, every = records.overview(cfg.data, chosen, month)
+    except (config.ConfigError, gate.GateError, records.RecordsError) as error:
+        print(f"records error: {error}", file=sys.stderr)
+        return 2
+    print(f"records {month or 'all months'} (EUR, minutes)")
+    for name, t in per.items():
+        print(
+            f"  {name}: costs {t.cost:.2f}, income {t.income:.2f}, net {t.net:.2f}, {t.minutes} min"
+        )
+    print(
+        f"all projects: costs {every.cost:.2f}, income {every.income:.2f}, net {every.net:.2f}, "
+        f"{every.minutes} min"
+    )
+    return 0
+
+
 def _learning() -> int:
     from producer import learning
 
@@ -377,6 +542,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _propose(args.dry_run)
     if args.command == "launch":
         return _launch(args.proposal, args.dry_run, args.done)
+    if args.command == "act":
+        return _act(args.channel, args.setting, args.value, args.why, args.cost, args.legal_doubt)
+    if args.command == "undo":
+        return _undo(args.action)
+    if args.command == "actions":
+        return _actions()
+    if args.command == "record":
+        return _record(args.project, args.month, args.cost, args.income, args.minutes)
+    if args.command == "records":
+        return _records(args.project, args.month)
     if args.command == "learning":
         return _learning()
     if args.command == "quota":
