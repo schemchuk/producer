@@ -21,9 +21,9 @@ Handoff for the next session (updated 2026-12-03).
 - **Done:** T05 (PR #6, 2026-12-03): `producer numbers [--project]` checks every `stats/v1`
   file, skips and names a bad one (exit 1), rebuilds `cache/numbers.sqlite` in the data
   clone (git-ignored there), joins videos to episode and plan by id. Live: 2 Hivewood videos.
-- **Next step:** T06, quality findings. For T06: Hivewood's timeline has lines only
-  (`l<index>`), no beats or shots until the director's plans; `findings/v1` needs a beat or
-  a shot id, so T06 must decide how a finding points at a line-only video.
+- **Next step:** T06, quality findings. `findings/v1` now lets a finding point at a `line_id`
+  alone (his "так" 2026-12-03; schemchuk/director#3, copy here PR #7), so line-only Hivewood
+  videos get findings. T06 also pins the brain package and its CI read token (moved from T01).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
