@@ -39,6 +39,7 @@ packages = ["src/producer"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["real_learning_month: read knowledge/learning.yaml instead of a past month"]
 
 [tool.ruff]
 line-length = 100

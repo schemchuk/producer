@@ -25,6 +25,7 @@ from typing import Any, Protocol
 
 from brain.telegram import Buttons, Config, TelegramError, Update, load_env
 
+from producer import learning
 from producer.config import REPO_ROOT
 
 ENV_FILE = REPO_ROOT / ".env"
@@ -131,14 +132,30 @@ class Store:
         return {p["id"]: Proposal(**p) for p in raw.get("proposals", [])}
 
 
-def send_report(chat: Chat, text: str) -> int:
+def send_report(
+    chat: Chat,
+    text: str,
+    kind: learning.Kind = "report",
+    now: datetime | None = None,
+    period: learning.Period | None = None,
+) -> int:
+    """Send a message of `kind`; during the learning month only "working" and "request"."""
+    learning.allow(kind, (now or datetime.now(UTC)).date(), period)
     return chat.send_message(text)
 
 
-def send_proposal(chat: Chat, store: Store, proposal_id: str, text: str, now: datetime) -> Proposal:
-    """Send a proposal with "так / ні"; an id is sent once."""
+def send_proposal(
+    chat: Chat,
+    store: Store,
+    proposal_id: str,
+    text: str,
+    now: datetime,
+    period: learning.Period | None = None,
+) -> Proposal:
+    """Send a proposal with "так / ні"; an id is sent once; refused in the learning month."""
     if not _ID.match(proposal_id):
         raise ValueError(f"proposal id must match {_ID.pattern}: {proposal_id!r}")
+    learning.allow("proposal", now.date(), period)
     with store.edit() as items:
         if proposal_id in items:
             raise ValueError(f"proposal {proposal_id!r} was already sent")
@@ -160,10 +177,22 @@ def expire(chat: Chat, store: Store, now: datetime) -> list[Proposal]:
     return closed
 
 
-def handle(chat: Chat, store: Store, update: Update, now: datetime) -> None:
+def help_text(now: datetime, period: learning.Period | None = None) -> str:
+    period = period or learning.load()
+    if not period.active(now.date()):
+        return HELP
+    return (
+        f"{HELP}\nЗараз місяць навчання, до {period.end:%d.%m.%Y}: пишу лише, що працюю, "
+        "і коли потрібен ти."
+    )
+
+
+def handle(
+    chat: Chat, store: Store, update: Update, now: datetime, period: learning.Period | None = None
+) -> None:
     """One update from his chat (the client already dropped every other chat)."""
     if update.kind != "button":
-        chat.send_message(HELP)
+        chat.send_message(help_text(now, period))
         return
     match = re.fullmatch(r"p:([a-z0-9-]+):([yn])", update.data)
     if match is None:

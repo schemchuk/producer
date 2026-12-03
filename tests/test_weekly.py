@@ -90,3 +90,36 @@ def test_main_sends_the_report_to_telegram(
     assert weekly.main(chat, Recorded()) == 0
     [(text, buttons)] = chat.sent
     assert text.startswith("Якість відео за тиждень.") and buttons is None
+
+
+def _in_the_month(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import date
+
+    from producer import learning
+
+    month = learning.Period(date(2026, 12, 3), date(2027, 1, 3))
+    monkeypatch.setattr(learning, "load", lambda path=learning.PERIOD_FILE: month)
+
+
+def test_in_the_learning_month_the_report_is_only_working(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _in_the_month(monkeypatch)
+    cfg, remote = _setup(tmp_path)
+    outcome = weekly.run(cfg, Recorded(), now=NOW)
+    assert outcome.ok and outcome.kind == "working"
+    assert outcome.text == (
+        "Працюю, вчуся: день 5 з 31.\n"
+        "Якість відео: прочитав 5 відео, знахідок 4, усі в режисера.\n"
+        "Ринок: карток 0, нових за тиждень 0."
+    )
+    assert "findings/2026-12-07.json" in _git(remote, "ls-tree", "-r", "--name-only", "HEAD")
+
+
+def test_a_failed_run_in_the_month_is_a_request(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _in_the_month(monkeypatch)
+    cfg, _ = _setup(tmp_path)
+    outcome = weekly.run(cfg, LoggedOut(), now=NOW)
+    assert (outcome.ok, outcome.kind) == (False, "request")

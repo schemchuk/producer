@@ -1,0 +1,10 @@
+# The learning month (spec F2, criterion 3). Before its first proposal the producer learns for
+# at least one calendar month: scans, cards, statistics. While `start <= today < end` the bot
+# sends only two kinds of message: "working" and requests for him; any other is refused in
+# code (`producer.learning`). A test fails if `end` is less than one calendar month after
+# `start`, so no lesson can shorten the month.
+#
+# The month began with the first live market scan (data e421a12, 2026-12-03). At its end:
+# a detailed report and the first channel proposal (T13), then a discussion with him.
+start: 2026-12-03
+end: 2027-01-03

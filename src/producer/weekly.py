@@ -1,5 +1,9 @@
 """The weekly quality run (T07, ADR 002): numbers -> findings -> a short Telegram report.
 
+During the learning month (T12, F2) the report shrinks to a "working" message: the day of
+the month and one line each for video quality and the market. A run that fails sends a
+request for him, the only other kind the month allows.
+
 Run by the systemd user timer from the live clone. The data clone's new files are committed
 and pushed to the private data repo, so the director reads them and a run rolls back with
 `git revert`. A run that fails still reports, with the reason.
@@ -9,12 +13,12 @@ from __future__ import annotations
 
 import subprocess
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from brain.claude import ClaudeAuthError, ClaudeError
 
-from producer import bot, config, contracts, findings, numbers, quality
+from producer import bot, config, contracts, findings, learning, numbers, quality, scan
 
 KINDS = {
     "early-drop": "втрата на старті",
@@ -31,6 +35,7 @@ MAX_LINES = 10
 class Outcome:
     text: str
     ok: bool
+    kind: learning.Kind = "report"
 
 
 def _line(item: dict[str, Any]) -> str:
@@ -58,6 +63,25 @@ def report(run: findings.Run, numbers_report: numbers.Report) -> str:
     for skipped in numbers_report.skipped:
         lines.append(f"Пропустив файл {skipped.path.name}: він не відповідає stats/v1.")
     return "\n".join(lines)
+
+
+def working(
+    run: findings.Run,
+    numbers_report: numbers.Report,
+    cfg: config.Config,
+    period: learning.Period,
+    today: date,
+) -> str:
+    """The learning month's weekly "working" message: a few counts, no findings listed."""
+    videos = sum(len(ids) for ids in numbers_report.read.values())
+    found = len(run.findings)
+    lines = [f"Якість відео: прочитав {videos} відео, знахідок {found}, усі в режисера."]
+    try:
+        s = scan.summary(scan.cards(cfg), today)
+        lines.append(f"Ринок: карток {s.cards}, нових за тиждень {s.new_this_week}.")
+    except contracts.ContractError:
+        lines.append("Ринок: картки не прочитав, гляну сам.")
+    return learning.working(period, today, lines)
 
 
 def commit_data(
@@ -93,14 +117,20 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
         numbers_report = numbers.refresh(cfg)
         found = findings.run(cfg, asker, now=now)
     except ClaudeAuthError as error:
-        return Outcome(f"Щотижнева перевірка якості не відбулася. {error}", ok=False)
+        return Outcome(f"Щотижнева перевірка якості не відбулася. {error}", False, "request")
     except (config.ConfigError, quality.RulesError, ClaudeError, contracts.ContractError) as error:
-        return Outcome(f"Щотижнева перевірка якості не вдалася: {error}", ok=False)
-    text = report(found, numbers_report)
+        return Outcome(f"Щотижнева перевірка якості не вдалася: {error}", False, "request")
+    period = learning.load()
+    kind: learning.Kind
+    if period.active(now.date()):
+        text, kind = working(found, numbers_report, cfg, period, now.date()), "working"
+    else:
+        text, kind = report(found, numbers_report), "report"
     problem = commit_data(cfg, now)
     if problem:
         text += f"\nНе зміг зберегти дані в репо: {problem}"
-    return Outcome(text, ok=problem is None)
+        kind = "request"
+    return Outcome(text, ok=problem is None, kind=kind)
 
 
 def main(chat: bot.Chat | None = None, asker: findings.Asker | None = None) -> int:
@@ -108,15 +138,15 @@ def main(chat: bot.Chat | None = None, asker: findings.Asker | None = None) -> i
     try:
         cfg = config.load()
     except config.ConfigError as error:
-        outcome = Outcome(f"Щотижнева перевірка якості не вдалася: {error}", ok=False)
+        outcome = Outcome(f"Щотижнева перевірка якості не вдалася: {error}", False, "request")
     else:
         outcome = run(cfg, asker or findings.claude())
     if chat is None:
         from brain.telegram import Telegram
 
         with Telegram(bot.load_config()) as telegram:
-            bot.send_report(telegram, outcome.text)
+            bot.send_report(telegram, outcome.text, outcome.kind)
     else:
-        bot.send_report(chat, outcome.text)
+        bot.send_report(chat, outcome.text, outcome.kind)
     print(outcome.text)
     return 0 if outcome.ok else 1
