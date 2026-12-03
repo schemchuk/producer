@@ -1,0 +1,101 @@
+"""Load `config/projects.toml`: where the data clone is and what each project exports."""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal, cast
+
+Kind = Literal["his", "own"]
+KINDS: tuple[Kind, ...] = ("his", "own")
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = REPO_ROOT / "config" / "projects.toml"
+CONFIG_ENV = "PRODUCER_CONFIG"
+
+
+class ConfigError(Exception):
+    """The config is wrong or asks for something it does not have."""
+
+
+@dataclass(frozen=True)
+class Project:
+    name: str
+    kind: Kind
+    stats: Path | None
+
+    def stats_dir(self) -> Path:
+        """The project's `stats/v1` folder; fails clearly when it is not set or not there."""
+        if self.stats is None:
+            raise ConfigError(f"project {self.name!r} has no stats path in the config")
+        if not self.stats.is_dir():
+            raise ConfigError(f"project {self.name!r}: stats folder {self.stats} does not exist")
+        return self.stats
+
+
+@dataclass(frozen=True)
+class Config:
+    data: Path
+    projects: tuple[Project, ...]
+
+    def project(self, name: str) -> Project:
+        for project in self.projects:
+            if project.name == name:
+                return project
+        known = ", ".join(p.name for p in self.projects) or "none"
+        raise ConfigError(f"unknown project {name!r} (known: {known})")
+
+
+def _path(value: object, where: str) -> Path:
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f"{where}: a path must be a non-empty string")
+    return Path(value).expanduser()
+
+
+def _inside(path: Path, root: Path) -> bool:
+    return path.resolve().is_relative_to(root.resolve())
+
+
+def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
+    try:
+        raw = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise ConfigError(f"projects.toml is not valid TOML: {error}") from error
+
+    data_table = raw.get("data")
+    if not isinstance(data_table, dict) or "path" not in data_table:
+        raise ConfigError("[data] path is missing")
+    data = _path(data_table["path"], "[data] path")
+    if _inside(data, repo_root):
+        raise ConfigError(
+            f"[data] path {data} is inside the public repo {repo_root}: data must stay private"
+        )
+
+    projects: list[Project] = []
+    for index, item in enumerate(raw.get("project", [])):
+        where = f"project #{index + 1}"
+        if not isinstance(item, dict):
+            raise ConfigError(f"{where}: must be a table")
+        name = item.get("name")
+        if not isinstance(name, str) or not name:
+            raise ConfigError(f"{where}: name is missing")
+        if any(p.name == name for p in projects):
+            raise ConfigError(f"project {name!r} is listed twice")
+        kind = item.get("kind")
+        if kind not in KINDS:
+            raise ConfigError(f"project {name!r}: kind must be one of {', '.join(KINDS)}")
+        stats = _path(item["stats"], f"project {name!r} stats") if "stats" in item else None
+        projects.append(Project(name=name, kind=cast(Kind, kind), stats=stats))
+    return Config(data=data, projects=tuple(projects))
+
+
+def load(path: Path | None = None) -> Config:
+    if path is None:
+        path = Path(os.environ.get(CONFIG_ENV, DEFAULT_CONFIG))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError as error:
+        raise ConfigError(f"config file {path} not found") from error
+    return parse(text)
