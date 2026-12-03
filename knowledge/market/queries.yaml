@@ -1,0 +1,47 @@
+# What the market scan asks YouTube (spec F1, ADR 003). A change here is a reviewed change.
+#
+# Each query is one `search.list` call (100 units) for videos published in the rule's window
+# (`younger_than_days` of fast-from-zero.yaml), most viewed first; the channels behind them go
+# through the rule. The week's list is split into 7 daily slices: query number i runs on the
+# weekday i % 7 (Monday 0), so the whole list runs once a week. English first (spec F1);
+# `language` is a BCP 47 tag passed as `relevanceLanguage`.
+#
+# Size: a slice of 5 queries spends 500 units on search and a few on channels and videos,
+# far below the scan's 8 000; the list may grow as the cards show where to look.
+
+queries:
+  - {q: "ai animation story", language: en}
+  - {q: "history explained", language: en}
+  - {q: "mythology stories", language: en}
+  - {q: "bedtime stories for kids", language: en}
+  - {q: "animated short film", language: en}
+  - {q: "fun facts", language: en}
+  - {q: "science explained", language: en}
+  - {q: "true story documentary", language: en}
+  - {q: "horror story animated", language: en}
+  - {q: "bible stories animated", language: en}
+  - {q: "animal facts", language: en}
+  - {q: "space documentary", language: en}
+  - {q: "money explained", language: en}
+  - {q: "motivational story", language: en}
+  - {q: "folk tales", language: en}
+  - {q: "what if scenario", language: en}
+  - {q: "life lessons story", language: en}
+  - {q: "nature documentary", language: en}
+  - {q: "ancient civilizations", language: en}
+  - {q: "ai generated video", language: en}
+  - {q: "cartoon for kids", language: en}
+  - {q: "faceless channel", language: en}
+  - {q: "relaxing music animation", language: en}
+  - {q: "how it's made", language: en}
+  - {q: "storytime animated", language: en}
+  - {q: "unsolved mysteries", language: en}
+  - {q: "philosophy explained", language: en}
+  - {q: "казки українською", language: uk}
+  - {q: "історія україни", language: uk}
+  - {q: "märchen für kinder", language: de}
+  - {q: "geschichte erklärt", language: de}
+  - {q: "cuentos animados", language: es}
+  - {q: "historia explicada", language: es}
+  - {q: "histórias animadas", language: pt}
+  - {q: "कहानियां", language: hi}

@@ -6,6 +6,9 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 - `producer-bot.service`: the bot "продюсер", long polling, owner only (ADR 008).
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.
+- `producer-scan.timer` + `.service`: daily 10:30 (just after midnight Pacific, when the
+  YouTube quota day starts), `producer scan` = today's slice of the queries -> channels ->
+  the fast-from-zero rule -> `cards/` in the data clone, committed and pushed. No message.
 
 Install or update (the brain package is fetched over SSH):
 
@@ -16,9 +19,10 @@ cp .env ~/.local/share/producer/.env                                       # fir
 cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
   GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/my_vision_of-_the_world.insteadOf \
   GIT_CONFIG_VALUE_0=https://github.com/schemchuk/my_vision_of-_the_world uv sync --locked
-for u in producer-bot.service producer-weekly.service producer-weekly.timer; do
+for u in producer-bot.service producer-weekly.service producer-weekly.timer \
+         producer-scan.service producer-scan.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
 systemctl --user daemon-reload
-systemctl --user enable --now producer-bot.service producer-weekly.timer
+systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer
 systemctl --user restart producer-bot.service                              # after an update
 ```

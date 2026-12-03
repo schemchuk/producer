@@ -3,6 +3,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from brain.claude import ClaudeAuthError, ClaudeError
 
@@ -29,6 +30,11 @@ def build_parser() -> argparse.ArgumentParser:
     findings_cmd.add_argument(
         "--project", action="append", default=[], help="only this project (repeatable)"
     )
+    commands.add_parser(
+        "scan",
+        help="today's market scan: queries -> channels -> the rule -> cards (the timer's job)",
+    )
+    commands.add_parser("cards", help="statistics over the market cards (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
@@ -161,6 +167,65 @@ def _quota() -> int:
     return 0
 
 
+def _scan() -> int:
+    from producer import scan, weekly, youtube
+
+    try:
+        cfg = config.load()
+        client = youtube.open_client(cfg, "scan")
+    except (config.ConfigError, youtube.YouTubeError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    try:
+        with client:
+            report = scan.run(cfg, client, findings.claude())
+            spent = client.spent("scan")
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (scan.QueriesError, ClaudeError, contracts.ContractError, youtube.YouTubeError) as e:
+        print(f"scan failed: {e}", file=sys.stderr)
+        return 1
+    print(f"queries {len(report.queries)}: {', '.join(report.queries) or '-'}")
+    print(
+        f"channels checked {report.checked}, new cards {len(report.new)}, "
+        f"updated {len(report.updated)}; scan units today {spent}"
+    )
+    for channel_id in report.new:
+        print(f"  new {channel_id}")
+    if report.stopped:
+        print(f"stopped early: {report.stopped}")
+    problem = weekly.commit_data(cfg, datetime.now(UTC), ("cards",), "market scan")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cards() -> int:
+    from producer import scan
+
+    try:
+        cfg = config.load()
+        docs = scan.cards(cfg)
+    except (config.ConfigError, contracts.ContractError) as error:
+        print(f"cards error: {error}", file=sys.stderr)
+        return 2
+    s = scan.summary(docs, datetime.now(UTC).date())
+    print(f"cards {s.cards}, new in the last 7 days {s.new_this_week}")
+    if not docs:
+        return 0
+    print("languages: " + ", ".join(f"{k} {n}" for k, n in s.languages))
+    print("rule met: " + ", ".join(f"{k} {n}" for k, n in s.met))
+    print(
+        f"median views per day {s.median_views_per_day}, "
+        f"subscribers per day {s.median_subscribers_per_day}"
+    )
+    if s.tools:
+        print("tools: " + ", ".join(f"{k} {n}" for k, n in s.tools))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -170,6 +235,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _numbers(args.project)
     if args.command == "findings":
         return _findings(args.project)
+    if args.command == "scan":
+        return _scan()
+    if args.command == "cards":
+        return _cards()
     if args.command == "quota":
         return _quota()
     if args.command == "weekly":
