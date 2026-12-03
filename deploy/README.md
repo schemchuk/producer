@@ -9,6 +9,11 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 - `producer-scan.timer` + `.service`: daily 10:30 (just after midnight Pacific, when the
   YouTube quota day starts), `producer scan` = today's slice of the queries -> channels ->
   the fast-from-zero rule -> `cards/` in the data clone, committed and pushed. No message.
+- `producer-learn.timer` + `.service`: Mondays 11:00, `producer learn` = lessons to
+  `knowledge/` of this clone, each alone, kept (committed to `main` and pushed) only when the
+  full test suite passes; the log goes to `records/lessons.json` in the data clone. One short
+  Telegram message ("working" in the learning month). `producer undo-lesson <id>` reverts one.
+  The clone must stay clean: a lesson run refuses to start on local changes.
 
 Install or update (the brain package is fetched over SSH):
 
@@ -16,13 +21,16 @@ Install or update (the brain package is fetched over SSH):
 git clone https://github.com/schemchuk/producer ~/.local/share/producer   # first time
 git -C ~/.local/share/producer pull
 cp .env ~/.local/share/producer/.env                                       # first time
+git -C ~/.local/share/producer remote set-url --push origin \
+  git@github.com:schemchuk/producer.git                                    # lessons push over SSH
 cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
   GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/my_vision_of-_the_world.insteadOf \
   GIT_CONFIG_VALUE_0=https://github.com/schemchuk/my_vision_of-_the_world uv sync --locked
 for u in producer-bot.service producer-weekly.service producer-weekly.timer \
-         producer-scan.service producer-scan.timer; do
+         producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
 systemctl --user daemon-reload
-systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer
+systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer \
+  producer-learn.timer
 systemctl --user restart producer-bot.service                              # after an update
 ```

@@ -1,0 +1,12 @@
+[Unit]
+Description=Producer weekly learning: lessons to knowledge/, each kept only if all tests pass
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+ExecStart=%h/.local/share/producer/.venv/bin/producer learn
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=2h

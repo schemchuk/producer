@@ -29,6 +29,7 @@ from producer.youtube import BudgetError, Client
 
 QUERIES = REPO_ROOT / "knowledge" / "market" / "queries.yaml"
 FOLDER = Path("cards")
+LOG = Path("records") / "scan-log.json"
 SOURCE = "youtube-data-api"
 JOB = Job("card", timeout=10 * 60)
 WORDS = ("shows", "made", "tools", "why")
@@ -55,6 +56,7 @@ class Report:
     new: list[str] = field(default_factory=list)
     updated: list[str] = field(default_factory=list)
     stopped: str | None = None
+    yields: list[dict[str, Any]] = field(default_factory=list)  # per query, for `learn`
 
 
 def load_queries(path: Path = QUERIES) -> list[Query]:
@@ -239,9 +241,17 @@ def describe(
 
 
 def _search(
-    client: Client, todays: list[Query], after: str, report: Report, found: dict[str, list[str]]
+    client: Client,
+    todays: list[Query],
+    after: str,
+    report: Report,
+    found: dict[str, list[str]],
+    by_query: dict[str, set[str]],
 ) -> None:
-    """Fill `found`: channel id -> its video ids, in the order found; kept if the budget stops."""
+    """Fill `found`: channel id -> its video ids, in the order found; kept if the budget stops.
+
+    `by_query` gets the channels each query brought, for the yield log the lessons read.
+    """
     for query in todays:
         items = client.search(
             query.q,
@@ -251,10 +261,12 @@ def _search(
             relevanceLanguage=query.language,
         )
         report.queries.append(query.q)
+        mine = by_query.setdefault(query.q, set())
         for item in items:
             channel_id = item.get("snippet", {}).get("channelId")
             video_id = item.get("id", {}).get("videoId")
             if channel_id:
+                mine.add(channel_id)
                 found.setdefault(channel_id, [])
                 if video_id and video_id not in found[channel_id]:
                     found[channel_id].append(video_id)
@@ -281,9 +293,10 @@ def run(
     after = (now - timedelta(days=rule.younger_than_days)).strftime("%Y-%m-%dT00:00:00Z")
     report = Report()
     found: dict[str, list[str]] = {}
+    by_query: dict[str, set[str]] = {}
     try:
         todays = todays_slice(queries or load_queries(), client.day())
-        _search(client, todays, after, report, found)
+        _search(client, todays, after, report, found, by_query)
     except BudgetError as error:
         report.stopped = str(error)
     try:
@@ -314,7 +327,36 @@ def run(
             cfg, card(item, passed, prior["found"] if prior else today.isoformat(), text, read_at)
         )
         (report.updated if prior else report.new).append(channel_id)
+    report.yields = [
+        {
+            "q": q,
+            "channels": len(ids),
+            "kept": len(ids & kept.keys()),
+            "new": len(ids & set(report.new)),
+        }
+        for q, ids in by_query.items()
+    ]
+    log_yields(cfg, today, report.yields)
     return report
+
+
+def log_yields(cfg: Config, day: date, yields: list[dict[str, Any]]) -> None:
+    """Append the day's yield per query to `records/scan-log.json` (read by `learn`)."""
+    if not yields:
+        return
+    path = cfg.data / LOG
+    doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"runs": []}
+    doc["runs"].append({"day": day.isoformat(), "queries": yields})
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def read_yields(cfg: Config) -> list[dict[str, Any]]:
+    path = cfg.data / LOG
+    if not path.exists():
+        return []
+    runs: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["runs"]
+    return runs
 
 
 # statistics over all cards

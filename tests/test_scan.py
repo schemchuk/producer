@@ -135,6 +135,16 @@ def test_only_channels_that_meet_the_rule_get_a_card(tmp_path: Path) -> None:
     assert search[0]["publishedAfter"] == "2026-06-03T00:00:00Z"  # 183 days back
     assert search[0]["relevanceLanguage"] == "en"
     assert len(writer.tasks) == 1 and OLD not in writer.tasks[0]
+    # the yield of each query is logged for the learning loop (T16)
+    assert scan.read_yields(cfg) == [
+        {
+            "day": "2026-12-03",
+            "queries": [
+                {"q": "query 3", "channels": 4, "kept": 2, "new": 2},
+                {"q": "query 10", "channels": 4, "kept": 2, "new": 2},
+            ],
+        }
+    ]
 
 
 def test_every_number_of_a_card_names_its_source(tmp_path: Path) -> None:

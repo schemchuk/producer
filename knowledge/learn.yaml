@@ -1,0 +1,15 @@
+# The self-learning loop (T16, spec F12, ADR 010). A change here is a reviewed change.
+#
+# A lesson is one text change to one file below `knowledge/`, applied alone and kept only
+# when the full test suite passes. It may touch only the files matched by `may_change`
+# (paths under knowledge/, glob patterns). The source list, the gate, the learning month,
+# channel actions, launches and proposals are never changed by a lesson: those answer to him.
+may_change:
+  - market/queries.yaml
+  - market/fast-from-zero.yaml
+  - quality/*.yaml
+
+# Market lesson: drop a scan query that never brings a channel the rule keeps.
+queries:
+  min_runs: 4      # a query runs once a week, so about a month of evidence
+  min_queries: 21  # never fewer: three queries a day keep every weekday slice busy
