@@ -38,8 +38,13 @@ Handoff for the next session (updated 2026-12-03).
   checked live (1 unit, repeat from cache).
 - **Live (2026-12-03):** `producer-bot.service` active, `producer-weekly.timer` enabled
   (next Mon 09:30); first run by the service sent the report and pushed data 911b5f5.
+- **Done:** H3 (2026-12-03): the factory has no YouTube channel of its own; postpilot posts its
+  reels on his main channel "shemchuk". Read-only Analytics consent for that channel
+  (`yt-analytics.readonly` only, Hivewood's H7 OAuth client) is in the factory's ignored `.env`
+  (0600) as `YOUTUBE_ANALYTICS_*`. Checked live: top video is the factory's reel of 2026-11-27.
 - **Next step:** T09, knowledge files and the source whitelist (no blocker), then T11 scan.
-  T08 waits for H3 (the beekeeper factory's YouTube Analytics access).
+  T08 (factory `stats/v1` export) is unblocked; it reads the main channel, so it must keep
+  only the factory's videos.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
