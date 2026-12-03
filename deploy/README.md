@@ -24,8 +24,8 @@ cp .env ~/.local/share/producer/.env                                       # fir
 git -C ~/.local/share/producer remote set-url --push origin \
   git@github.com:schemchuk/producer.git                                    # lessons push over SSH
 cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
-  GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/my_vision_of-_the_world.insteadOf \
-  GIT_CONFIG_VALUE_0=https://github.com/schemchuk/my_vision_of-_the_world uv sync --locked
+  GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/brain.insteadOf \
+  GIT_CONFIG_VALUE_0=https://github.com/schemchuk/brain uv sync --locked
 for u in producer-bot.service producer-weekly.service producer-weekly.timer \
          producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
