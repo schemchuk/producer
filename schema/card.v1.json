@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/schemchuk/producer/schema/card.v1.json",
+  "title": "card/v1",
+  "description": "One channel the market scan found grown fast from zero (spec F1), kept in the private data clone as `cards/<channel_id>.yaml`. Every number names the source it came from (an id of `knowledge/sources.yaml`) and when it was read. The `made` part is what the director learns from (F3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "channel", "found", "numbers", "rule", "shows", "made", "tools", "why"],
+  "properties": {
+    "contract": { "type": "string", "const": "card/v1" },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "created"],
+      "properties": {
+        "id": {
+          "description": "The YouTube channel id.",
+          "type": "string",
+          "pattern": "^UC[A-Za-z0-9_-]{22}$"
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "language": {
+          "description": "The channel's main language, BCP 47 (for example `en`, `uk`).",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+        },
+        "country": {
+          "description": "The country the channel names, ISO 3166-1 alpha-2.",
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "created": {
+          "description": "When the channel was created.",
+          "$ref": "#/$defs/date_fact"
+        }
+      }
+    },
+    "found": {
+      "description": "The day the scan first kept this channel.",
+      "type": "string",
+      "format": "date"
+    },
+    "numbers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["views", "videos", "views_per_day"],
+      "properties": {
+        "subscribers": {
+          "description": "Absent when the channel hides its count.",
+          "$ref": "#/$defs/count"
+        },
+        "views": { "$ref": "#/$defs/count" },
+        "videos": { "$ref": "#/$defs/count" },
+        "subscribers_per_day": { "$ref": "#/$defs/rate" },
+        "views_per_day": { "$ref": "#/$defs/rate" }
+      }
+    },
+    "rule": {
+      "description": "Why the scan kept it: the rule's id and which of its thresholds were reached.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "met", "age_days"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "met": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["subscribers", "views"] }
+        },
+        "age_days": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "shows": { "description": "What the channel shows.", "$ref": "#/$defs/text" },
+    "made": { "description": "How it is made: format, length, look, pace, sound.", "$ref": "#/$defs/text" },
+    "tools": {
+      "description": "Tools it seems to be made with, as far as the videos show.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "why": { "description": "Why it works.", "$ref": "#/$defs/text" }
+  },
+  "$defs": {
+    "source": {
+      "description": "An id of `knowledge/sources.yaml`; checked in code against the list.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "read_at": {
+      "description": "When the source was read, UTC, ISO 8601.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "read_at"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 0 },
+        "source": { "$ref": "#/$defs/source" },
+        "read_at": { "$ref": "#/$defs/read_at" }
+      }
+    },
+    "rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "read_at"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "source": { "$ref": "#/$defs/source" },
+        "read_at": { "$ref": "#/$defs/read_at" }
+      }
+    },
+    "date_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "read_at"],
+      "properties": {
+        "value": { "type": "string", "format": "date" },
+        "source": { "$ref": "#/$defs/source" },
+        "read_at": { "$ref": "#/$defs/read_at" }
+      }
+    },
+    "text": { "type": "string", "minLength": 1 }
+  }
+}

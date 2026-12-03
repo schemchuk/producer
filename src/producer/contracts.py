@@ -18,6 +18,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from producer import sources
 from producer.config import REPO_ROOT
 
 SCHEMA_DIR = REPO_ROOT / "schema"
@@ -73,7 +74,38 @@ def _stats_v1(doc: dict[str, Any]) -> list[str]:
     return problems
 
 
-_CHECKS: dict[str, Callable[[dict[str, Any]], list[str]]] = {"stats/v1": _stats_v1}
+def _sources_in(node: Any) -> list[tuple[str, str]]:
+    """Every (where, source id) in a document, where a mapping holds a `source`."""
+    found: list[tuple[str, str]] = []
+
+    def walk(value: Any, where: str) -> None:
+        if isinstance(value, dict):
+            if isinstance(value.get("source"), str):
+                found.append((where, value["source"]))
+            for key, child in value.items():
+                walk(child, f"{where}/{key}" if where else str(key))
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                walk(child, f"{where}/{i}" if where else str(i))
+
+    walk(node, "")
+    return found
+
+
+def _card_v1(doc: dict[str, Any]) -> list[str]:
+    """Every number of a card names a source on the lawful list (spec F2, criterion 2)."""
+    known = sources.whitelist()
+    return [
+        f"{where}: source {source!r} is not on the lawful list"
+        for where, source in _sources_in(doc)
+        if source not in known
+    ]
+
+
+_CHECKS: dict[str, Callable[[dict[str, Any]], list[str]]] = {
+    "stats/v1": _stats_v1,
+    "card/v1": _card_v1,
+}
 
 
 def validate(doc: Any, name: str) -> None:

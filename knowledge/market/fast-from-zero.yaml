@@ -1,0 +1,8 @@
+# The "fast from zero" rule (spec F1, ADR 009): which channels the market scan keeps.
+# A channel younger than `younger_than_days` that reached any one of `any_of` gets a card.
+# A change here is a reviewed change.
+id: fast-from-zero
+younger_than_days: 183  # six months
+any_of:
+  subscribers: 10000
+  views: 1000000

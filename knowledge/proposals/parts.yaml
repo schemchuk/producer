@@ -1,0 +1,17 @@
+# The seven parts of a channel proposal (spec F4, ADR 009). A proposal missing any part is
+# not sent (acceptance criterion 4). `heading` is the part's heading in `template.md`.
+parts:
+  - id: niche
+    heading: Niche and language
+  - id: examples
+    heading: Channels grown from zero
+  - id: format
+    heading: Format and how we make it
+  - id: monetization
+    heading: Path to monetization
+  - id: legal
+    heading: Legal check
+  - id: risks
+    heading: Risks and how we differ
+  - id: cost
+    heading: Cost

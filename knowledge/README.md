@@ -1,0 +1,15 @@
+# Knowledge
+
+Plain files the producer's code reads: rules as code (ADR 009) keep their thresholds here,
+so a change is a reviewed change visible in git. Lessons of the learning loop (ADR 010)
+change only files here. Market finds themselves are private (`producer-data`, ADR 004).
+
+| Path | What | Read by |
+|---|---|---|
+| [`sources.yaml`](sources.yaml) | The lawful source list: the only places data may come from, and what was refused | `producer.sources` |
+| [`market/fast-from-zero.yaml`](market/fast-from-zero.yaml) | Which channels the market scan keeps | `producer.market` |
+| [`proposals/`](proposals/) | The seven parts of a channel proposal and its one-page template | `producer.proposals` |
+| [`quality/`](quality/) | Detectors of the training ground (retention curves) | `producer.quality` |
+
+A market card is the contract `card/v1` ([`schema/card.v1.json`](../schema/card.v1.json)):
+every number in it names its source from `sources.yaml` and the time it was read.
