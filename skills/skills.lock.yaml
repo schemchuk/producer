@@ -1,0 +1,13 @@
+# Vendored free skills (director ADR 007): pinned to a commit, checked, copied with the license.
+yt-retention:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: 3cd2cbf08784d8b15c92a4fe25e11edd8a2ed6814dba61aacf84d2fb265fafd0
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-03: SKILL.md read in full, no hidden instructions; retention.py not vendored
+    (the producer's model call has no tools; the text is only a reading guide).
+  used_by: prompts/hypothesis.md (T06)

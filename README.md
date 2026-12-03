@@ -9,7 +9,9 @@ it works.
 - Recommends new channel projects, monitors the channels it started and fixes what fails.
 - Opens a new channel only after the previous one is monetized and no earlier one slipped.
 
-**Status:** gates 1-4 closed (interview, spec, architecture, tasks); code started with T01.
+**Status:** gates 1-4 closed (interview, spec, architecture, tasks); T01-T06 done: it reads
+the retention numbers of the studio's videos and turns them into quality findings for the
+director.
 Plan: [`docs/03-tasks.md`](docs/03-tasks.md). Decisions: [`docs/decisions/`](docs/decisions/).
 
 ## Run
@@ -17,8 +19,13 @@ Plan: [`docs/03-tasks.md`](docs/03-tasks.md). Decisions: [`docs/decisions/`](doc
 ```sh
 uv sync
 uv run producer --version
+uv run producer numbers     # read each project's stats/v1 files into the cache
+uv run producer findings    # find quality moments, write findings/<date>.json
 uv run pytest
 uv run pre-commit install   # lint, types and a private-key check before each commit
 ```
+
+`uv sync` reads the pinned `brain` package from a private repo, so it needs read access to
+it. Quality rules: [`knowledge/quality/`](knowledge/quality/).
 
 MIT license.
