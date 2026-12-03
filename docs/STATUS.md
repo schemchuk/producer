@@ -96,11 +96,15 @@ Handoff for the next session (updated 2026-12-03).
   `producer undo-lesson <id>` (git revert, tests must pass), `producer lessons`. First source:
   the scan's yield per query (`records/scan-log.json`, from today); a query with 4 runs and no
   kept channel is dropped, never below 21. Live clone updated; dry run: no lessons yet.
-- **Waiting on him (asked 2026-12-03):** the live clone pushes over https without credentials;
-  `git -C ~/.local/share/producer remote set-url --push origin
-  git@github.com:schemchuk/producer.git` (blocked for the agent), then enable
-  `producer-learn.timer` (Mondays 11:00, commands in `deploy/README.md`).
-- **Next step:** T17 skills check.
+- **Done:** T17 (PR #19, 2026-12-03): `yt-viral`, `yt-audit`, `yt-research` vendored next to
+  `yt-retention` (text + license only, utillayer v1.2.0 e0ac1e7); `producer skills` checks the
+  lock (commit, license, hashes), refuses vendored code, flags network / shell / outside-write
+  lines unless reviewed in the lock, and refuses a model `Job` that names tools. In CI via tests.
+- **All tasks T01-T17 done.** Live clone push URL is SSH; `producer-learn.timer` still to be
+  enabled (blocked for the agent): `systemctl --user enable --now producer-learn.timer` after
+  linking its two units (`deploy/README.md`).
+- **Next step:** what the producer needs next from the team (03-tasks order): the director's
+  gate 4 ("так" on its `docs/03-tasks.md`), then its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
