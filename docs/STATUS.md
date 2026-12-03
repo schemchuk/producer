@@ -12,5 +12,5 @@ Handoff for the next session (updated 2026-12-03).
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
 - **Team plan:** `docs/team-plan.md`: brain, director, producer moved to `studio/team/`
-  2026-12-02, postpilot 2026-12-03 (old paths are symlinks). Left for him: postpilot's path
-  in the brain's `projects.toml` (the producer does not change the brain).
+  2026-12-02, postpilot 2026-12-03 (old paths are symlinks); brain `projects.toml` updated
+  with his OK (brain 687d9ae).

@@ -15,8 +15,8 @@ CLAUDE.md files, Claude Code memory copied to the new path names. Checked: brain
 (194 passed), brain MCP search, brain-bot / hivewood / beekeeper services active.
 Postpilot moved 2026-12-03 once free (last session ended 2026-12-02 22:22, no process in
 it): `mv`, symlink `~/VS_Code_projects/postpilot`, Claude Code memory copied, neighbour paths
-fixed, core tests passed. Its path in the brain's `projects.toml` is left to him: the
-producer does not change the brain (his word, 2026-12-03); the symlink keeps it working. The symlinks go once nothing uses the old paths (Hivewood's
+fixed, core tests passed, its path in the brain's `projects.toml` updated with his OK
+(brain 687d9ae). The symlinks go once nothing uses the old paths (Hivewood's
 `brain.py` comment and VS Code workspaces still name them).
 
 Target layout:
