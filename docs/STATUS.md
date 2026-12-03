@@ -18,7 +18,10 @@ Handoff for the next session (updated 2026-12-03).
   and a daily run after its 08:00 report write `~/VS_Code_projects/hivewood/stats/`.
   Live files for 002 and 003 pass `producer.contracts`, both "not enough data" so far.
   The live Hivewood checkout pulled #38 and its service was restarted (his OK).
-- **Next step:** T05, `producer numbers`. For T06: Hivewood's timeline has lines only
+- **Done:** T05 (PR #6, 2026-12-03): `producer numbers [--project]` checks every `stats/v1`
+  file, skips and names a bad one (exit 1), rebuilds `cache/numbers.sqlite` in the data
+  clone (git-ignored there), joins videos to episode and plan by id. Live: 2 Hivewood videos.
+- **Next step:** T06, quality findings. For T06: Hivewood's timeline has lines only
   (`l<index>`), no beats or shots until the director's plans; `findings/v1` needs a beat or
   a shot id, so T06 must decide how a finding points at a line-only video.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
