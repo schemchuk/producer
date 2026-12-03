@@ -42,9 +42,13 @@ Handoff for the next session (updated 2026-12-03).
   reels on his main channel "shemchuk". Read-only Analytics consent for that channel
   (`yt-analytics.readonly` only, Hivewood's H7 OAuth client) is in the factory's ignored `.env`
   (0600) as `YOUTUBE_ANALYTICS_*`. Checked live: top video is the factory's reel of 2026-11-27.
-- **Next step:** T09, knowledge files and the source whitelist (no blocker), then T11 scan.
-  T08 (factory `stats/v1` export) is unblocked; it reads the main channel, so it must keep
-  only the factory's videos.
+- **Done:** T09 (PR #11, 2026-12-03): `knowledge/sources.yaml` + `producer.sources` (a URL
+  off the list is refused before sending; a test fails on any URL in the code not covered),
+  `knowledge/market/fast-from-zero.yaml` + `producer.market`, contract `card/v1` (every
+  number names a listed source), seven proposal parts + template, `producer.proposals`.
+- **Next step:** T11 scan and cards (daily timer, YouTube Data API -> fast-from-zero ->
+  `card/v1` in the data clone). T08 (factory `stats/v1` export) is unblocked; it reads the
+  main channel, so it must keep only the factory's videos.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
