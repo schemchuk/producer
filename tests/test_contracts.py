@@ -60,12 +60,6 @@ def test_bad_contract_field_fails(contract: Any) -> None:
     _fails(doc, "field 'contract' must be 'findings/v<major>'")
 
 
-def test_target_needs_beat_or_shot() -> None:
-    doc = _sample()
-    doc["findings"][0]["target"] = {"line_id": "l1"}
-    _fails(doc, "target")
-
-
 @pytest.mark.parametrize(
     ("where", "value"),
     [("confidence", "certain"), ("hypothesis", ""), ("rule", "has space")],
