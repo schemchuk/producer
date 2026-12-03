@@ -42,6 +42,14 @@ def build_parser() -> argparse.ArgumentParser:
     propose_cmd.add_argument(
         "--dry-run", action="store_true", help="write the page to proposals/, send nothing"
     )
+    launch_cmd = commands.add_parser(
+        "launch", help="launch a channel after his так: repos, postpilot PR, his steps one by one"
+    )
+    launch_cmd.add_argument("proposal", help="the channel proposal id, e.g. channel-<slug>")
+    launch_cmd.add_argument(
+        "--dry-run", action="store_true", help="show the plan and what is done, create nothing"
+    )
+    launch_cmd.add_argument("--done", metavar="STEP", help="mark one of his steps done, go on")
     commands.add_parser("learning", help="the learning month: dates, today's day (no network)")
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
@@ -212,6 +220,46 @@ def _propose(dry_run: bool) -> int:
     return 1 if result.refused else 0
 
 
+def _launch(proposal_id: str, dry_run: bool, step: str | None) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, launch, learning, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    code = 0
+    try:
+        if dry_run:
+            found = launch.find(cfg.data, proposal_id)
+            plan = launch.plan(found, now.date().isoformat())
+            state = launch.State(cfg.data, proposal_id)
+            print(f"{proposal_id} ({found.status}): plan only, nothing is created")
+        else:
+            if step:
+                launch.done(cfg.data, proposal_id, step, now)
+            with Telegram(bot.load_config()) as telegram:
+                plan, state = launch.run(cfg.data, proposal_id, telegram, now)
+    except (launch.LaunchError, learning.LearningError, TelegramError) as error:
+        print(f"launch stopped: {error}", file=sys.stderr)
+        code = 1
+    else:
+        for s in plan.steps:
+            mark = "done" if s.id in state.done else "sent" if s.id in state.sent else "todo"
+            print(f"[{mark}] {s.id} ({s.who}): {s.text}")
+            if s.link:
+                print(f"       {s.link}")
+    if not dry_run:
+        problem = weekly.commit_data(cfg, now, ("records",), "channel launch")
+        if problem:
+            print(f"data not saved to the repo: {problem}", file=sys.stderr)
+            code = 1
+    return code
+
+
 def _learning() -> int:
     from producer import learning
 
@@ -327,6 +375,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _gate()
     if args.command == "propose":
         return _propose(args.dry_run)
+    if args.command == "launch":
+        return _launch(args.proposal, args.dry_run, args.done)
     if args.command == "learning":
         return _learning()
     if args.command == "quota":

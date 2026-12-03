@@ -1,0 +1,14 @@
+
+# The producer's channel «$name» (producer T14, its ADR 006), proposal $proposal.
+[projects.$slug]
+repo = "$release_repo"
+kinds = ["reel"]
+channels = ["$account"]
+approval = "tap"
+max_per_day = 1
+enabled = true
+
+[accounts.$account]
+network = "youtube"
+handle = "$handle"
+default_title = "$name · {date}"
