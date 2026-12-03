@@ -9,7 +9,10 @@ Handoff for the next session (updated 2026-12-03).
 - **Repo:** public, `schemchuk/producer`, at `~/VS_Code_projects/studio/team/producer`.
 - **Done:** T01 (PR #2, 2026-12-03): skeleton, CLI, CI (ruff, mypy, pytest, gitleaks).
   The brain pin and its CI read token moved to T06, the first task that calls the brain.
-- **Next step:** T02, needs H2 (his OK to create private `schemchuk/producer-data`).
+- **Done:** T02 (PR #3, 2026-12-03): private `schemchuk/producer-data` (clone
+  `~/.local/share/producer-data`), `config/projects.toml`, `producer projects`.
+- **Next step:** T03, contract `findings/v1`: schema here, proposed and merged by a PR in
+  the director's repo.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
