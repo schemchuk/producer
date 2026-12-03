@@ -67,7 +67,15 @@ Handoff for the next session (updated 2026-12-03).
   Written findings: `docs/learning/01-monitoring-sources.md`, `02-self-learning.md`.
   Live clone updated, bot restarted.
 - **Optional for him:** apply for the Google Trends API alpha (finding 1); not a blocker.
-- **Next step:** T13 gate and proposal (F4, F7): built now, first sent after the month.
+- **Done:** T13 (PR #15, 2026-12-03): `producer gate` (`knowledge/gate.yaml`; own channels in
+  `records/channels.yaml` of the data clone, a "так" to a `channel-*` proposal counts as a
+  channel at once, an open one waits) and `producer propose [--dry-run]` (`claude -p` writes
+  the words in Ukrainian, the code adds the example numbers from the cards; refused when a
+  part is missing, examples are not 3-5 card channels, or the page is over 4 000 characters).
+  Live: gate open; a dry run on 27 cards wrote a complete page (data 31585e6), nothing sent.
+  The first real send is after the learning month (2027-01-03), by hand or a later timer.
+- **Next step:** T14 launch a channel (F5, ADR 006): dry run of repos and steps now; real
+  launch only after his "так" on a proposal (H5).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
