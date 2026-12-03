@@ -3,7 +3,7 @@
 | File | Owner | Copied from |
 |---|---|---|
 | `stats.v1.json` | the producer (ADR 011) | (this repo) |
-| `findings.v1.json` | the director (`schemchuk/director`, ADR 010) | `schema/findings.v1.json` at `b3b2c57147719fb97fb54301b8d7f5eac0000c88` |
+| `findings.v1.json` | the director (`schemchuk/director`, ADR 010) | `schema/findings.v1.json` at `172a46bb87d60bf7ae34ff23a1a915bc3a999670` |
 
 The owner's repo is the source of truth. A change goes there first by a PR; then this copy is
 replaced and the commit above updated in the same PR here.
