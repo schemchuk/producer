@@ -25,5 +25,9 @@ no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
   Not responsible for their growth (schedule, titles, covers, platforms) until he grants full
   access. Work in them only by each repo's own rules and gates, via branches and PRs.
 - `../../../postpilot`: publishing and platform numbers. A likely data source for monitoring.
-- Accounting (future project, once there is income): the producer must leave room for it.
+- Accounting (future project): works with the numbers, per project and for all projects
+  together; details at its own interview. The producer keeps its records ready for that.
+- The whole team is built to be directed by the producer, in the order the producer needs it
+  (his word, 2026-12-03). The producer names what it needs next; each project still goes
+  through its own gates.
 - Public repository: craft only. Nothing personal and nothing from the private brain.

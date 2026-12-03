@@ -154,3 +154,11 @@ the producer's first own channel, but only to improve the quality of the videos,
 limits already given to the director. The two projects are a training ground where the team
 sharpens its craft of making video. Until he grants full access, the producer does not
 answer for the growth of those channels.
+
+Also 2026-12-03:
+- **Numbers go to accounting.** Accounting may work with the numbers: it counts every
+  project separately and can also work with all projects together. Details are settled at
+  its own interview.
+- **The team is led by the producer.** Every team project (director, assembly, postpilot,
+  accounting) is written knowing it is directed by the producer, and the order in which the
+  team is built follows the producer's needs.

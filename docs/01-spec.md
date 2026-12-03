@@ -18,7 +18,10 @@ now on new studio projects come only from the producer.
   voice), does only the work that needs a human. He may roll back anything it does.
 - **Director**: reads the producer's "how made" findings in its weekly learning.
 - **Postpilot**: publishes for the producer's channels and gives back their numbers.
-- **Accounting** (future project): reads the producer's monthly records per channel.
+- **Accounting** (future project): works with the numbers, every project separately and all
+  projects together; details at its own interview.
+- **The whole team** (director, assembly, postpilot, accounting) is built to be directed by
+  the producer, and is built in the order the producer needs it (his word, 2026-12-03).
 
 ## What it does
 
@@ -122,6 +125,8 @@ now on new studio projects come only from the producer.
 
 - Per channel per month: costs (neural networks and subscriptions included), income (from
   postpilot), production time. Kept so the accounting project can start without a rewrite.
+- Accounting may read these numbers for each project alone and for all projects together;
+  the producer keeps them per project so both views work.
 
 ### F12. Learns by itself
 

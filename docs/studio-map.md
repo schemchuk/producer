@@ -11,7 +11,7 @@ when a project is born, moves or changes its role.
  director     how to shoot: script -> shotplan                    (schemchuk/director, gate 4)
  assembly     what to shoot with: shotplan -> video, per engine   (not started)
  postpilot    where to publish, platform numbers                  (exists)
- accounting   money in and out                                    (later, after income)
+ accounting   numbers: per project and all together               (later, own interview)
 ```
 
 Content projects of his own world use these layers: Hivewood (cartoon reels, the first consumer of the
@@ -59,6 +59,9 @@ quality, within the director's limits; their growth is not the producer's until 
 access.
 
 ## Studio-wide constraints
+
+- The producer leads the team: director, assembly, postpilot and accounting are built to be
+  directed by it, in the order it needs them (his word, 2026-12-03).
 
 - Free for now: within the Claude subscription; free engines for the next two months.
 - No human approval of routine work; anything costing money waits for his "так".

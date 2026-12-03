@@ -43,6 +43,9 @@ theirs is running. What a move would break, and how to fix each:
 
 Hivewood and beekeeper-ai-integrator are his own projects, not team members: they stay where they are.
 
+**Who leads the team (his word, 2026-12-03):** every team project is written knowing it is
+directed by the producer, and the order of building them follows the producer's needs.
+
 Order on the day: check no session is open, move with `mv` (git does not care about the
 folder's path), fix the table above, run each project's tests, then the brain's `rules` and
 `search` once to prove the plugin still works.
