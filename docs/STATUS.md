@@ -53,8 +53,14 @@ Handoff for the next session (updated 2026-12-03).
   the factory's `.env`. Live: 003, 004, 005 written, all pass `producer.contracts`; `producer
   numbers` reads 5 videos. Findings are judged per project (test).
 - **Live (2026-12-03):** factory `beekeeper-stats.timer` enabled (daily 07:30 Berlin).
-- **Next step:** T11 scan and cards (daily timer, YouTube Data API -> fast-from-zero ->
-  `card/v1` in the data clone).
+- **Done:** T11 (PR #13, 2026-12-03): `producer scan` (today's weekday slice of
+  `knowledge/market/queries.yaml` -> search.list -> channels -> fast-from-zero -> `cards/`
+  in the data clone, `card/v1`; `claude -p` writes only a new card's words), `producer cards`
+  (statistics). First live run: 5 queries, 164 channels, 27 cards, 505 units (data e421a12).
+- **Live (2026-12-03):** `producer-scan.timer` enabled, daily 10:30 (after the Pacific quota
+  day starts); no Telegram message from it.
+- **Note:** most channels set no `defaultLanguage`, so 25 of 27 cards have no language yet.
+- **Next step:** T12 the learning month (F2).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
