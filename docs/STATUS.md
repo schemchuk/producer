@@ -74,8 +74,13 @@ Handoff for the next session (updated 2026-12-03).
   part is missing, examples are not 3-5 card channels, or the page is over 4 000 characters).
   Live: gate open; a dry run on 27 cards wrote a complete page (data 31585e6), nothing sent.
   The first real send is after the learning month (2027-01-03), by hand or a later timer.
-- **Next step:** T14 launch a channel (F5, ADR 006): dry run of repos and steps now; real
-  launch only after his "так" on a proposal (H5).
+- **Done:** T14 (PR #16, 2026-12-03): `producer launch <id> [--dry-run] [--done STEP]`, plan in
+  `knowledge/launch/steps.yaml`: private `schemchuk/channel-<slug>` in `studio/channels/<slug>`
+  (seeded, its gate 1 next), public `schemchuk/<slug>` (releases only), a postpilot PR (tap,
+  1 a day, YouTube brand account); his steps (brain, brand channel, token, OK on the PR) go
+  out one by one as "request" messages. Refused without "так". Progress in
+  `records/launches/`. Live dry run on `channel-wild-survival-tales` (draft) prints 7 steps.
+- **Next step:** T15 grow, undo and records (F6, F11).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
