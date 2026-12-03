@@ -100,9 +100,8 @@ Handoff for the next session (updated 2026-12-03).
   `yt-retention` (text + license only, utillayer v1.2.0 e0ac1e7); `producer skills` checks the
   lock (commit, license, hashes), refuses vendored code, flags network / shell / outside-write
   lines unless reviewed in the lock, and refuses a model `Job` that names tools. In CI via tests.
-- **All tasks T01-T17 done.** Live clone push URL is SSH; `producer-learn.timer` still to be
-  enabled (blocked for the agent): `systemctl --user enable --now producer-learn.timer` after
-  linking its two units (`deploy/README.md`).
+- **All tasks T01-T17 done.** Live clone push URL is SSH; `producer-learn.timer` enabled
+  (next Mon 11:00).
 - **Proposed (2026-12-03, waiting for his "так"):** ADR 012 + T18: cards' words by the local
   FreeLLMAPI (installed 2026-12-03, `~/freellmapi`, user service `freellmapi`, MCP
   `freellmapi` in Claude Code at user scope; OmniRoute removed), `claude -p` as fallback,
