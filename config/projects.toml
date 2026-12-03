@@ -1,0 +1,18 @@
+# Projects the producer reads (T02, ADR 004, ADR 011). Paths may start with "~".
+
+[data]
+# Private clone of schemchuk/producer-data. Never inside this public repo.
+path = "~/.local/share/producer-data"
+
+[[project]]
+name = "hivewood"
+# "his": his own project, training ground for video quality (spec F9).
+# "own": a channel the producer created (spec F5).
+kind = "his"
+# Folder of the project's `stats/v1` export (written by Hivewood's export, T04).
+stats = "~/VS_Code_projects/hivewood/stats"
+
+[[project]]
+name = "beekeeper"
+kind = "his"
+# No export yet: added with T08.
