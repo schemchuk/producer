@@ -90,7 +90,17 @@ Handoff for the next session (updated 2026-12-03).
 - **Open (later task):** the channel chain reads `records/settings/`; changes on YouTube itself
   (title or cover of a published video) need a write path through postpilot, built with the
   first channel. Income from postpilot is typed by `record` until postpilot exports it.
-- **Next step:** T16 self-learning loop (F12, ADR 010).
+- **Done:** T16 (PR #18, 2026-12-03): `producer learn` (lessons to files `knowledge/learn.yaml`
+  allows, each alone, full pytest, kept = commit with `Lesson:` trailer on `main` of the live
+  clone, pushed; dropped / refused / undone logged in `records/lessons.json` of the data clone),
+  `producer undo-lesson <id>` (git revert, tests must pass), `producer lessons`. First source:
+  the scan's yield per query (`records/scan-log.json`, from today); a query with 4 runs and no
+  kept channel is dropped, never below 21. Live clone updated; dry run: no lessons yet.
+- **Waiting on him (asked 2026-12-03):** the live clone pushes over https without credentials;
+  `git -C ~/.local/share/producer remote set-url --push origin
+  git@github.com:schemchuk/producer.git` (blocked for the agent), then enable
+  `producer-learn.timer` (Mondays 11:00, commands in `deploy/README.md`).
+- **Next step:** T17 skills check.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
