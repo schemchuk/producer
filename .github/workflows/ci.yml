@@ -20,8 +20,8 @@ jobs:
       - run: uv sync --locked --python 3.12
         env:
           GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.BRAIN_READ_TOKEN }}@github.com/schemchuk/my_vision_of-_the_world.insteadOf
-          GIT_CONFIG_VALUE_0: https://github.com/schemchuk/my_vision_of-_the_world
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.BRAIN_READ_TOKEN }}@github.com/schemchuk/brain.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/schemchuk/brain
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync mypy
