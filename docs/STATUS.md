@@ -28,7 +28,12 @@ Handoff for the next session (updated 2026-12-03).
   Under 5 curves: "not enough data" (Hivewood: 0 curves so far). `yt-retention` vendored.
   CI reads the brain with `BRAIN_READ_TOKEN` (fine-grained, read-only, his, 2026-12-03).
   `uv sync` locally fetches the brain over SSH via a git `insteadOf`.
-- **Next step:** T07, bot "продюсер" and the weekly quality run (needs H1: BotFather).
+- **Done:** T07 (PR #9, 2026-12-03): bot @studio_producer_bot (`producer bot`: owner only,
+  так / ні, 7 days of silence = ні), `producer weekly` (numbers -> findings -> report, data
+  clone committed and pushed). Live clone `~/.local/share/producer` with `.env`; units in
+  `deploy/` (weekly timer Mondays 09:30). H1 done (token in `.env`).
+- **Next step:** enable the units once `PRODUCER_OWNER_CHAT_ID` is in `.env` (he presses
+  Start in the bot), then T08 (beekeeper factory export, needs H3).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
