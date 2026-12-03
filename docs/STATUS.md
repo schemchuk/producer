@@ -60,7 +60,14 @@ Handoff for the next session (updated 2026-12-03).
 - **Live (2026-12-03):** `producer-scan.timer` enabled, daily 10:30 (after the Pacific quota
   day starts); no Telegram message from it.
 - **Note:** most channels set no `defaultLanguage`, so 25 of 27 cards have no language yet.
-- **Next step:** T12 the learning month (F2).
+- **Done:** T12 (PR #14, 2026-12-03): learning month 2026-12-03 .. 2027-01-03 in
+  `knowledge/learning.yaml` (a test refuses a shorter one); `producer.learning` lets only
+  "working" and "request" messages out (a report or proposal is refused before sending);
+  the weekly run sends a short "working" message in the month; `producer learning`.
+  Written findings: `docs/learning/01-monitoring-sources.md`, `02-self-learning.md`.
+  Live clone updated, bot restarted.
+- **Optional for him:** apply for the Google Trends API alpha (finding 1); not a blocker.
+- **Next step:** T13 gate and proposal (F4, F7): built now, first sent after the month.
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
