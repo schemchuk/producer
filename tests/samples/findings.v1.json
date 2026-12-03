@@ -1,0 +1,17 @@
+{
+  "contract": "findings/v1",
+  "made_at": "2026-12-10T07:00:00Z",
+  "findings": [
+    {
+      "id": "2026-12-10.early-drop.vid001",
+      "kind": "quality",
+      "source": { "project": "sample-project", "video_id": "vid001", "episode_id": "ep001", "plan_id": "plan-001" },
+      "moment": { "start_s": 1.5, "end_s": 3.0, "start_share": 0.05, "end_share": 0.1 },
+      "target": { "beat_id": "b1", "shot_id": "s2", "line_id": "l1" },
+      "numbers": { "metric": "audienceWatchRatio", "value": 0.62, "baseline": 0.91, "baseline_kind": "before", "videos": 6 },
+      "hypothesis": "The opening shot holds too long before the first action; viewers leave before the hook lands.",
+      "confidence": "medium",
+      "rule": "quality.early-drop"
+    }
+  ]
+}

@@ -12,7 +12,9 @@ authors = [{ name = "Volodymyr Shemchuk" }]
 requires-python = ">=3.12"
 # The brain package (shared Claude runner, Telegram client) is pinned to a commit in the
 # first task that calls it (T06), together with the CI token to read the private repo.
-dependencies = []
+dependencies = [
+    "jsonschema>=4.26.0",
+]
 
 [project.scripts]
 producer = "producer.cli:main"
@@ -23,6 +25,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pre-commit>=3.8",
+    "types-jsonschema>=4.26.0.20261006",
 ]
 
 [tool.hatch.build.targets.wheel]
