@@ -80,7 +80,17 @@ Handoff for the next session (updated 2026-12-03).
   1 a day, YouTube brand account); his steps (brain, brand channel, token, OK on the PR) go
   out one by one as "request" messages. Refused without "так". Progress in
   `records/launches/`. Live dry run on `channel-wild-survival-tales` (draft) prints 7 steps.
-- **Next step:** T15 grow, undo and records (F6, F11).
+- **Done:** T15 (PR #17, 2026-12-03): `producer act <channel> <setting> <value> --why` changes
+  one setting of an own channel (`records/settings/<channel>.yaml`, fields in
+  `knowledge/grow/actions.yaml`), logs it in `records/actions.json`, reports it; `producer
+  undo [id]` puts the old value back. A cost above 0 EUR or a legal doubt goes as так / ні
+  and the bot does it right after his так (ні or silence drops it). `producer record` /
+  `records`: `records/money/<project>.yaml` (costs by name, income, minutes) per project, in
+  total, and `studio` for shared costs; the gate takes income from them. Live: bot restarted.
+- **Open (later task):** the channel chain reads `records/settings/`; changes on YouTube itself
+  (title or cover of a published video) need a write path through postpilot, built with the
+  first channel. Income from postpilot is typed by `record` until postpilot exports it.
+- **Next step:** T16 self-learning loop (F12, ADR 010).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
   and the team now, for video quality only, within the director's limits (spec F9). Not
   responsible for their growth until full access. Tasks for this go into gate 4.
