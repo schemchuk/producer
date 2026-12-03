@@ -91,3 +91,15 @@ def test_bad_made_at_fails() -> None:
     doc = _sample()
     doc["made_at"] = "2026-12-10 07:00"
     _fails(doc, "is not a 'date-time'")
+
+
+def test_line_only_target_passes() -> None:
+    doc = _sample()
+    doc["findings"][0]["target"] = {"line_id": "l3"}
+    contracts.validate(doc, "findings")
+
+
+def test_target_without_any_id_fails() -> None:
+    doc = _sample()
+    doc["findings"][0]["target"] = {}
+    _fails(doc, "target")

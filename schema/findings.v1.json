@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/schemchuk/director/schema/findings.v1.json",
   "title": "findings/v1",
-  "description": "Findings the producer hands to the director's learning (director ADR 010, producer ADR 005). One file per run. A finding points at a video, a moment and a beat or shot by id; it never holds the text of a line. A new kind or field is added as a new minor (findings/v1.N) only when old readers can skip it; anything else is findings/v2.",
+  "description": "Findings the producer hands to the director's learning (director ADR 010, producer ADR 005). One file per run. A finding points at a video, a moment and a beat, shot or line by id; it never holds the text of a line. A new kind or field is added as a new minor (findings/v1.N) only when old readers can skip it; anything else is findings/v2.",
   "type": "object",
   "additionalProperties": false,
   "required": ["contract", "made_at", "findings"],
@@ -67,11 +67,11 @@
           }
         },
         "target": {
-          "description": "What the moment points at in the video's timeline, by id only.",
+          "description": "What the moment points at in the video's timeline, by id only: a beat or a shot of the director's plan, or a line of the script when the video was made without a plan.",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "anyOf": [{ "required": ["beat_id"] }, { "required": ["shot_id"] }],
+          "anyOf": [{ "required": ["beat_id"] }, { "required": ["shot_id"] }, { "required": ["line_id"] }],
           "properties": {
             "beat_id": { "$ref": "#/$defs/id" },
             "shot_id": { "$ref": "#/$defs/id" },
