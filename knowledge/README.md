@@ -11,6 +11,7 @@ change only files here. Market finds themselves are private (`producer-data`, AD
 | [`market/queries.yaml`](market/queries.yaml) | What the daily scan asks YouTube, one weekday slice a day | `producer.scan` |
 | [`proposals/`](proposals/) | The seven parts of a channel proposal (with the Ukrainian labels he reads) and its one-page template | `producer.proposals`, `producer.propose` |
 | [`gate.yaml`](gate.yaml) | The monetization gate: when a new channel may be proposed (monetized, fallen) | `producer.gate` |
+| [`grow/actions.yaml`](grow/actions.yaml) | Which settings of an own channel the producer changes alone, and when it asks first (money, legal doubt) | `producer.grow` |
 | [`learning.yaml`](learning.yaml) | The learning month: only "working" and requests for him in Telegram until it ends | `producer.learning` |
 | [`quality/`](quality/) | Detectors of the training ground (retention curves) | `producer.quality` |
 

@@ -1,0 +1,19 @@
+# Channel actions (spec F6, criteria 6 and 7, task T15). Read by `producer.grow`.
+#
+# What the producer may change on its own channels: a setting of the channel, kept in
+# `records/settings/<channel>.yaml` of the data clone, which the channel's own chain reads.
+# A setting is a field below, or `<field>/<name>` for one of many (for example
+# `series/night-hunt`). Every action is logged in `records/actions.json`, reported in
+# Telegram and undone by `producer undo <id>`.
+#
+# Done without asking: an action with no cost and no legal doubt. Anything that costs money
+# (`cost` above `free_up_to_eur`) or carries a legal doubt is sent to him as "так / ні" and
+# waits; it is done only after his "так" (silence for 7 days is "ні").
+fields:
+  title: назва
+  cover: обкладинка
+  schedule: розклад
+  format: формат
+  director-style: стиль режисера
+  series: серія
+free_up_to_eur: 0
