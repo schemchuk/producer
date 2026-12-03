@@ -4,7 +4,9 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from producer import __version__, config, numbers
+from brain.claude import ClaudeAuthError, ClaudeError
+
+from producer import __version__, config, contracts, findings, numbers, quality
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,6 +22,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     numbers_cmd.add_argument(
         "--project", action="append", default=[], help="read only this project (repeatable)"
+    )
+    findings_cmd = commands.add_parser(
+        "findings", help="find quality moments in the cached curves, write findings/<date>.json"
+    )
+    findings_cmd.add_argument(
+        "--project", action="append", default=[], help="only this project (repeatable)"
     )
     return parser
 
@@ -75,6 +83,35 @@ def _numbers(names: list[str]) -> int:
     return 1 if report.skipped else 0
 
 
+def _findings(names: list[str], asker: findings.Asker | None = None) -> int:
+    try:
+        cfg = config.load()
+        for name in names:
+            cfg.project(name)
+        run = findings.run(cfg, asker or findings.claude(), names)
+    except (config.ConfigError, quality.RulesError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (ClaudeError, contracts.ContractError) as error:
+        print(f"no findings written: {error}", file=sys.stderr)
+        return 1
+    for name, n in run.not_enough.items():
+        print(f"{name}: not enough data ({n} video(s) with a curve)")
+    for item in run.findings:
+        target = " ".join(f"{k.removesuffix('_id')} {v}" for k, v in item["target"].items())
+        moment = item["moment"]
+        print(
+            f"{item['source']['project']} {item['source']['video_id']}"
+            f" {moment['start_s']}-{moment['end_s']}s {target}"
+            f" {item['rule']} [{item['confidence']}]"
+        )
+    print(f"{len(run.findings)} finding(s) in {run.path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -82,5 +119,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _projects()
     if args.command == "numbers":
         return _numbers(args.project)
+    if args.command == "findings":
+        return _findings(args.project)
     parser.print_help()
     return 0

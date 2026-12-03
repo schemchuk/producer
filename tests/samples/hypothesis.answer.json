@@ -1,0 +1,20 @@
+{
+  "hypotheses": [
+    {
+      "id": "rewatch:vid0000000C:l2",
+      "text": "Viewers may have scrubbed back to line l2 (6-7 s) because something there went by too fast to take in, such as a quick cut, dense motion or a short hold. From one video only, so the director could check whether that shot is held long enough or framed clearly enough to read on the first pass."
+    },
+    {
+      "id": "early-drop:vid0000000D:l0",
+      "text": "Nearly half the audience left in the first 3 s over line l0, which likely points to the opening shot: a slow start, a static or unclear first frame, or sound that comes in late. From one video only, so the director could try opening on stronger motion or a clearer subject from the first frame and compare."
+    },
+    {
+      "id": "weak-finish:vid0000000D:l3",
+      "text": "The closing line l3 holds about half the project's usual finish, so viewers likely saw the ending coming and left early, perhaps because of a fading last shot, music that resolves too soon or a long final hold. The director could try a tighter last cut and keep motion or sound alive until the final frame."
+    },
+    {
+      "id": "boundary-drop:vid0000000E:l2",
+      "text": "The sharp fall at the l2 boundary (about 5 s) looks like a cliff. The cut into this line may break rhythm, for example with a jarring change of framing, a gap in sound or music, or a pause before the line starts. The director could check that transition and try a tighter or smoother cut there."
+    }
+  ]
+}

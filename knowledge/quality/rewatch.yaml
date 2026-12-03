@@ -1,0 +1,6 @@
+id: rewatch
+detector: rewatch
+description: >-
+  A rise: the share watching climbs by at least min_rise over the low just before it,
+  so viewers went back to watch this moment again.
+min_rise: 0.05

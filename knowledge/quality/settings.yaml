@@ -1,0 +1,11 @@
+# Settings shared by every quality detector (T06, ADR 009). A change here is a reviewed change.
+
+# A project with fewer videos that have a retention curve gets no finding, only
+# "not enough data": one or two videos say nothing about what works.
+min_videos: 5
+
+# How sure a hit is, by its strength: how far it went past its own threshold
+# (strength 1.0 = just at the threshold).
+confidence:
+  high: 2.0
+  medium: 1.4

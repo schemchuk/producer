@@ -1,0 +1,7 @@
+id: weak-finish
+detector: weak_finish
+description: >-
+  A weak finish: the share still watching over the last tail_share of the video is at most
+  max_ratio of the project's own median for the same part.
+tail_share: 0.05
+max_ratio: 0.8

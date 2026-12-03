@@ -1,0 +1,9 @@
+id: boundary-drop
+detector: boundary_drop
+description: >-
+  A drop at a beat, shot or line boundary: across window_s seconds on each side of the
+  boundary the share still watching falls by at least min_fall, and by at least factor
+  times the video's usual fall over a window of the same width.
+window_s: 0.5
+min_fall: 0.08
+factor: 2.0

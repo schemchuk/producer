@@ -1,0 +1,7 @@
+id: early-drop
+detector: early_drop
+description: >-
+  A sharp drop in the first seconds: the share still watching falls by at least
+  min_fall of where it started within the first window_s seconds.
+window_s: 3.0
+min_fall: 0.25

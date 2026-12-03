@@ -15,7 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      # The brain package comes from the private brain repo (ADR 001): read it with the
+      # read-only token, for this step only.
       - run: uv sync --locked --python 3.12
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.BRAIN_READ_TOKEN }}@github.com/schemchuk/my_vision_of-_the_world.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/schemchuk/my_vision_of-_the_world
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync mypy
