@@ -25,6 +25,7 @@ uv run producer numbers     # read each project's stats/v1 files into the cache
 uv run producer findings    # find quality moments, write findings/<date>.json
 uv run producer scan        # today's market scan: queries -> channels -> rule -> cards
 uv run producer cards       # statistics over the cards
+uv run producer models      # free models' trial: batches, accepted share, models served
 uv run producer gate        # may a new channel be proposed now
 uv run producer propose --dry-run          # write a channel proposal, send nothing
 uv run producer launch <id> --dry-run      # the launch plan: repos, postpilot PR, his steps

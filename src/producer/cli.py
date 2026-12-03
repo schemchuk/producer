@@ -94,6 +94,12 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "skills", help="check the vendored skills: pinned, text only, reviewed (no network)"
     )
+    models_cmd = commands.add_parser(
+        "models", help="the free models' trial: batches, accepted share, models (no network)"
+    )
+    models_cmd.add_argument(
+        "--review", action="store_true", help="after the trial: Claude checks cards, asks him"
+    )
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
@@ -479,17 +485,18 @@ def _quota() -> int:
 
 
 def _scan() -> int:
-    from producer import scan, weekly, youtube
+    from producer import freellm, scan, weekly, youtube
 
     try:
         cfg = config.load()
         client = youtube.open_client(cfg, "scan")
-    except (config.ConfigError, youtube.YouTubeError) as error:
+        writer = freellm.writer(cfg.data, findings.claude())
+    except (config.ConfigError, youtube.YouTubeError, freellm.ModelsError) as error:
         print(f"config error: {error}", file=sys.stderr)
         return 2
     try:
         with client:
-            report = scan.run(cfg, client, findings.claude())
+            report = scan.run(cfg, client, writer)
             spent = client.spent("scan")
     except ClaudeAuthError as error:
         print(str(error), file=sys.stderr)
@@ -510,6 +517,42 @@ def _scan() -> int:
     if problem:
         print(f"data not saved to the repo: {problem}", file=sys.stderr)
         return 1
+    return 0
+
+
+def _models(review: bool) -> int:
+    from producer import bot, freellm
+
+    try:
+        cfg = config.load()
+        models = freellm.load()
+    except (config.ConfigError, freellm.ModelsError) as error:
+        print(f"models error: {error}", file=sys.stderr)
+        return 2
+    now = datetime.now(UTC)
+    if review:
+        from brain.telegram import Telegram, TelegramError
+
+        try:
+            with Telegram(bot.load_config()) as telegram:
+                text = freellm.review(cfg.data, findings.claude(), telegram, now)
+        except (ClaudeError, TelegramError, ValueError) as error:
+            print(f"review failed: {error}", file=sys.stderr)
+            return 1
+        print(text or f"not due: the trial runs to {models.trial_end}, or he was already asked")
+        return 0
+    r = freellm.report(cfg.data)
+    on = freellm.free_on(cfg.data, models, now.date())
+    print(f"trial to {models.trial_end}; free writer {'on' if on else 'off'}")
+    for job, writer in models.jobs.items():
+        print(f"  {job}: {writer}")
+    share = f"{100 * r.accepted / r.batches:.0f}%" if r.batches else "-"
+    print(f"batches {r.batches}, accepted {r.accepted} ({share}), back to Claude {r.fallbacks}")
+    print(f"Claude calls saved {r.accepted}")
+    if r.models:
+        print("models: " + ", ".join(f"{m} {n}" for m, n in r.models))
+    if r.reasons:
+        print("fallback reasons: " + ", ".join(f"{m} {n}" for m, n in r.reasons))
     return 0
 
 
@@ -656,6 +699,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _learning()
     if args.command == "skills":
         return _skills()
+    if args.command == "models":
+        return _models(args.review)
     if args.command == "quota":
         return _quota()
     if args.command == "weekly":

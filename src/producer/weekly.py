@@ -18,7 +18,17 @@ from typing import Any
 
 from brain.claude import ClaudeAuthError, ClaudeError
 
-from producer import bot, config, contracts, findings, learning, numbers, quality, scan
+from producer import (
+    bot,
+    config,
+    contracts,
+    findings,
+    freellm,
+    learning,
+    numbers,
+    quality,
+    scan,
+)
 
 KINDS = {
     "early-drop": "втрата на старті",
@@ -133,6 +143,16 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
     return Outcome(text, ok=problem is None, kind=kind)
 
 
+def _review(chat: bot.Chat, asker: findings.Asker | None) -> None:
+    """The free models' trial end question, once, on the first weekly run after it (ADR 012)."""
+    try:
+        cfg = config.load()
+        if freellm.review(cfg.data, asker or findings.claude(), chat, datetime.now(UTC)):
+            commit_data(cfg, datetime.now(UTC), ("records",), "free models review")
+    except (config.ConfigError, freellm.ModelsError, ClaudeError, ValueError) as error:
+        bot.send_report(chat, f"Перевірка безкоштовних моделей не вдалася: {error}", "request")
+
+
 def main(chat: bot.Chat | None = None, asker: findings.Asker | None = None) -> int:
     """Run once and report to Telegram; exit 1 when the run failed."""
     try:
@@ -146,7 +166,9 @@ def main(chat: bot.Chat | None = None, asker: findings.Asker | None = None) -> i
 
         with Telegram(bot.load_config()) as telegram:
             bot.send_report(telegram, outcome.text, outcome.kind)
+            _review(telegram, asker)
     else:
         bot.send_report(chat, outcome.text, outcome.kind)
+        _review(chat, asker)
     print(outcome.text)
     return 0 if outcome.ok else 1

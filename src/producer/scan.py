@@ -13,7 +13,7 @@ import json
 import re
 import statistics
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -22,7 +22,7 @@ from typing import Any
 import yaml
 from brain.claude import ClaudeError, Job
 
-from producer import contracts, market
+from producer import contracts, freellm, market
 from producer.config import REPO_ROOT, Config
 from producer.findings import Asker
 from producer.youtube import BudgetError, Client
@@ -211,29 +211,46 @@ def task(channels: list[dict[str, Any]], videos: dict[str, list[dict[str, Any]]]
     return f"## Channels\n\n```json\n{json.dumps(items, indent=2, ensure_ascii=False)}\n```\n"
 
 
-def describe(
-    asker: Asker, channels: list[dict[str, Any]], videos: dict[str, list[dict[str, Any]]]
-) -> dict[str, dict[str, Any]]:
-    """The words of each channel's card, asked in groups; every channel must be answered."""
-    words: dict[str, dict[str, Any]] = {}
-    for start in range(0, len(channels), CARDS_PER_ASK):
-        group = channels[start : start + CARDS_PER_ASK]
-        ids = {item["id"] for item in group}
-        answer = asker.ask(JOB, task(group, videos))
+def _check(ids: set[str], words: dict[str, dict[str, Any]]) -> Callable[[dict[str, Any]], None]:
+    """The card job's own rule: every channel of the group answered once, no other id."""
+
+    def check(answer: dict[str, Any]) -> None:
+        got: dict[str, dict[str, Any]] = {}
         for item in answer["cards"]:
             if item["id"] not in ids:
                 raise ClaudeError(f"card: unknown channel id {item['id']!r}")
-            if item["id"] in words:
+            if item["id"] in got:
                 raise ClaudeError(f"card: channel {item['id']!r} answered twice")
-            words[item["id"]] = {
+            got[item["id"]] = {
                 "shows": " ".join(item["shows"].split()),
                 "made": " ".join(item["made"].split()),
                 "tools": list(dict.fromkeys(t.strip() for t in item["tools"] if t.strip())),
                 "why": " ".join(item["why"].split()),
             }
-        missing = sorted(ids - words.keys())
+        missing = sorted(ids - got.keys())
         if missing:
             raise ClaudeError(f"card: no answer for {', '.join(missing)}")
+        words.update(got)
+
+    return check
+
+
+def describe(
+    asker: Asker, channels: list[dict[str, Any]], videos: dict[str, list[dict[str, Any]]]
+) -> dict[str, dict[str, Any]]:
+    """The words of each channel's card, asked in groups; every channel must be answered.
+
+    With the producer's `freellm.Writer` a group goes to a free model first and falls back to
+    `claude -p` when the answer breaks the schema or this rule (ADR 012).
+    """
+    words: dict[str, dict[str, Any]] = {}
+    for start in range(0, len(channels), CARDS_PER_ASK):
+        group = channels[start : start + CARDS_PER_ASK]
+        check = _check({item["id"] for item in group}, words)
+        if isinstance(asker, freellm.Writer):
+            asker.ask(JOB, task(group, videos), check)
+        else:
+            check(asker.ask(JOB, task(group, videos)))
     return words
 
 
