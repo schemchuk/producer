@@ -1,4 +1,5 @@
-"""Versioned JSON contracts the producer writes or reads, checked by their JSON Schema.
+"""Versioned JSON contracts the producer writes or reads, checked by their JSON Schema
+and, where a schema cannot say it, by a few checks in code (`_CHECKS`).
 
 A document names its contract and major in `contract` (for example `findings/v1`); the
 schema is `schema/<name>.v<major>.json` in this repo. Copies of contracts owned by other
@@ -7,8 +8,10 @@ repos are listed with their commit in `schema/README.md`.
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -42,6 +45,37 @@ def _validator(name: str, major: int) -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
+# Slack for rounding between a timeline and the published file's length, in seconds.
+_DURATION_SLACK_S = 0.05
+
+
+def _no_checks(doc: dict[str, Any]) -> list[str]:
+    return []
+
+
+def _stats_v1(doc: dict[str, Any]) -> list[str]:
+    """What JSON Schema cannot say about stats/v1: order and bounds between fields."""
+    problems = []
+    period = doc["period"]
+    if period["start"] > period["end"]:
+        problems.append(f"period: start {period['start']} is after end {period['end']}")
+    duration = doc["duration_s"]
+    for i, segment in enumerate(doc["timeline"]):
+        start, end = segment["start_s"], segment["end_s"]
+        if end <= start:
+            problems.append(f"timeline/{i}: end_s {end} is not after start_s {start}")
+        if end > duration + _DURATION_SLACK_S:
+            problems.append(f"timeline/{i}: end_s {end} is past duration_s {duration}")
+    ratios = [p["elapsedVideoTimeRatio"] for p in doc["retention"].get("points", [])]
+    for i, (before, after) in enumerate(itertools.pairwise(ratios)):
+        if after <= before:
+            problems.append(f"retention/points/{i + 1}: elapsedVideoTimeRatio is not rising")
+    return problems
+
+
+_CHECKS: dict[str, Callable[[dict[str, Any]], list[str]]] = {"stats/v1": _stats_v1}
+
+
 def validate(doc: Any, name: str) -> None:
     """Check `doc` against the contract `name` in the major the document names."""
     if not isinstance(doc, dict):
@@ -59,6 +93,9 @@ def validate(doc: Any, name: str) -> None:
     if errors:
         lines = [f"{'/'.join(map(str, e.path)) or '(top)'}: {e.message}" for e in errors]
         raise ContractError(f"{name}/v{major}: " + "; ".join(lines))
+    problems = _CHECKS.get(f"{name}/v{major}", _no_checks)(doc)
+    if problems:
+        raise ContractError(f"{name}/v{major}: " + "; ".join(problems))
 
 
 def load(path: Path, name: str) -> dict[str, Any]:

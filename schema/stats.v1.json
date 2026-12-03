@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/schemchuk/producer/schema/stats.v1.json",
+  "title": "stats/v1",
+  "description": "Numbers of one published video, written by the project that owns the channel (producer ADR 011) and read by the producer and the director. One file per video, `stats/<video_id>.json`, rewritten by each export. Ids and numbers only: never the text of a line, never a token. A new optional field is a new minor (stats/v1.N) only when old readers can skip it; anything else is stats/v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "made_at", "project", "video_id", "episode_id", "plan_id", "published_at", "period", "duration_s", "totals", "retention", "timeline"],
+  "properties": {
+    "contract": {
+      "description": "Contract name and major. Readers pick the schema by the major and refuse an unknown one.",
+      "type": "string",
+      "const": "stats/v1"
+    },
+    "made_at": {
+      "description": "When the export wrote this file, UTC, ISO 8601.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": { "$ref": "#/$defs/id" },
+    "video_id": {
+      "description": "The platform's id of the video (on YouTube, the 11-character video id).",
+      "$ref": "#/$defs/id"
+    },
+    "episode_id": {
+      "description": "The project's own id of the episode the video was made from.",
+      "$ref": "#/$defs/id"
+    },
+    "plan_id": {
+      "description": "The director's plan id; null while the video was made without a plan.",
+      "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+    },
+    "published_at": {
+      "description": "When the video went public, UTC, ISO 8601.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "period": {
+      "description": "The reporting days the totals and the curve cover, as the platform counts days (YouTube: Pacific time), both ends included.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" }
+      }
+    },
+    "duration_s": {
+      "description": "Length of the published video in seconds.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["views", "engaged_views", "average_view_percentage", "average_view_duration_s"],
+      "properties": {
+        "views": { "type": "integer", "minimum": 0 },
+        "engaged_views": {
+          "description": "YouTube `engagedViews`: views that went past the first seconds.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "average_view_percentage": {
+          "description": "YouTube `averageViewPercentage`; above 100 when Shorts loop. Null when the platform gives no value (not enough data), never 0 in its place.",
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        },
+        "average_view_duration_s": {
+          "description": "YouTube `averageViewDuration` in seconds; null when the platform gives no value.",
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        }
+      }
+    },
+    "retention": {
+      "description": "The audience retention curve, or the plain statement that the platform has not enough data for it yet.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "points"],
+          "properties": {
+            "status": { "const": "ok" },
+            "points": {
+              "description": "YouTube's `audienceRetention` report for this video, in order of `elapsedVideoTimeRatio`; field names as the platform names them.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/point" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "const": "not_enough_data" }
+          }
+        }
+      ]
+    },
+    "timeline": {
+      "description": "What happens when in the published video, by id only: beats and shots from the director's plan, lines from the project's script. Empty when the project keeps no timeline for the video.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/segment" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elapsedVideoTimeRatio", "audienceWatchRatio", "relativeRetentionPerformance"],
+      "properties": {
+        "elapsedVideoTimeRatio": {
+          "description": "Share of the video's length, 0 = start, 1 = end.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "audienceWatchRatio": {
+          "description": "Views watching at this moment against all views; above 1 when viewers rewatch.",
+          "type": "number",
+          "minimum": 0
+        },
+        "relativeRetentionPerformance": {
+          "description": "This moment against videos of similar length on the platform, 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "start_s", "end_s"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["beat", "shot", "line"] },
+        "id": { "$ref": "#/$defs/id" },
+        "start_s": { "type": "number", "minimum": 0 },
+        "end_s": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

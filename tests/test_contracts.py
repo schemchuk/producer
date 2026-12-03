@@ -85,3 +85,9 @@ def test_unreadable_file_fails(tmp_path: Path) -> None:
     bad.write_text("{", encoding="utf-8")
     with pytest.raises(contracts.ContractError, match="cannot read JSON"):
         contracts.load(bad, "findings")
+
+
+def test_bad_made_at_fails() -> None:
+    doc = _sample()
+    doc["made_at"] = "2026-12-10 07:00"
+    _fails(doc, "is not a 'date-time'")
