@@ -52,9 +52,7 @@ Handoff for the next session (updated 2026-12-03).
   the first line of `post_de.txt`, so his own videos stay out. `YOUTUBE_API_KEY` copied into
   the factory's `.env`. Live: 003, 004, 005 written, all pass `producer.contracts`; `producer
   numbers` reads 5 videos. Findings are judged per project (test).
-- **Open:** `beekeeper-stats.timer` (daily 07:30 Berlin, `deploy/` in the factory) is not
-  installed yet: the agent's permission to enable a systemd timer was refused; install steps
-  in the factory's `docs/factory.md`.
+- **Live (2026-12-03):** factory `beekeeper-stats.timer` enabled (daily 07:30 Berlin).
 - **Next step:** T11 scan and cards (daily timer, YouTube Data API -> fast-from-zero ->
   `card/v1` in the data clone).
 - **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
