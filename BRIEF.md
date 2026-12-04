@@ -34,8 +34,9 @@ whether a channel works. That is the producer.
 9. **His world stays his.** Hivewood (the gossip reels) and the beekeeper factory live as
    already written. They are not the producer's channels; it may only recommend
    improvements, if it wants to. *Changed 2026-12-03:* the producer and the team work there
-   now as a training ground for video quality, within the director's limits; growth stays
-   outside its duty until he grants full access (see `docs/00-interview.md`).
+   now as a training ground for video quality, within the director's limits. *Changed
+   2026-12-04:* full access: their script and everything their promotion depends on are
+   the producer's duty now; the brain stays law there (see `docs/00-interview.md`).
 10. **Free in theme.** Channels the producer is responsible for may have any theme, any
     language and any other freedom.
 11. **One hard limit: the law.** Nothing its channels do may put him in legal trouble

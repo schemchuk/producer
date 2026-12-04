@@ -23,10 +23,11 @@ no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
   one of its learning sources and may change it (its findings format is agreed there).
 - `assembly` (not started): renders a shot plan into video. Link to the producer is open.
 - `../../../hivewood`, `../../../beekeeper-ai-integrator`: his own projects. Since
-  2026-12-03 a training ground for the team's video quality (spec F9), within the limits
-  given to the director. Brain is law there: never change his voice, words, world or heroes.
-  Not responsible for their growth (schedule, titles, covers, platforms) until he grants full
-  access. Work in them only by each repo's own rules and gates, via branches and PRs.
+  2026-12-04 (his word) the producer answers for their promotion: video, script, schedule,
+  formats, titles, covers, descriptions, platforms (spec F9). Brain is law there: never
+  change his voice, words, world or heroes; lines come from the brain and pass the
+  authenticity check. Not in the monetization gate. Work in them only by each repo's own
+  rules and gates, via branches and PRs.
 - `../postpilot`: publishing and platform numbers. A likely data source for monitoring.
 - Accounting (future project): works with the numbers, per project and for all projects
   together; details at its own interview. The producer keeps its records ready for that.

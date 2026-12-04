@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-03).
+Handoff for the next session (updated 2026-12-04).
 
 - **Gate:** 1 closed ("так" 2026-12-01). 2 closed ("так" 2026-12-02, `docs/01-spec.md`).
   3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010). 4 closed ("так"
@@ -112,9 +112,11 @@ Handoff for the next session (updated 2026-12-03).
   back to `claude -p` and is logged with the reason.
 - **Next step:** what the producer needs next from the team (03-tasks order): the director's
   gate 4 ("так" on its `docs/03-tasks.md`), then its T01-T06, in `../director` by its gates.
-- **His projects (2026-12-03):** Hivewood and the beekeeper factory are open to the producer
-  and the team now, for video quality only, within the director's limits (spec F9). Not
-  responsible for their growth until full access. Tasks for this go into gate 4.
+- **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
+  video, script and everything promotion depends on are the producer's duty (spec F9,
+  interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
+  new tasks in `docs/03-tasks.md` (track D: growth of his projects) with his "так" first;
+  the write path for titles / covers through postpilot is part of it.
 - **Team plan:** `docs/team-plan.md`: brain, director, producer moved to `studio/team/`
   2026-12-02, postpilot 2026-12-03 (old paths are symlinks); brain `projects.toml` updated
   with his OK (brain 687d9ae).

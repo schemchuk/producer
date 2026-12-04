@@ -165,3 +165,13 @@ Also 2026-12-03:
 - **Write access.** The producer may change every project except the brain (the director
   included). When something is needed in the brain, it contacts him. On Hivewood and the
   beekeeper factory the limits above still hold.
+
+## Change (2026-12-04, his words in chat)
+
+"Improving the videos" of Hivewood and the beekeeper factory meant not only the video but
+also the script and everything the promotion on the platform depends on. This is allowed to
+the producer and becomes its duty. Read with round 3, point 2, which stays: the brain is law
+there. So the producer now answers for these channels' growth (script, schedule, formats,
+titles, covers, descriptions, platforms) and may change all of it, but the voice, words,
+world and heroes stay his: lines are written from the brain and pass the authenticity check.
+Round 3, point 4 also stays: these channels do not count in the monetization gate.

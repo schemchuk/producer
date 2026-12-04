@@ -55,8 +55,8 @@ Its own channels: any theme, any language; its judgement is independent of the b
 answers only to him; the one hard limit is the law. It keeps learning by itself, like the director,
 but in its own field (what makes channels grow and earn). Hivewood and the beekeeper factory are
 his world and not its channels. Since 2026-12-03 they are the team's training ground for video
-quality, within the director's limits; their growth is not the producer's until he grants full
-access.
+quality; since 2026-12-04 their script and promotion are the producer's duty too, with the
+brain as law for voice, words, world and heroes.
 
 ## Studio-wide constraints
 

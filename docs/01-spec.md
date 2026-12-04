@@ -100,15 +100,19 @@ now on new studio projects come only from the producer.
 
 - Hivewood and the beekeeper factory are his. The brain is law there: nothing the team does
   changes his voice, words, world or heroes.
-- **Now (since 2026-12-03): a training ground for video quality.** The producer and the team
+- **2026-12-03: a training ground for video quality.** The producer and the team
   (director, assembly) improve how the videos are made (direction, shots, pacing, editing,
   sound, rendering), within the limits given to the director: the project passes in its
-  heroes, world and lines; the team keeps none of them and writes none of them. The producer
-  reads the numbers of these videos (retention, watch to the end) only to learn what makes
-  a video better and hand that to the director. It does not answer for these channels'
-  growth and does not change their schedule, titles, covers or platforms.
-- **Later, with full access (only on his explicit word):** the producer also decides growth
-  (schedule, formats, titles, covers, platforms), still never changing his voice or world.
+  heroes, world and lines; the team keeps none of them and writes none of them. The
+  producer reads the numbers of these videos to learn what makes a video better and hands
+  that to the director.
+- **Since 2026-12-04 (his word): full access, and its duty.** The producer answers for these
+  channels' promotion and may change everything it depends on: the script (theme, hook,
+  structure, length, beats, ending), schedule, formats, titles, covers, descriptions, tags
+  and platforms. Still never his voice, words, world or heroes: the lines are written from
+  the brain in each project's own way and pass the authenticity check (criterion 11). The
+  work goes through each repo's own rules and gates, by branches and PRs. These channels
+  still do not count in the monetization gate (F1).
 - Every piece passes an automatic authenticity check against the brain before publishing;
   in doubt it asks him.
 - Work in his repos goes only by each repo's own rules and gates, through branches and PRs,
@@ -167,7 +171,7 @@ now on new studio projects come only from the producer.
 11. On his projects a piece that fails the authenticity check is not published, and nothing
     the team did there changed his voice, words, world or heroes.
 12. Nothing personal and nothing from the private brain is in the public repository.
-13. On the training ground (F9 now) every finding names the video, the moment and the beat
+13. On his projects (F9) every finding names the video, the moment and the beat
     or shot it points at, and holds no text of his lines (added 2026-12-03).
 
 ## Non-goals
@@ -177,7 +181,6 @@ now on new studio projects come only from the producer.
 - Accounting itself, and whether accounting may read his mailbox: the accounting project.
 - Platforms other than YouTube for monetization (the gate counts YPP only for now).
 - Paid tools and APIs (only as a proposal to him: what, why, cost, benefit).
-- Growth of his channels (schedule, titles, covers, platforms) until he grants full access.
 
 ## Constraints
 
