@@ -432,6 +432,10 @@ def undo(
     if not found:
         raise ApplyError(f"no action {action_id!r}")
     action = found[0]
+    if action.field == "edit":  # an ordered title and description (T25)
+        from producer import his_edit
+
+        return his_edit.undo(cfg, action, chat, now)
     if action.status != DONE or action.old is None:
         raise ApplyError(f"{action_id} is {action.status}, only a done change is undone")
     later = [a.id for a in log if a.channel == action.channel and a.field == action.field

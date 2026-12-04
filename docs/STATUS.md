@@ -175,13 +175,19 @@ Handoff for the next session (updated 2026-12-04).
   working (upload scope kept). Postpilot's runbook still says `youtube.upload` only: T25 there
   updates it.
 - **Waiting for him:** enabling `producer-his-apply.timer` (he said he does it himself).
-- **In progress:** T25. Postpilot side by its gates: ADR 029 accepted (his "так" 2026-12-04,
-  schemchuk/postpilot#100), tasks T35a-b there. T35a done (schemchuk/postpilot#101): `edit/<id>`
-  releases (target `reel/<id>`, title.txt / description.txt / cover.png) are taken in and stored,
-  nothing sent to YouTube yet.
-- **Next step:** postpilot T35b (apply on YouTube, notice old -> new), then a postpilot PR adding
-  `edit` to the kinds of hivewood and beekeeper (his `projects-ok` label), then here `producer his
-  edit`. Then T26, T27. After track D, the director's gate 4 and its T01-T06.
+- **In progress:** T25. Postpilot side done by its gates: ADR 029 (schemchuk/postpilot#100),
+  T35a (#101, `edit/<id>` intake), T35b (#102, applied on YouTube, notice old -> new), #103
+  (`edit` in the kinds of hivewood and beekeeper, his `projects-ok`). Hivewood side done: its
+  T27 (schemchuk/hivewood#43): `hivewood repack <episode> --brief --reason` writes a request,
+  the service's `repack` job writes title and post in his manner, he approves in Hivewood's
+  bot, then `edit/<episode>-<n>` goes out; `--undo N` puts the old values back. Live checkout
+  pulled, service restarted. Here: `producer his edit <project> <video> --brief "..."` runs the
+  project's `edit` command (`config/projects.toml`) with the brief and the video's numbers,
+  logs `his-NNNN` (field `edit`, new = the tag), reports; `producer undo his-N` asks for
+  `--undo`. Not seen live yet: no edit ordered.
+- **Next step:** the factory's own `repack` (its task by its rules, German post parts and
+  cover), then `edit` for beekeeper in `config/projects.toml`. Then T26, T27. After track D,
+  the director's gate 4 and its T01-T06.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
