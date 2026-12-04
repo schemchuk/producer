@@ -110,9 +110,21 @@ Handoff for the next session (updated 2026-12-04).
 - **Waiting:** `FREELLMAPI_API_KEY` in `.env` of both clones (copying it from FreeLLMAPI's
   database was refused to the agent; he runs the one-liner). Until then every batch falls
   back to `claude -p` and is logged with the reason.
-- **Next step:** T19 (lever map and first audit), before the director's tasks. After that,
-  what the producer needs next from the team (03-tasks order): the director's
-  gate 4 ("так" on its `docs/03-tasks.md`), then its T01-T06, in `../director` by its gates.
+- **Done:** T19 (PR #22, 2026-12-04): `knowledge/his/levers.yaml` (Hivewood 17 levers,
+  factory 15, five groups; place, range, `words: true` = brief only), `producer his levers`
+  (places checked in the local checkouts, all found); `yt-package`, `yt-shorts`, `yt-script`,
+  `yt-plan` vendored; `producer his audit [--project] [--dry-run]` (numbers + public data +
+  yt guides -> one page per project, one lever; under 5 videos "not enough data", no model;
+  no title text reaches the model or the page). New YouTube call `playlistItems.list`
+  (1 unit) for Hivewood's own uploads. Live clone pulled.
+- **Broken (found 2026-12-04):** both `.env` files (dev and live clone, 79 bytes, written
+  2026-12-03 20:41) hold only `FREELLMAPI_API_KEY`: `PRODUCER_BOT_TOKEN`,
+  `PRODUCER_OWNER_CHAT_ID` and `YOUTUBE_API_KEY` are gone. The bot still runs on the token it
+  read at start; a restart, the scan (10:30) and the weekly run fail until they are back.
+  Reading other projects' `.env` was refused to the agent: he restores them (session
+  2026-12-04). Then the first live audit runs.
+- **Next step:** T20 (contract `stats/v1.1`), then T21 (weekly growth plan). After track D,
+  the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
