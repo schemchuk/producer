@@ -15,6 +15,8 @@ change only files here. Market finds themselves are private (`producer-data`, AD
 | [`grow/actions.yaml`](grow/actions.yaml) | Which settings of an own channel the producer changes alone, and when it asks first (money, legal doubt) | `producer.grow` |
 | [`learning.yaml`](learning.yaml) | The learning month: only "working" and requests for him in Telegram until it ends | `producer.learning` |
 | [`learn.yaml`](learn.yaml) | Which files a lesson of the learning loop may change, and the market lesson's limits | `producer.learn` |
+| [`his/levers.yaml`](his/levers.yaml) | Every lever of his projects' promotion: where it lives, its range, whether it is only a brief to their writer job | `producer.levers` |
+| [`his/audit.yaml`](his/audit.yaml) | The audit's minimum of videos, how many it reads, the page's length | `producer.audit` |
 | [`quality/`](quality/) | Detectors of the training ground (retention curves) | `producer.quality` |
 
 A market card is the contract `card/v1` ([`schema/card.v1.json`](../schema/card.v1.json)):
