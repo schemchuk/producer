@@ -9,8 +9,8 @@
 #   what    what it moves, in one line
 #   place   where it lives now: `file` and `key` in the project's repo (or in `repo`, when
 #           another project holds it); `in_code: true` while it is a constant or a literal in
-#           code. Hivewood's levers live in its `growth.yaml` since its T26 (our T22);
-#           T23 does the same for the factory.
+#           code. Hivewood's levers live in its `growth.yaml` since its T26 (our T22),
+#           the factory's since its T40 (our T23); its queue stays his.
 #   range   what the producer may set: `{min, max, unit}` (unit `time` = HH:MM), or
 #           `{choices: [...]}`, or `{brief: ...}` for a lever that is only words
 #   words   true when a change is only a brief to the project's writer job: the producer
@@ -159,46 +159,46 @@ projects:
       - id: hook
         group: script
         what: The opening line and the post's hook.
-        place: {file: prompts/script.md, key: hook}
+        place: {file: growth.yaml, key: briefs.hook}
         range: {brief: "length and kind of the opening; post hook at most 150 characters"}
         words: true
       - id: structure
         group: script
         what: How an episode is built (scenes, lines, the end card).
-        place: {file: prompts/script.md, key: "## 2. The episode"}
+        place: {file: growth.yaml, key: briefs.structure}
         range: {brief: number and order of scenes; the lines stay the writer job's}
         words: true
       - id: length
         group: script
-        what: The allowed reel length, checked before release.
-        place: {file: src/beekeeper/check.py, key: "MIN_SECONDS, MAX_SECONDS", in_code: true}
-        range: {min: 3, max: 90, unit: s}
-        now: {min: 3, max: 90}
+        what: The spoken length the script job aims at; a script's target_length sits inside.
+        place: {file: growth.yaml, key: "length.min_s, length.max_s"}
+        range: {min: 15, max: 60, unit: s}
+        now: {min: 35, max: 50}
         words: false
       - id: ending
         group: script
         what: How long the end card stays on screen.
-        place: {file: src/beekeeper/timing.py, key: END_CARD_MIN, in_code: true}
+        place: {file: growth.yaml, key: end_card_s}
         range: {min: 2, max: 6, unit: s}
         now: 3
         words: false
       - id: loop
         group: script
         what: Whether the ending leads back into the opening.
-        place: {file: prompts/script.md, key: end_card}
+        place: {file: growth.yaml, key: briefs.loop}
         range: {brief: whether and how the ending leads into the opening}
         words: true
       - id: release-days
         group: schedule
         what: Release weekdays (0 = Monday), Berlin.
-        place: {file: src/beekeeper/factory/calendar.py, key: RELEASE_WEEKDAYS, in_code: true}
+        place: {file: growth.yaml, key: release.weekdays}
         range: {choices: [0, 1, 2, 3, 4, 5, 6]}
         now: [1, 3]
         words: false
       - id: release-time
         group: schedule
         what: Release time on a release day, Berlin.
-        place: {file: src/beekeeper/factory/calendar.py, key: RELEASE_TIME, in_code: true}
+        place: {file: growth.yaml, key: release.time}
         range: {min: "06:00", max: "22:00", unit: time}
         now: "08:00"
         words: false
@@ -212,35 +212,35 @@ projects:
       - id: cover-hold
         group: format
         what: How long frame 0, the cover, is held before the hook.
-        place: {file: src/beekeeper/timing.py, key: COVER_SECONDS, in_code: true}
+        place: {file: growth.yaml, key: cover_hold_s}
         range: {min: 0.0, max: 1.0, unit: s}
         now: 0.5
         words: false
       - id: title
         group: packaging
         what: The YouTube title (first line of the German post, postpilot's fitting_title).
-        place: {file: episodes/<id>/episode.yaml, key: post.hook}
+        place: {file: growth.yaml, key: briefs.title}
         range: {brief: "length, shape and promise; at most 60 characters"}
         words: true
       - id: cover
         group: packaging
         what: The cover's heroes and monitor text.
-        place: {file: episodes/<id>/episode.yaml, key: cover}
+        place: {file: growth.yaml, key: briefs.cover}
         range: {brief: "at most 3 heroes; monitor text at most 80 characters a language"}
         words: true
       - id: description
         group: packaging
         what: The post (hook, grain, question, offer).
-        place: {file: episodes/<id>/episode.yaml, key: post}
+        place: {file: growth.yaml, key: briefs.description}
         range: {brief: "which parts, their order and length"}
         words: true
       - id: tags
         group: packaging
-        what: Hashtags in the post.
-        place: {file: src/beekeeper/episode.py, key: HASHTAGS, in_code: true}
+        what: How many hashtags the post carries; a count, the tags stay the writer job's.
+        place: {file: growth.yaml, key: "hashtags.min, hashtags.max"}
         range: {min: 3, max: 5, unit: hashtags}
         now: {min: 3, max: 5}
-        words: true
+        words: false
       - id: platforms
         group: platforms
         what: Where postpilot publishes the factory's reels.

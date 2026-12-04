@@ -148,8 +148,17 @@ Handoff for the next session (updated 2026-12-04).
   value out of range. `knowledge/his/levers.yaml` points Hivewood's levers there (release
   range now from 09:00, after the 08:00 preview; hashtags a count, not words); `producer his
   levers` finds every place. Live checkout pulled, service restarted, 005 validates.
-- **Next step:** T23 (factory: levers to `growth.yaml`, a task in the factory by its gates).
-  After track D, the director's gate 4 and its T01-T06, in `../director` by its gates.
+- **Done:** T23 (2026-12-04): the factory's T40 (schemchuk/beekeeper-ai-integrator#73):
+  `growth.yaml` at its root: release weekdays and time (06:00-22:00, reloaded every clock
+  tick; a planned slot keeps its date), spoken length aim (15-60 s, 35-50 today; a new
+  script's `target_length` must sit inside), cover hold, end-card hold, hashtag count (inside
+  3-5), briefs to the script and edit jobs. `beekeeper growth` checks the ranges. The queue
+  stays his, `factory/slots.yaml` stays state, the 3-90 s output contract stays postpilot's.
+  `knowledge/his/levers.yaml` points the factory's levers there (`tags` is a count, not
+  words); `producer his levers` finds every place. Live checkout pulled, factory restarted.
+- **Next step:** T24 (`producer his apply <plan-id>` / `undo`: a change in a project's
+  `growth.yaml` as a PR from a worktree, the project's tests, merged by its rules). After
+  track D, the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
