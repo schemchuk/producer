@@ -174,7 +174,8 @@ Handoff for the next session (updated 2026-12-04).
   into postpilot's database; the tokens never left the consent process. Publishing keeps
   working (upload scope kept). Postpilot's runbook still says `youtube.upload` only: T25 there
   updates it.
-- **Waiting for him:** enabling `producer-his-apply.timer` (he said he does it himself).
+- **Live (2026-12-04):** `producer-his-apply.timer` enabled and active (Mondays, after the
+  weekly plan; first run 2026-12-07).
 - **Done:** T25 (2026-12-04). Postpilot side done by its gates: ADR 029 (schemchuk/postpilot#100),
   T35a (#101, `edit/<id>` intake), T35b (#102, applied on YouTube, notice old -> new), #103
   (`edit` in the kinds of hivewood and beekeeper, his `projects-ok`). Hivewood side done: its
