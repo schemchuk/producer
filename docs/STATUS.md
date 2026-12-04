@@ -131,7 +131,15 @@ Handoff for the next session (updated 2026-12-04).
 - **Note:** Hivewood's live checkout commits content on `main` without pushing; #40 carried
   ten such commits (episodes 004, 005) and a refreshed `uv.lock` (the old one failed
   `uv lock --check`). Branch from `origin/main` there.
-- **Next step:** T21 (weekly growth plan). After track D,
+- **Done:** T21 (PR #24, 2026-12-04): `producer his plan [--project] [--dry-run]`; rules in
+  `knowledge/his/plan.yaml` (average view %, hold at 10%, likes / comments per 100, Shorts feed
+  share) pick at most one lever per project; a pick is held 14 days or 10 videos (first of the
+  two) and nothing else of that project moves meanwhile; words levers only by a brief id from
+  the rules, others only inside their range; `claude -p` (job `his-plan`) writes only the
+  reason. Kept in `records/his/<date>.json` (item id `<date>-<project>`), a section at the end
+  of the weekly report (Mondays 09:30). Config `note` per project reads its own weekly note
+  (Hivewood's T20 not built yet, so none). Live dry run: both "not enough data" (3 of 5).
+- **Next step:** T22 (Hivewood: levers to `growth.yaml`, a task in Hivewood by its gates). After track D,
   the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
