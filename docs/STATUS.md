@@ -110,13 +110,14 @@ Handoff for the next session (updated 2026-12-04).
 - **Waiting:** `FREELLMAPI_API_KEY` in `.env` of both clones (copying it from FreeLLMAPI's
   database was refused to the agent; he runs the one-liner). Until then every batch falls
   back to `claude -p` and is logged with the reason.
-- **Next step:** what the producer needs next from the team (03-tasks order): the director's
+- **Next step:** his "так" on track D, then T19 (before the director's tasks). After that,
+  what the producer needs next from the team (03-tasks order): the director's
   gate 4 ("так" on its `docs/03-tasks.md`), then its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
-  new tasks in `docs/03-tasks.md` (track D: growth of his projects) with his "так" first;
-  the write path for titles / covers through postpilot is part of it.
+  track D written 2026-12-04 (`docs/03-tasks.md` T19-T27, ADR 013-014, spec AC14), waits
+  for his "так" (gate 4 for D).
 - **Team plan:** `docs/team-plan.md`: brain, director, producer moved to `studio/team/`
   2026-12-02, postpilot 2026-12-03 (old paths are symlinks); brain `projects.toml` updated
   with his OK (brain 687d9ae).

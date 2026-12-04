@@ -60,6 +60,10 @@ own channels never reads the brain's words, world or style.
   it never decides these. ADR 009.
 - **Learning**: weekly loop like the director's: each lesson applied alone, full tests, kept
   or dropped and logged, undone with one command. ADR 010.
+- **His projects' growth (F9 since 2026-12-04, proposed)**: levers live in each project's
+  `growth.yaml`; the producer changes them by PRs there, logged and undone like `act`; the
+  words are always written by the project's own brain jobs. ADR 013. Published videos'
+  title, description and cover change through an edit release read by postpilot. ADR 014.
 - **Skills**: free yt-skills (`yt-viral`, `yt-audit`, `yt-retention`, `yt-research`, ...)
   are vendored and checked the director's way (director ADR 007), used through `claude -p`.
 
@@ -71,6 +75,7 @@ the task that needs it starts, with a step-by-step guide.
 ## Spec changes
 
 - F5 amended 2026-12-02: a private code repo and a public release repo per channel (ADR 006).
+- F9 amended 2026-12-04: full access to his projects' promotion (ADR 013, 014 proposed).
 
 ## What he does by hand (F10)
 

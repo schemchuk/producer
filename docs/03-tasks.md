@@ -2,9 +2,10 @@
 
 Status: approved 2026-12-03 (his "так", gate 4). Source: `docs/01-spec.md`,
 `docs/02-architecture.md`, ADRs 001-011.
+Track D (growth of his projects, ADR 013-014) proposed 2026-12-04, waits for his "так".
 One task = one branch `feat/<id>-<slug>` = one PR under ~400 changed non-test lines.
 Tests never call Claude, Telegram, YouTube or the web: fakes and recorded answers.
-Spec acceptance criteria are marked AC1..AC13.
+Spec acceptance criteria are marked AC1..AC14.
 
 ## Order
 
@@ -16,10 +17,16 @@ as soon as T09 runs.
   T06 -> T07 -> T08.
 - **B. Own channels:** T09 -> T10 -> T11 -> T12 -> T13 -> T14 -> T15 -> T16 -> T17.
 - **C. Free models on trial (ADR 012, added 2026-12-03):** T18.
+- **D. Growth of his projects (F9 since 2026-12-04, ADR 013-014):** T19 -> T20 -> T21 ->
+  T22 -> T23 -> T24 -> T25 -> T26 -> T27. Goes before the director's tasks: Hivewood
+  publishes daily, so every week without a growth decision is lost data. T22 and T23 are
+  tasks in Hivewood and the factory, T25 in postpilot, each by its own gates.
 
 What the producer needs from the team, in this order (the team is built by the producer's
 needs, his word 2026-12-03):
 
+0. **Track D (if he says "так"):** Hivewood T22 and the factory T23 (levers to
+   `growth.yaml`), both exports for `stats/v1.1` (T20), postpilot's edit path (T25).
 1. **Director:** contract `findings/v1` agreed (T03 here), then the director's own T01-T06
    (plans for Hivewood reels) before its web learning (T10). Its T11 reads the same
    `stats/v1` files as T04 here.
@@ -163,6 +170,83 @@ needs, his word 2026-12-03):
   request; a bad answer (not JSON, schema error, timeout, server down) falls back to
   `claude -p` and is logged; an accepted batch writes the same cards as today.
 
+### D. Growth of his projects
+
+### T19 — Lever map and the first audit (ADR 013)
+- `knowledge/his/levers.yaml`: per project every lever that moves promotion (script: topic
+  mix, hook, structure, length, ending, loop; schedule; format; title, cover, description,
+  tags; platforms), where it lives now (file and key, or "in code"), its allowed range, and
+  `words: true` when a change is only a brief to the project's writer job.
+- `yt-package`, `yt-shorts`, `yt-script`, `yt-plan` vendored and checked like T17.
+- `producer his audit [--project]`: numbers (T05) + the two channels' public data (T10) +
+  `yt-audit` -> one page per project: where it stands, the one lever that matters most.
+  Sent in Telegram as "working" during the learning month (T12).
+- **Tests:** the map loads; a lever without range or place fails; an audit without enough
+  videos says so instead of guessing; no line text in the page. AC12, AC13.
+
+### T20 — Contract `stats/v1.1`: the numbers growth needs
+- Optional fields next to v1: likes, comments, shares, subscribers gained, views by traffic
+  source (Shorts feed, search, channel, external), publish time, title and cover version.
+  `producer.contracts` reads v1 and v1.1; `numbers` keeps them in the cache.
+- Exports in Hivewood and the factory add them, each as a small task there by its gates
+  (same read-only Analytics tokens).
+- **Tests:** v1 files still pass; a v1.1 sample passes; a recorded Analytics answer becomes
+  a valid v1.1 file in each project.
+
+### T21 — Weekly growth plan for his projects (ADR 009, 013)
+- `producer his plan`: per project, from the numbers and the lever map, rules as code pick
+  at most one lever to change this week (a lever stays put for its window, default 14 days
+  or 10 videos), the model writes only the reason; Hivewood's weekly note (its T20) is an
+  input. Plan in `records/his/<date>.json` of the data clone; a section in the weekly report.
+- **Tests:** a lever inside its window is not picked again; a change out of range or with
+  `words: true` written as text is refused; under the minimum videos: "not enough data".
+
+### T22 — Hivewood: levers to `growth.yaml` (task in Hivewood, ADR 013)
+- In `../../../hivewood`, by its gates: release time, length range, virality weights and
+  bar, topic and hero mix, title and cover rules move into `growth.yaml`, read by its code;
+  defaults equal today's behaviour.
+- **Tests (there):** a changed value changes the cycle's behaviour; an out-of-range value
+  fails `hivewood validate`; today's episodes build the same.
+
+### T23 — Factory: levers to `growth.yaml` (task in the factory, ADR 013)
+- In `../../../beekeeper-ai-integrator`, by its gates: slots, length, hook and post rules,
+  cover rules into `growth.yaml` (`factory/slots.yaml` folds in or is pointed to).
+- **Tests (there):** same as T22.
+
+### T24 — Apply and undo a growth change (ADR 013)
+- `producer his apply <plan-id>`: a git worktree of the project, the change in its
+  `growth.yaml`, the project's tests, a PR with the numbers in the body, merged by the
+  project's rules after green CI; logged in `records/actions.json`, reported in Telegram.
+  `producer undo <id>` opens and merges the revert. Cost or legal doubt waits for "так".
+- **Tests:** against a temporary git repo: a change becomes one PR-ready commit in a
+  worktree, the live checkout is untouched; undo restores the old value; a failing project
+  test stops it and logs why. AC6, AC7, AC14.
+
+### T25 — Edit published videos (task in postpilot, ADR 014)
+- In `../postpilot`, by its gates and ADR: `edit/<video>-<n>` releases from a project repo
+  change title, description and cover on YouTube (`videos.update`, `thumbnails.set`), AI
+  label and checks kept, result reported. Here: `producer his edit <project> <video>` orders
+  the new packaging from the project's writer job (a brief, never text) and publishes the
+  edit release; logged and undone like T24.
+- **Tests:** there, recorded YouTube answers; here, the release manifest passes its schema
+  and holds no text written by the producer.
+- **Needs:** H7.
+
+### T26 — Learn from his projects' changes (ADR 010)
+- `learn` gets a fourth source: each applied lever's numbers before and after its window,
+  per project. A change that helped becomes a lesson (a default in the lever map or a rule
+  for own channels); one that hurt is undone and logged.
+- **Tests:** a recorded before / after pair keeps or undoes the change; a window not yet
+  over is not judged. AC9.
+
+### T27 — Comments (F9, words stay his)
+- `yt-comment` vendored; `producer his comments`: sorts new comments by which deserve an
+  answer, the project's own brain job drafts the reply in his voice, he approves each reply
+  in the project's bot; posting through postpilot (a task there, like T25).
+- **Tests:** a draft not written by the project's job is refused; nothing is posted
+  without his approval.
+- **Needs:** H8.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
@@ -174,3 +258,6 @@ One at a time, each when its task starts, one direct link each.
 - **H4:** a YouTube Data API key into `.env` (T10).
 - **H5:** "так" on each channel proposal, then its accounts (T14).
 - **H6:** OK in chat to merge T01 (it adds `.github/workflows/`).
+- **H7:** consent for the `youtube.force-ssl` scope for @plitkivtsi and "shemchuk" in
+  postpilot (T25).
+- **H8:** OK to post comment replies in his name after his approval of each (T27).

@@ -173,6 +173,9 @@ now on new studio projects come only from the producer.
 12. Nothing personal and nothing from the private brain is in the public repository.
 13. On his projects (F9) every finding names the video, the moment and the beat
     or shot it points at, and holds no text of his lines (added 2026-12-03).
+14. Every change the producer makes on his projects names the numbers it rests on, is
+    reported in Telegram, is undone by one command, and leaves the words to the project's
+    own brain jobs (added 2026-12-04).
 
 ## Non-goals
 
