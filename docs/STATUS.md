@@ -156,8 +156,20 @@ Handoff for the next session (updated 2026-12-04).
   stays his, `factory/slots.yaml` stays state, the 3-90 s output contract stays postpilot's.
   `knowledge/his/levers.yaml` points the factory's levers there (`tags` is a count, not
   words); `producer his levers` finds every place. Live checkout pulled, factory restarted.
-- **Next step:** T24 (`producer his apply <plan-id>` / `undo`: a change in a project's
-  `growth.yaml` as a PR from a worktree, the project's tests, merged by its rules). After
+- **Done:** T24 (PR #28, 2026-12-04): `producer his apply [<plan-id>]` (no id: every open
+  "change" item of the newest plan): a worktree of the project from `origin/main`, the
+  lever's keys set in `growth.yaml` line by line (comments kept), the project's `checks`
+  (`config/projects.toml`: `uv run --extra dev ...`, checked live in fresh worktrees:
+  Hivewood 216 passed, factory 424 passed), PR with the numbers, green CI, squash merge, then
+  the live checkout pulls `main` only when clean and on `main`. Logged `his-NNNN` in
+  `records/actions.json`, reported; `producer undo his-N` = revert PR. A `his_ok` lever or a
+  legal doubt waits for his "так". The plan reads a lever's `now` from the checkout.
+  Live clone pulled and synced (7ea285d).
+- **Waiting for his OK:** enabling `producer-his-apply.timer` (Mondays 10:00): from then the
+  producer opens and merges PRs in Hivewood and the factory by itself. The agent's sandbox
+  refused to enable it and to restart the bot without his word. Commands: `deploy/README.md`.
+  No plan has been kept yet (`records/his/` holds only audits), so nothing would apply today.
+- **Next step:** T25 (postpilot: edit published videos; needs H7). Then T26, T27. After
   track D, the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
