@@ -1,5 +1,6 @@
 import copy
 import json
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -167,3 +168,49 @@ def test_cli_numbers(
 
     assert main(["numbers", "--project", "later"]) == 2
     assert "no stats path" in capsys.readouterr().err
+
+
+SAMPLE_V1_1 = Path(__file__).parent / "samples" / "stats.v1.1.json"
+
+
+def test_v1_1_numbers_are_cached_next_to_v1(setup: tuple[config.Config, Path]) -> None:
+    cfg, stats = setup
+    doc = json.loads(SAMPLE_V1_1.read_text(encoding="utf-8"))
+    doc.update(project="sample-project", video_id="vid0000000D", episode_id="ep003")
+    _write(stats, doc)
+    report = numbers.refresh(cfg)
+    assert len(report.read["sample-project"]) == 4
+    assert not report.skipped
+    conn = numbers.connect(cfg)
+    try:
+        rows = conn.execute(
+            "SELECT video_id, contract, likes, comments, shares, subscribers_gained,"
+            " title_version, cover_version FROM videos WHERE video_id IN"
+            " ('vid0000000A', 'vid0000000D') ORDER BY video_id"
+        ).fetchall()
+        traffic = dict(
+            conn.execute(
+                "SELECT source, views FROM traffic WHERE video_id = 'vid0000000D'"
+            ).fetchall()
+        )
+    finally:
+        conn.close()
+    assert rows == [
+        ("vid0000000A", "stats/v1", None, None, None, None, None, None),
+        ("vid0000000D", "stats/v1.1", 96, 7, 12, 4, "t2", None),
+    ]
+    assert traffic == {"SHORTS": 1702, "YT_CHANNEL": 81, "YT_SEARCH": 40, "EXT_URL": 17}
+
+
+def test_an_older_cache_is_rebuilt(setup: tuple[config.Config, Path]) -> None:
+    cfg, _ = setup
+    path = numbers.cache_path(cfg)
+    path.parent.mkdir(exist_ok=True)
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE videos (project TEXT, video_id TEXT PRIMARY KEY)")
+    old.execute("INSERT INTO videos VALUES ('sample-project', 'stale000000')")
+    old.commit()
+    old.close()
+    numbers.refresh(cfg)
+    ids = [v.video_id for v in numbers.videos(cfg, "sample-project")]
+    assert ids == ["vid0000000A", "vid0000000B", "vid0000000C"]

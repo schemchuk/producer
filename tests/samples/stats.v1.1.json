@@ -1,0 +1,38 @@
+{
+  "contract": "stats/v1.1",
+  "made_at": "2026-12-10T06:00:00Z",
+  "project": "sample-project",
+  "video_id": "AbCdEfGhIj0",
+  "episode_id": "ep001",
+  "plan_id": null,
+  "published_at": "2026-12-02T17:00:00Z",
+  "period": { "start": "2026-12-02", "end": "2026-12-09" },
+  "duration_s": 12.0,
+  "totals": {
+    "views": 1840,
+    "engaged_views": 1210,
+    "average_view_percentage": 87.5,
+    "average_view_duration_s": 10.5,
+    "likes": 96,
+    "comments": 7,
+    "shares": 12,
+    "subscribers_gained": 4
+  },
+  "traffic": { "SHORTS": 1702, "YT_CHANNEL": 81, "YT_SEARCH": 40, "EXT_URL": 17 },
+  "packaging": { "title_version": "t2", "cover_version": null },
+  "retention": {
+    "status": "ok",
+    "points": [
+      { "elapsedVideoTimeRatio": 0.0, "audienceWatchRatio": 1.0, "relativeRetentionPerformance": 0.55 },
+      { "elapsedVideoTimeRatio": 0.25, "audienceWatchRatio": 0.71, "relativeRetentionPerformance": 0.48 },
+      { "elapsedVideoTimeRatio": 0.5, "audienceWatchRatio": 0.64, "relativeRetentionPerformance": 0.52 },
+      { "elapsedVideoTimeRatio": 0.75, "audienceWatchRatio": 0.66, "relativeRetentionPerformance": 0.61 },
+      { "elapsedVideoTimeRatio": 1.0, "audienceWatchRatio": 0.58, "relativeRetentionPerformance": 0.63 }
+    ]
+  },
+  "timeline": [
+    { "kind": "line", "id": "l0", "start_s": 0.0, "end_s": 2.4 },
+    { "kind": "line", "id": "l1", "start_s": 2.65, "end_s": 6.1 },
+    { "kind": "line", "id": "l2", "start_s": 6.35, "end_s": 12.0 }
+  ]
+}
