@@ -117,12 +117,10 @@ Handoff for the next session (updated 2026-12-04).
   yt guides -> one page per project, one lever; under 5 videos "not enough data", no model;
   no title text reaches the model or the page). New YouTube call `playlistItems.list`
   (1 unit) for Hivewood's own uploads. Live clone pulled.
-- **Broken (found 2026-12-04):** both `.env` files (dev and live clone, 79 bytes, written
-  2026-12-03 20:41) hold only `FREELLMAPI_API_KEY`: `PRODUCER_BOT_TOKEN`,
-  `PRODUCER_OWNER_CHAT_ID` and `YOUTUBE_API_KEY` are gone. The bot still runs on the token it
-  read at start; a restart, the scan (10:30) and the weekly run fail until they are back.
-  Reading other projects' `.env` was refused to the agent: he restores them (session
-  2026-12-04). Then the first live audit runs.
+- **Fixed (2026-12-04):** both `.env` files had lost `PRODUCER_BOT_TOKEN`,
+  `PRODUCER_OWNER_CHAT_ID` and `YOUTUBE_API_KEY` (overwritten 2026-12-03 20:41, only
+  `FREELLMAPI_API_KEY` left). He restored them; bot restarted. First live audit sent and
+  kept (data ee1c926): both projects 3 videos, "not enough data" until 5.
 - **Next step:** T20 (contract `stats/v1.1`), then T21 (weekly growth plan). After track D,
   the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
