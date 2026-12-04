@@ -138,7 +138,8 @@ Handoff for the next session (updated 2026-12-04).
   the rules, others only inside their range; `claude -p` (job `his-plan`) writes only the
   reason. Kept in `records/his/<date>.json` (item id `<date>-<project>`), a section at the end
   of the weekly report (Mondays 09:30). Config `note` per project reads its own weekly note
-  (Hivewood's T20 not built yet, so none). Live dry run: both "not enough data" (3 of 5).
+  (Hivewood's note, its T20, was only sent to Telegram; since its T25, schemchuk/hivewood#41,
+  it is kept in `stats/notes/` and `note` points there; the factory has none). Live dry run: both "not enough data" (3 of 5).
 - **Next step:** T22 (Hivewood: levers to `growth.yaml`, a task in Hivewood by its gates). After track D,
   the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
