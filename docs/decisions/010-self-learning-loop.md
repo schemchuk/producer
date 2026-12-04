@@ -20,3 +20,8 @@ the learning month, actions, launches or proposals). Kept lessons are commits on
 the live clone with a `Lesson:` trailer, pushed over SSH; the log of every lesson (kept,
 dropped with the test output, refused, undone) is `records/lessons.json` in the data clone.
 A lesson once tried is never offered again. First source: the scan's yield per query.
+Second source (T26, 2026-12-04): growth changes in his projects (`producer his apply`),
+judged once their window of `knowledge/his/plan.yaml` is over, by the number their rule
+fired on, before vs inside the window (margin and minimum videos in `learn.yaml`). Helped: a
+value lever's `now` in `knowledge/his/levers.yaml` becomes a lesson; hurt: undone by a
+revert PR (`producer.his.undo`); verdicts in `records/his/judged.json`, one per change.

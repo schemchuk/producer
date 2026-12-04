@@ -623,21 +623,77 @@ def _cards() -> int:
     return 0
 
 
+def _his_judge(
+    cfg: config.Config, now: datetime, dry_run: bool, chat: object | None = None, hub: Any = None
+) -> Any:
+    """Judge his projects' changes (T26): undo the ones that hurt, lessons for the ones that
+    helped. A dry run judges and writes nothing."""
+    import tempfile
+
+    from producer import bot, his, his_learn, learn, levers, plan
+
+    settings = his_learn.settings(learn.load_settings())
+    knowledge = config.REPO_ROOT / "knowledge"
+    lever_map = levers.load()
+    if dry_run:
+        return his_learn.run(cfg, lever_map, plan.load_rules(), settings, knowledge, None, now)
+    with tempfile.TemporaryDirectory(prefix="producer-learn-") as work:
+
+        def run(telegram: Any) -> Any:
+            def undo(action_id: str) -> Any:
+                return his.undo(
+                    cfg, lever_map, action_id, telegram, hub or his.GitHub(), now, Path(work)
+                )
+
+            return his_learn.run(
+                cfg, lever_map, plan.load_rules(), settings, knowledge, undo, now
+            )  # fmt: skip
+
+        if chat is not None:
+            return run(chat)
+        from brain.telegram import Telegram
+
+        with Telegram(bot.load_config()) as telegram:
+            return run(telegram)
+
+
 def _learn(dry_run: bool) -> int:
-    from producer import bot, learn, learning, scan, weekly
+    from brain.telegram import TelegramError
+
+    from producer import bot, his, his_learn, learn, learning, levers, plan, scan, weekly
 
     now = datetime.now(UTC)
+    his_errors = (his.ApplyError, levers.LeverError, plan.PlanError, ValueError, TelegramError)
     try:
         cfg = config.load()
         if dry_run:
             settings = learn.load_settings()
             lessons, note = learn.market_lessons(cfg, settings, config.REPO_ROOT)
+            try:
+                judged = _his_judge(cfg, now, dry_run=True)
+            except his_errors as error:
+                print(f"his projects: not judged: {error}")
+            else:
+                lessons += judged.lessons
+                for line in his_learn.lines(judged):
+                    print(f"would judge: {line}")
+                for line in judged.notes:
+                    print(f"waiting: {line}")
             for lesson in lessons:
                 print(f"would try ({lesson.source}): {lesson.title}: {lesson.why}")
             for line in ([note] if note else []) + learn.waiting(cfg):
                 print(f"waiting: {line}")
             return 0
-        summary = learn.run(cfg, now=now)
+        his_lines: list[str] = []
+        more: list[learn.Lesson] = []
+        try:
+            judged = _his_judge(cfg, now, dry_run=False)
+        except his_errors as error:
+            his_lines = [f"зміни в його проєктах не оцінено: {str(error)[:300]}"]
+        else:
+            his_lines, more = his_learn.lines(judged), judged.lessons
+        summary = learn.run(cfg, now=now, more=more)
+        summary.his = his_lines
     except (config.ConfigError, learn.LearnError, scan.QueriesError) as error:
         summary = learn.Summary(problem=str(error))
     else:

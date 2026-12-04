@@ -7,9 +7,10 @@ Both are logged in `records/lessons.json` of the data clone; `undo` reverts a ke
 `git revert`, after the tests pass on the reverted tree. A lesson once tried is never
 offered again, so an undone lesson stays undone.
 
-Sources today: the market scan's yield per query (`records/scan-log.json`). Own channel
-numbers, past advice, his answers and confirmed findings join as their data appears; until
-then the summary says what each one is waiting for.
+Sources today: the market scan's yield per query (`records/scan-log.json`) and the growth
+changes made in his projects, judged before / after their window (T26, `producer.his_learn`,
+passed in as `more`). Own channel numbers, his answers and confirmed findings join as their
+data appears; until then the summary says what each one is waiting for.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ class Lesson:
     new: str
     title: str  # one line, English, for the commit and the log
     why: str
-    source: str  # market | own-numbers | advice | answers | findings
+    source: str  # market | his | own-numbers | advice | answers | findings
 
     def key(self) -> tuple[str, str, str]:
         return (self.file, self.old, self.new)
@@ -58,6 +59,7 @@ class Summary:
     dropped: list[dict[str, Any]] = field(default_factory=list)
     waiting: list[str] = field(default_factory=list)
     problem: str | None = None
+    his: list[str] = field(default_factory=list)  # judged changes in his projects (T26)
 
 
 def tests(repo: Path) -> tuple[bool, str]:
@@ -224,8 +226,12 @@ def run(
     now: datetime | None = None,
     lessons: list[Lesson] | None = None,
     push: bool = True,
+    more: list[Lesson] | None = None,
 ) -> Summary:
-    """One weekly run: every new lesson applied alone, kept or dropped, all logged."""
+    """One weekly run: every new lesson applied alone, kept or dropped, all logged.
+
+    `more`: lessons from other sources (his projects' changes, T26), tried after the market's.
+    """
     now = now or datetime.now(UTC)
     summary = Summary()
     settings = load_settings(repo / "knowledge" / "learn.yaml")
@@ -235,6 +241,7 @@ def run(
     if lessons is None:
         lessons, note = market_lessons(cfg, settings, repo)
         summary.waiting = ([note] if note else []) + waiting(cfg)
+    lessons = list(lessons) + list(more or [])
     log = read_log(cfg)
     tried = {(e["file"], e["old"], e["new"]) for e in log}
     for lesson in lessons:
@@ -291,11 +298,14 @@ def message(summary: Summary, period: learning.Period, now: datetime) -> tuple[s
     if summary.problem:
         return f"Навчання цього тижня не відбулося: {summary.problem}", "request"
     head = f"Навчання: уроків збережено {len(summary.kept)}, відкинуто {len(summary.dropped)}."
+    if summary.his:
+        head += f" Змін у його проєктах оцінено: {len(summary.his)}."
     if period.active(now.date()):
         return learning.working(period, now.date(), [head]), "working"
     lines = [head]
     lines += [f"• {e['id']}: {e['title']} (скасувати: producer undo-lesson {e['id']})"
               for e in summary.kept]  # fmt: skip
     lines += [f"• {e['id']} відкинуто: {e['reason']}" for e in summary.dropped]
+    lines += [f"• {line}" for line in summary.his]
     lines += [f"Чекаю: {note}." for note in summary.waiting]
     return "\n".join(lines), "report"

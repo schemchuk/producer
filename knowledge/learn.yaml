@@ -8,8 +8,15 @@ may_change:
   - market/queries.yaml
   - market/fast-from-zero.yaml
   - quality/*.yaml
+  - his/levers.yaml  # only a lever's `now`, after a change that helped (T26)
 
 # Market lesson: drop a scan query that never brings a channel the rule keeps.
 queries:
   min_runs: 4      # a query runs once a week, so about a month of evidence
   min_queries: 21  # never fewer: three queries a day keep every weekday slice busy
+
+# His projects' lesson (T26): a growth change, judged once its window of
+# `his/plan.yaml` is over, by the number its rule fired on, before vs after.
+his:
+  min_videos: 3  # fewer videos inside the window: "unclear", the change stays
+  margin: 0.05   # a move under 5% of the number before is "flat", the change stays
