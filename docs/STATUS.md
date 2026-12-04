@@ -199,11 +199,14 @@ Handoff for the next session (updated 2026-12-04).
   tried again next week. `--dry-run` judges and writes nothing. Live: no change applied yet.
 - **Done:** H8 (2026-12-04, his "так"): replies to comments may be posted in his name,
   each only after his approval.
+- **Done (2026-12-04):** postpilot T36a (#105, `reply/<id>` intake, migration 0029) and
+  T36b (#106, posting: thread checks, text as written, Delete, Retry / Skip, 20 a day per
+  project, migration 0030). Postpilot #107 adds `reply` to hivewood / beekeeper kinds and
+  waits for his `projects-ok` label.
 - **Next step:** T27 (comments). Postpilot ADR 030 accepted by him 2026-12-04
   (schemchuk/postpilot#104): `reply/<id>` release (target reel, comment thread id,
-  `reply.txt`), no AI label line, 20 a day per project, Delete to undo. Order: postpilot T36a
-  (intake) -> T36b (post) -> PR adding `reply` to hivewood / beekeeper kinds (his
-  `projects-ok`) -> Hivewood and factory `reply` commands (draft in his voice by their own
+  `reply.txt`), no AI label line, 20 a day per project, Delete to undo. Order: ~~postpilot T36a
+  (intake) -> T36b (post)~~ -> #107 merged after his `projects-ok` -> Hivewood and factory `reply` commands (draft in his voice by their own
   brain job, his approval in their bots, then the release) -> here: vendor `yt-comment`,
   `producer his comments` (read new comments, sort, call the project's `reply` command).
   Then the director's gate 4 and its T01-T06.
