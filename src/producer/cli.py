@@ -131,6 +131,14 @@ def build_parser() -> argparse.ArgumentParser:
         "plan_id", nargs="?", help="<date>-<project>; default: every open item of the newest plan"
     )
     apply_cmd.add_argument("--legal-doubt", action="store_true", help="ask him first: legal doubt")
+    edit_cmd = his.add_parser(
+        "edit",
+        help="order a new title and description of a video from its project's writer job "
+        "(undo: `producer undo his-N`)",
+    )
+    edit_cmd.add_argument("project", help="his project, e.g. hivewood")
+    edit_cmd.add_argument("video", help="the YouTube video id")
+    edit_cmd.add_argument("--brief", required=True, help="the aim, at most 300 characters")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -860,6 +868,42 @@ def _his_apply(
     return 1 if failed else 0
 
 
+def _his_edit(
+    project: str,
+    video: str,
+    brief: str,
+    chat: object | None = None,
+    now: datetime | None = None,
+    run: Any = None,
+) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, his, his_edit, learning, weekly
+
+    now = now or datetime.now(UTC)
+    try:
+        cfg = config.load()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    extra = {"run": run} if run is not None else {}
+    try:
+        if chat is None:
+            with Telegram(bot.load_config()) as telegram:
+                done = his_edit.order(cfg, project, video, brief, telegram, now, **extra)
+        else:
+            done = his_edit.order(cfg, project, video, brief, chat, now, **extra)  # type: ignore[arg-type]
+    except (his.ApplyError, config.ConfigError, learning.LearningError, TelegramError) as error:
+        print(f"edit not ordered: {error}", file=sys.stderr)
+        return 1
+    print(f"{done.id} ordered: {done.channel} {done.new}")
+    problem = weekly.commit_data(cfg, now, ("records",), "his edit")
+    if problem:
+        print(f"data not saved: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _his_undo(
     cfg: config.Config,
     action_id: str,
@@ -949,6 +993,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _his_plan(args.project, args.dry_run)
         if args.his_command == "apply":
             return _his_apply(args.plan_id, args.legal_doubt)
+        if args.his_command == "edit":
+            return _his_edit(args.project, args.video, args.brief)
         parser.parse_args(["his", "--help"])
     if args.command == "weekly":
         from producer import weekly

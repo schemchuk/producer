@@ -16,6 +16,8 @@ note = "~/VS_Code_projects/hivewood/stats/notes"
 # Its live checkout and the checks a growth change passes in a worktree before its PR (T24).
 checkout = "~/VS_Code_projects/hivewood"
 checks = ["uv run --extra dev pytest -q"]
+# Orders a new YouTube title and description from Hivewood's own writer job (T25, its T27).
+edit = ".venv/bin/hivewood repack"
 
 [[project]]
 name = "beekeeper"
