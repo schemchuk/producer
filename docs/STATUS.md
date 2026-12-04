@@ -197,7 +197,9 @@ Handoff for the next session (updated 2026-12-04).
   all tests pass); hurt: undone by a revert PR in the project; flat / unclear: stays.
   Verdicts in `records/his/judged.json` of the data clone, one per change; a failed undo is
   tried again next week. `--dry-run` judges and writes nothing. Live: no change applied yet.
-- **Next step:** T27 (comments, needs H8), then the director's gate 4 and its T01-T06.
+- **Done:** H8 (2026-12-04, his "так"): replies to comments may be posted in his name,
+  each only after his approval.
+- **Next step:** T27 (comments), then the director's gate 4 and its T01-T06.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
