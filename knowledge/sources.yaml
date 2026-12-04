@@ -12,7 +12,7 @@
 sources:
   - id: youtube-data-api
     kind: api
-    what: Public data of any YouTube channel and video (search, channels, videos).
+    what: Public data of any YouTube channel and video (search, channels, videos, comments).
     urls:
       - https://www.googleapis.com/youtube/v3/
     basis: >-

@@ -18,6 +18,8 @@ checkout = "~/VS_Code_projects/hivewood"
 checks = ["uv run --extra dev pytest -q"]
 # Orders a new YouTube title and description from Hivewood's own writer job (T25, its T27).
 edit = ".venv/bin/hivewood repack"
+# Asks for his reply to a viewer's comment from Hivewood's own brain job (T27, its T28).
+reply = ".venv/bin/hivewood reply"
 
 [[project]]
 name = "beekeeper"
@@ -29,3 +31,5 @@ checkout = "~/VS_Code_projects/beekeeper-ai-integrator"
 checks = ["uv run --extra dev beekeeper growth", "uv run --extra dev pytest -q"]
 # Orders a new YouTube title and description from the factory's own job (T25, its T41).
 edit = ".venv/bin/beekeeper repack"
+# Asks for his reply to a viewer's comment from the factory's own job (T27, its T42).
+reply = ".venv/bin/beekeeper reply"

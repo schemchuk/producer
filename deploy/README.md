@@ -19,6 +19,10 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
   project's repo (worktree from `origin/main`, the project's `checks` from
   `config/projects.toml`, green CI, squash merge), then the live checkout pulls `main` when it
   is clean. A lever the project guards waits for his "так". `producer undo his-<n>` reverts.
+- `producer-his-comments.timer` + `.service`: daily 19:00, `producer his comments` = new
+  comments of his projects sorted (yt-comment), the picks handed to each project's `reply`
+  command; he approves every reply in the project's bot. One Telegram message only when
+  something was asked or refused. The log goes to `records/his/comments.json`.
 
 Install or update (the brain package is fetched over SSH):
 
@@ -33,10 +37,11 @@ cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
   GIT_CONFIG_VALUE_0=https://github.com/schemchuk/brain uv sync --locked
 for u in producer-bot.service producer-weekly.service producer-weekly.timer \
          producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer \
-         producer-his-apply.service producer-his-apply.timer; do
+         producer-his-apply.service producer-his-apply.timer \
+         producer-his-comments.service producer-his-comments.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
 systemctl --user daemon-reload
 systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer \
-  producer-learn.timer producer-his-apply.timer
+  producer-learn.timer producer-his-apply.timer producer-his-comments.timer
 systemctl --user restart producer-bot.service                              # after an update
 ```

@@ -1,0 +1,18 @@
+# Rules of `producer his comments` (T27, ADR 009). A change here is a reviewed change.
+
+# Only comments this young are sorted; older ones are marked seen and left alone.
+max_age_days: 14
+
+# Groups of the vendored yt-comment guide that get a reply, and how many of each per video
+# in one run. Bait never gets one.
+answer:
+  question: 3
+  correction: 3
+  praise: 1
+
+# At most this many replies are asked for per project in one run (postpilot posts 20 a
+# project a day; he approves each one in the project's bot).
+per_run: 5
+
+# Comments longer than this are left alone (a project takes at most 2000 characters).
+max_chars: 2000

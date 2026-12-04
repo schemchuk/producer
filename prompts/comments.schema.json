@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["comments"],
+  "properties": {
+    "comments": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "group", "why"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "group": { "enum": ["question", "correction", "praise", "bait"] },
+          "why": { "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

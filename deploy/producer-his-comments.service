@@ -1,0 +1,13 @@
+[Unit]
+Description=Producer: sort new comments of his projects and ask their jobs for replies (T27)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+ExecStart=%h/.local/share/producer/.venv/bin/producer his comments
+# claude and git run as him; each project's reply command runs in its own checkout.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=1h
