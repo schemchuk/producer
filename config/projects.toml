@@ -11,6 +11,8 @@ name = "hivewood"
 kind = "his"
 # Folder of the project's `stats/v1` export (written by Hivewood's export, T04).
 stats = "~/VS_Code_projects/hivewood/stats"
+# Hivewood's Sunday note (its T20), kept as files by its T25; the plan reads the newest.
+note = "~/VS_Code_projects/hivewood/stats/notes"
 
 [[project]]
 name = "beekeeper"
