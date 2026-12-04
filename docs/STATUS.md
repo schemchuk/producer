@@ -121,7 +121,17 @@ Handoff for the next session (updated 2026-12-04).
   `PRODUCER_OWNER_CHAT_ID` and `YOUTUBE_API_KEY` (overwritten 2026-12-03 20:41, only
   `FREELLMAPI_API_KEY` left). He restored them; bot restarted. First live audit sent and
   kept (data ee1c926): both projects 3 videos, "not enough data" until 5.
-- **Next step:** T20 (contract `stats/v1.1`), then T21 (weekly growth plan). After track D,
+- **Done:** T20 (2026-12-04): contract `stats/v1.1` (PR #23: optional likes, comments, shares,
+  subscribers gained, `traffic` by `insightTrafficSourceType`, `packaging` title / cover version
+  ids; `contracts` reads minors, `numbers` caches them, cache version 2). Exports: Hivewood
+  T24 (schemchuk/hivewood#40, service restarted) and the factory T39
+  (schemchuk/beekeeper-ai-integrator#72). Live: both write v1.1; the factory's first real
+  numbers came through (SHORTS feed is nearly all views). No `packaging` yet: neither project
+  keeps title / cover version ids until its growth levers task (our T22, T23).
+- **Note:** Hivewood's live checkout commits content on `main` without pushing; #40 carried
+  ten such commits (episodes 004, 005) and a refreshed `uv.lock` (the old one failed
+  `uv lock --check`). Branch from `origin/main` there.
+- **Next step:** T21 (weekly growth plan). After track D,
   the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
