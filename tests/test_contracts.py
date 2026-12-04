@@ -57,7 +57,7 @@ def test_unknown_major_fails() -> None:
 def test_bad_contract_field_fails(contract: Any) -> None:
     doc = _sample()
     doc["contract"] = contract
-    _fails(doc, "field 'contract' must be 'findings/v<major>'")
+    _fails(doc, r"field 'contract' must be 'findings/v<major>\[.<minor>\]'")
 
 
 @pytest.mark.parametrize(

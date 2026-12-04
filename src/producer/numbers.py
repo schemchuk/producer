@@ -1,5 +1,8 @@
 """Read the `stats/v1` files of his projects into a SQLite cache in the data clone (T05).
 
+Files in `stats/v1.1` (T20) add likes, comments, shares, subscribers gained, views by
+traffic source and the title and cover version; a v1 file leaves those empty (NULL).
+
 Each project's export folder holds one file per video. Every file is checked against its
 contract; a file that fails is skipped and named, never half read. The cache is rebuilt
 from the files for each project read, so it never holds a video the export dropped.
@@ -19,6 +22,9 @@ from producer.config import Config, ConfigError, Project
 
 CACHE = Path("cache") / "numbers.sqlite"
 
+# Bumped when the tables change; an older cache is dropped and rebuilt from the files.
+_CACHE_VERSION = 2
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS videos (
     project TEXT NOT NULL,
@@ -34,7 +40,14 @@ CREATE TABLE IF NOT EXISTS videos (
     average_view_percentage REAL,
     average_view_duration_s REAL,
     retention_status TEXT NOT NULL,
-    made_at TEXT NOT NULL
+    made_at TEXT NOT NULL,
+    contract TEXT NOT NULL,
+    likes INTEGER,
+    comments INTEGER,
+    shares INTEGER,
+    subscribers_gained INTEGER,
+    title_version TEXT,
+    cover_version TEXT
 );
 CREATE TABLE IF NOT EXISTS retention (
     video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
@@ -51,6 +64,12 @@ CREATE TABLE IF NOT EXISTS timeline (
     start_s REAL NOT NULL,
     end_s REAL NOT NULL,
     PRIMARY KEY (video_id, position)
+);
+CREATE TABLE IF NOT EXISTS traffic (
+    video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
+    source TEXT NOT NULL,
+    views INTEGER NOT NULL,
+    PRIMARY KEY (video_id, source)
 );
 CREATE INDEX IF NOT EXISTS videos_episode ON videos(project, episode_id);
 CREATE INDEX IF NOT EXISTS videos_plan ON videos(plan_id);
@@ -94,6 +113,11 @@ def connect(cfg: Config) -> sqlite3.Connection:
     path.parent.mkdir(exist_ok=True)
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA foreign_keys = ON")
+    if conn.execute("PRAGMA user_version").fetchone()[0] != _CACHE_VERSION:
+        with conn:
+            for table in ("traffic", "timeline", "retention", "videos"):
+                conn.execute(f"DROP TABLE IF EXISTS {table}")
+            conn.execute(f"PRAGMA user_version = {_CACHE_VERSION}")
     conn.executescript(_SCHEMA)
     return conn
 
@@ -113,8 +137,9 @@ def _check_file(path: Path, project: Project) -> dict[str, Any]:
 
 def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
     totals, retention = doc["totals"], doc["retention"]
+    packaging = doc.get("packaging", {})
     conn.execute(
-        "INSERT INTO videos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO videos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             doc["project"],
             doc["video_id"],
@@ -130,7 +155,18 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
             totals["average_view_duration_s"],
             retention["status"],
             doc["made_at"],
+            doc["contract"],
+            totals.get("likes"),
+            totals.get("comments"),
+            totals.get("shares"),
+            totals.get("subscribers_gained"),
+            packaging.get("title_version"),
+            packaging.get("cover_version"),
         ),
+    )
+    conn.executemany(
+        "INSERT INTO traffic VALUES (?, ?, ?)",
+        [(doc["video_id"], source, views) for source, views in doc.get("traffic", {}).items()],
     )
     conn.executemany(
         "INSERT INTO retention VALUES (?, ?, ?, ?)",

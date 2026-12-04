@@ -1,8 +1,10 @@
 """Versioned JSON contracts the producer writes or reads, checked by their JSON Schema
 and, where a schema cannot say it, by a few checks in code (`_CHECKS`).
 
-A document names its contract and major in `contract` (for example `findings/v1`); the
-schema is `schema/<name>.v<major>.json` in this repo. Copies of contracts owned by other
+A document names its contract and version in `contract` (for example `findings/v1` or
+`stats/v1.1`); the schema is `schema/<name>.v<major>.json`, or `schema/<name>.v<major>.<minor>.json`
+for a minor above 0, in this repo. A minor only adds optional fields, so the checks in code
+are kept per major. Copies of contracts owned by other
 repos are listed with their commit in `schema/README.md`.
 """
 
@@ -22,7 +24,9 @@ from producer import sources
 from producer.config import REPO_ROOT
 
 SCHEMA_DIR = REPO_ROOT / "schema"
-_CONTRACT = re.compile(r"^(?P<name>[a-z][a-z0-9-]*)/v(?P<major>[1-9][0-9]*)$")
+_CONTRACT = re.compile(
+    r"^(?P<name>[a-z][a-z0-9-]*)/v(?P<major>[1-9][0-9]*)(?:\.(?P<minor>[1-9][0-9]*))?$"
+)
 
 
 class ContractError(Exception):
@@ -39,9 +43,24 @@ def known(name: str) -> list[int]:
     return sorted(majors)
 
 
+def minors(name: str, major: int) -> list[int]:
+    """Minors of one major that have a schema here, 0 (the major's own file) first."""
+    found = [0] if (SCHEMA_DIR / f"{name}.v{major}.json").is_file() else []
+    for path in SCHEMA_DIR.glob(f"{name}.v{major}.*.json"):
+        suffix = path.name.removeprefix(f"{name}.v{major}.").removesuffix(".json")
+        if suffix.isdigit():
+            found.append(int(suffix))
+    return sorted(found)
+
+
+def _schema_file(name: str, major: int, minor: int) -> Path:
+    version = f"{major}.{minor}" if minor else str(major)
+    return SCHEMA_DIR / f"{name}.v{version}.json"
+
+
 @cache
-def _validator(name: str, major: int) -> Draft202012Validator:
-    schema = json.loads((SCHEMA_DIR / f"{name}.v{major}.json").read_text(encoding="utf-8"))
+def _validator(name: str, major: int, minor: int = 0) -> Draft202012Validator:
+    schema = json.loads(_schema_file(name, major, minor).read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
@@ -55,7 +74,7 @@ def _no_checks(doc: dict[str, Any]) -> list[str]:
 
 
 def _stats_v1(doc: dict[str, Any]) -> list[str]:
-    """What JSON Schema cannot say about stats/v1: order and bounds between fields."""
+    """What JSON Schema cannot say about stats/v1 and its minors: order and bounds."""
     problems = []
     period = doc["period"]
     if period["start"] > period["end"]:
@@ -109,25 +128,31 @@ _CHECKS: dict[str, Callable[[dict[str, Any]], list[str]]] = {
 
 
 def validate(doc: Any, name: str) -> None:
-    """Check `doc` against the contract `name` in the major the document names."""
+    """Check `doc` against the contract `name` in the version the document names."""
     if not isinstance(doc, dict):
         raise ContractError(f"{name}: a document must be a JSON object")
     contract = doc.get("contract")
     match = _CONTRACT.match(contract) if isinstance(contract, str) else None
     if match is None or match["name"] != name:
-        raise ContractError(f"{name}: field 'contract' must be '{name}/v<major>', got {contract!r}")
-    major = int(match["major"])
+        raise ContractError(
+            f"{name}: field 'contract' must be '{name}/v<major>[.<minor>]', got {contract!r}"
+        )
+    major, minor = int(match["major"]), int(match["minor"] or 0)
     majors = known(name)
     if major not in majors:
         listed = ", ".join(f"v{m}" for m in majors) or "none"
         raise ContractError(f"{name}: unknown major v{major} (known: {listed})")
-    errors = sorted(_validator(name, major).iter_errors(doc), key=lambda e: list(e.path))
+    if minor not in minors(name, major):
+        listed = ", ".join(f"v{major}.{m}" for m in minors(name, major))
+        raise ContractError(f"{name}: unknown minor v{major}.{minor} (known: {listed})")
+    label = f"{name}/v{major}" + (f".{minor}" if minor else "")
+    errors = sorted(_validator(name, major, minor).iter_errors(doc), key=lambda e: list(e.path))
     if errors:
         lines = [f"{'/'.join(map(str, e.path)) or '(top)'}: {e.message}" for e in errors]
-        raise ContractError(f"{name}/v{major}: " + "; ".join(lines))
+        raise ContractError(f"{label}: " + "; ".join(lines))
     problems = _CHECKS.get(f"{name}/v{major}", _no_checks)(doc)
     if problems:
-        raise ContractError(f"{name}/v{major}: " + "; ".join(problems))
+        raise ContractError(f"{label}: " + "; ".join(problems))
 
 
 def load(path: Path, name: str) -> dict[str, Any]:
