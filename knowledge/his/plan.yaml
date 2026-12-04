@@ -1,0 +1,79 @@
+# Rules of `producer his plan` (T21, ADR 009, ADR 013). A change here is a reviewed change.
+#
+# Each week, per project, code picks at most one lever to change from the numbers and the
+# lever map (`levers.yaml`); the model writes only the reason. These are the producer's own
+# judgement (BRIEF 8): a start, to be tuned by the learn loop (T26) with what helped.
+
+# Under this many videos with numbers in the project's export, the plan picks nothing and
+# says "not enough data".
+min_videos: 5
+
+# The newest videos the numbers are read from.
+recent: 10
+
+# A lever, once picked, stays put until its window ends: this many days, or this many of
+# the project's videos published since the plan, whichever comes first. While a lever is in
+# its window no other lever of that project is picked either (one at a time, ADR 013.4).
+window:
+  days: 14
+  videos: 10
+
+# The reason the model writes; a longer one is refused, not cut.
+max_reason_chars: 400
+
+# The numbers code measures on the newest `recent` videos (medians and shares):
+#   avp_median        average view percentage, median (%)
+#   start_hold_median share of viewers still there at 10% of the video, median (0..1)
+#   likes_per_100     likes per 100 views
+#   comments_per_100  comments per 100 views
+#   feed_share        share of views from the Shorts feed (0..1)
+# A rule whose number is not there (an old export, no curves yet) does not fire.
+#
+# Rules are tried in order; the first that fires, whose lever the project has and whose
+# change fits the lever, is the week's pick. A rule changes a lever either by
+# `brief` (an id from `briefs`, only for a lever with `words: true`) or by `step` (a number
+# added to the lever's value now, or `{min: n, max: n}` added to a range; only for a lever
+# without words). The new value must stay inside the lever's range.
+rules:
+  - id: weak-start
+    when: {metric: start_hold_median, below: 0.65}
+    lever: hook
+    brief: hook-sooner
+  - id: low-watch
+    when: {metric: avp_median, below: 60}
+    lever: length
+    step: {min: 0, max: -5}
+  - id: no-loop
+    when: {metric: avp_median, below: 85}
+    lever: loop
+    brief: loop-back
+  - id: off-feed
+    when: {metric: feed_share, below: 0.6}
+    lever: cover
+    brief: cover-reads
+  - id: few-likes
+    when: {metric: likes_per_100, below: 3}
+    lever: ending
+    brief: ending-payoff
+  - id: few-likes-card
+    when: {metric: likes_per_100, below: 3}
+    lever: ending
+    step: 1
+  - id: no-talk
+    when: {metric: comments_per_100, below: 0.3}
+    lever: description
+    brief: ask-question
+
+# What a brief asks of the project's own writer job: shape only, never the words. The
+# project's brain jobs write the lines; he approves each episode by his project's rules.
+briefs:
+  hook-sooner: >-
+    Перша секунда: герой уже в дії, перший рядок коротший (до 5 слів) і звучить раніше.
+  loop-back: >-
+    Кінець веде назад у початок: останній кадр або рядок підхоплює перший.
+  cover-reads: >-
+    Перший кадр читається з першого погляду в стрічці: один герой, одна дія, мало тексту.
+  ending-payoff: >-
+    Кінець платить за початок: поворот або вирок, без довгого прощання.
+  ask-question: >-
+    Опис закінчується одним простим питанням до глядача про його власний досвід.

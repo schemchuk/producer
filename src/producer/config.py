@@ -25,6 +25,8 @@ class Project:
     name: str
     kind: Kind
     stats: Path | None
+    # The project's own weekly note (a file, or a folder of `*.md`), read by the plan (T21).
+    note: Path | None = None
 
     def stats_dir(self) -> Path:
         """The project's `stats/v1` folder; fails clearly when it is not set or not there."""
@@ -87,7 +89,8 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
         if kind not in KINDS:
             raise ConfigError(f"project {name!r}: kind must be one of {', '.join(KINDS)}")
         stats = _path(item["stats"], f"project {name!r} stats") if "stats" in item else None
-        projects.append(Project(name=name, kind=cast(Kind, kind), stats=stats))
+        note = _path(item["note"], f"project {name!r} note") if "note" in item else None
+        projects.append(Project(name=name, kind=cast(Kind, kind), stats=stats, note=note))
     return Config(data=data, projects=tuple(projects))
 
 

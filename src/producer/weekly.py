@@ -4,6 +4,10 @@ During the learning month (T12, F2) the report shrinks to a "working" message: t
 the month and one line each for video quality and the market. A run that fails sends a
 request for him, the only other kind the month allows.
 
+Since T21 the report ends with the growth plan of his projects (`producer.plan`): at most one
+lever per project, kept in `records/his/<date>.json`. A plan that fails is named in the report
+and does not stop the run.
+
 Run by the systemd user timer from the live clone. The data clone's new files are committed
 and pushed to the private data repo, so the director reads them and a run rolls back with
 `git revert`. A run that fails still reports, with the reason.
@@ -25,7 +29,9 @@ from producer import (
     findings,
     freellm,
     learning,
+    levers,
     numbers,
+    plan,
     quality,
     scan,
 )
@@ -94,6 +100,23 @@ def working(
     return learning.working(period, today, lines)
 
 
+def growth(cfg: config.Config, asker: findings.Asker, now: datetime) -> list[str]:
+    """This week's growth plan of his projects on the lever map, kept; its report lines."""
+    try:
+        lever_map = levers.load()
+        rules = plan.load_rules()
+        names = [p.name for p in cfg.projects if p.kind == "his" and p.name in lever_map.projects]
+        if not names:
+            return []
+        result = plan.run(cfg, lever_map, asker, now, names, rules)
+        plan.write(cfg, result)
+    except ClaudeAuthError:
+        raise
+    except (levers.LeverError, plan.PlanError, ClaudeError, contracts.ContractError) as error:
+        return [f"План росту не склався: {error}"]
+    return plan.lines(result, lever_map, rules)
+
+
 def commit_data(
     cfg: config.Config,
     when: datetime,
@@ -126,6 +149,7 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
     try:
         numbers_report = numbers.refresh(cfg)
         found = findings.run(cfg, asker, now=now)
+        grown = growth(cfg, asker, now)
     except ClaudeAuthError as error:
         return Outcome(f"Щотижнева перевірка якості не відбулася. {error}", False, "request")
     except (config.ConfigError, quality.RulesError, ClaudeError, contracts.ContractError) as error:
@@ -136,6 +160,8 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
         text, kind = working(found, numbers_report, cfg, period, now.date()), "working"
     else:
         text, kind = report(found, numbers_report), "report"
+    if grown:
+        text += "\n" + "\n".join(grown)
     problem = commit_data(cfg, now)
     if problem:
         text += f"\nНе зміг зберегти дані в репо: {problem}"
