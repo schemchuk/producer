@@ -35,6 +35,7 @@ uv run producer record <project> 2027-02 --cost tool=12.5 --income 3 --minutes 3
 uv run producer records [--month 2027-02]  # per project and all projects together
 uv run producer his levers                 # the lever map of his projects, places checked
 uv run producer his audit --dry-run        # one page per project: the lever that matters most
+uv run producer his plan --dry-run         # this week: at most one lever per project, by rules
 uv run pytest
 uv run pre-commit install   # lint, types and a private-key check before each commit
 ```

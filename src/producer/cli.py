@@ -113,6 +113,13 @@ def build_parser() -> argparse.ArgumentParser:
     audit_cmd.add_argument(
         "--dry-run", action="store_true", help="print the pages; send and keep nothing"
     )
+    plan_cmd = his.add_parser(
+        "plan", help="this week's growth plan: at most one lever per project, by rules"
+    )
+    plan_cmd.add_argument(
+        "--project", action="append", default=[], help="only this project (repeatable)"
+    )
+    plan_cmd.add_argument("--dry-run", action="store_true", help="print the plan; keep nothing")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -751,6 +758,40 @@ def _his_audit(
     return 1 if problem else 0
 
 
+def _his_plan(
+    names: list[str],
+    dry_run: bool,
+    asker: findings.Asker | None = None,
+    now: datetime | None = None,
+) -> int:
+    from producer import levers, plan, weekly
+
+    now = now or datetime.now(UTC)
+    try:
+        cfg = config.load()
+        lever_map = levers.load()
+        rules = plan.load_rules()
+        result = plan.run(cfg, lever_map, asker or findings.claude(), now, names, rules)
+    except (config.ConfigError, levers.LeverError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (ClaudeError, plan.PlanError, contracts.ContractError) as error:
+        print(f"no plan: {error}", file=sys.stderr)
+        return 1
+    print("\n".join(plan.lines(result, lever_map, rules)))
+    if dry_run:
+        return 0
+    print(f"kept in {plan.write(cfg, result)}")
+    problem = weekly.commit_data(cfg, now, ("records",), "his plan")
+    if problem:
+        print(f"data not saved: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -799,6 +840,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _his_levers()
         if args.his_command == "audit":
             return _his_audit(args.project, args.dry_run)
+        if args.his_command == "plan":
+            return _his_plan(args.project, args.dry_run)
         parser.parse_args(["his", "--help"])
     if args.command == "weekly":
         from producer import weekly
