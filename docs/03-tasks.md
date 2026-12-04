@@ -231,9 +231,9 @@ needs, his word 2026-12-03):
 - **Tests:** there, recorded YouTube answers; here, the release manifest passes its schema
   and holds no text written by the producer.
 - **Needs:** H7.
-- **Done in parts (2026-12-04):** postpilot ADR 029 / T35a-b; Hivewood T27 (`hivewood
+- **Done (2026-12-04):** postpilot ADR 029 / T35a-b; Hivewood T27 (`hivewood
   repack`, he approves in its bot); here `producer his edit` and its undo, the project's
-  command in `config/projects.toml` (`edit`). The factory's own command is the last part.
+  command in `config/projects.toml` (`edit`); the factory's T41 (`beekeeper repack`).
 
 ### T26 — Learn from his projects' changes (ADR 010)
 - `learn` gets a fourth source: each applied lever's numbers before and after its window,
