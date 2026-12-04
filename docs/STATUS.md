@@ -213,7 +213,7 @@ Handoff for the next session (updated 2026-12-04).
   `knowledge/his/comments.yaml` (bait never, at most 5 a project a run), each handed to the
   project's `reply` command (`config/projects.toml`) with the comment's id and text only;
   `records/his/comments.json` keeps id, video, group and tag, never text or author.
-  Timer `producer-his-comments.timer` daily 19:00. Live dry run: 6 videos read, 0 comments
+  Timer `producer-his-comments.timer` daily 19:00, enabled (first run today). Live dry run: 6 videos read, 0 comments
   (stats agree), so not seen end to end yet.
 - **Next step:** the director's gate 4 and its T01-T06 (plans for Hivewood reels).
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
