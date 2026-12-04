@@ -249,6 +249,11 @@ needs, his word 2026-12-03):
 - **Tests:** a draft not written by the project's job is refused; nothing is posted
   without his approval.
 - **Needs:** H8.
+- **Done (2026-12-04):** postpilot ADR 030 / T36a-b / #107; Hivewood T28 (`hivewood reply`,
+  schemchuk/hivewood#44) and the factory's T42 (`beekeeper reply`,
+  schemchuk/beekeeper-ai-integrator#75), each approved in its own bot; here `yt-comment`
+  vendored, `producer his comments` (`knowledge/his/comments.yaml`, `reply` in
+  `config/projects.toml`, daily timer 19:00).
 
 ## His steps
 

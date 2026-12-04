@@ -139,6 +139,16 @@ def build_parser() -> argparse.ArgumentParser:
     edit_cmd.add_argument("project", help="his project, e.g. hivewood")
     edit_cmd.add_argument("video", help="the YouTube video id")
     edit_cmd.add_argument("--brief", required=True, help="the aim, at most 300 characters")
+    comments_cmd = his.add_parser(
+        "comments",
+        help="sort new comments and ask each project's own job for his replies (he approves)",
+    )
+    comments_cmd.add_argument(
+        "--project", action="append", default=[], help="only this project (repeatable)"
+    )
+    comments_cmd.add_argument(
+        "--dry-run", action="store_true", help="read and sort; ask nothing, keep nothing"
+    )
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -960,6 +970,61 @@ def _his_edit(
     return 0
 
 
+def _his_comments(
+    names: list[str],
+    dry_run: bool,
+    asker: findings.Asker | None = None,
+    chat: object | None = None,
+    now: datetime | None = None,
+    run: Any = None,
+) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, his, his_comments, learning, weekly, youtube
+
+    now = now or datetime.now(UTC)
+    extra = {"runner": run} if run is not None else {}
+    try:
+        cfg = config.load()
+        with youtube.open_client(cfg, "own") as client:
+            results = his_comments.run(
+                cfg, client, asker or findings.claude(), now, names, dry_run=dry_run, **extra
+            )
+    except (config.ConfigError, his_comments.CommentsError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (ClaudeError, his.ApplyError, youtube.YouTubeError) as error:
+        print(f"no comments run: {error}", file=sys.stderr)
+        return 1
+    for result in results:
+        print(
+            f"{result.project}: read {result.read}, sorted {sum(result.groups.values())} "
+            f"{dict(result.groups)}, asked {len(result.asked)}, refused {len(result.refused)}"
+        )
+        for comment, tag in result.asked:
+            print(f"  {comment.id} ({comment.video_id}) -> {tag}")
+        for comment, why in result.refused:
+            print(f"  {comment.id} refused: {why}")
+    if dry_run:
+        return 0
+    problem = weekly.commit_data(cfg, now, ("records",), "his comments")
+    if problem:
+        print(f"data not saved: {problem}", file=sys.stderr)
+    try:
+        if chat is None:
+            with Telegram(bot.load_config()) as telegram:
+                his_comments.report(telegram, results, now)
+        else:
+            his_comments.report(chat, results, now)  # type: ignore[arg-type]
+    except (learning.LearningError, TelegramError, OSError) as error:
+        print(f"not sent: {error}", file=sys.stderr)
+        return 1
+    return 1 if problem or any(r.refused for r in results) else 0
+
+
 def _his_undo(
     cfg: config.Config,
     action_id: str,
@@ -1051,6 +1116,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _his_apply(args.plan_id, args.legal_doubt)
         if args.his_command == "edit":
             return _his_edit(args.project, args.video, args.brief)
+        if args.his_command == "comments":
+            return _his_comments(args.project, args.dry_run)
         parser.parse_args(["his", "--help"])
     if args.command == "weekly":
         from producer import weekly

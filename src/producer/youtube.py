@@ -1,7 +1,8 @@
 """YouTube Data API with a cache and daily slices of the quota (T10, ADR 003).
 
-Four calls are used: `search.list` (100 units), `channels.list` and `videos.list` (1 unit
-for up to 50 ids), and `playlistItems.list` (1 unit, a channel's newest uploads, T19).
+Five calls are used: `search.list` (100 units), `channels.list` and `videos.list` (1 unit
+for up to 50 ids), `playlistItems.list` (1 unit, a channel's newest uploads, T19) and
+`commentThreads.list` (1 unit, a video's newest top-level comments, T27).
 Every answer is kept in `cache/youtube.sqlite` of the data clone, so the same question
 inside its refresh window costs 0 units. Units are counted per quota day
 (YouTube resets the quota at midnight Pacific time): the market scan may spend 8 000 a day,
@@ -38,7 +39,7 @@ CACHE = Path("cache") / "youtube.sqlite"
 API = "https://www.googleapis.com/youtube/v3/"
 QUOTA_DAY = ZoneInfo("America/Los_Angeles")
 
-COST = {"search": 100, "channels": 1, "videos": 1, "playlistItems": 1}
+COST = {"search": 100, "channels": 1, "videos": 1, "playlistItems": 1, "commentThreads": 1}
 DAILY_UNITS = 10_000
 SCAN_UNITS = 8_000  # the market scan; the rest is kept for own channels and retries
 BATCH = 50  # ids per channels.list / videos.list call
@@ -65,6 +66,7 @@ class Windows:
     search: timedelta = timedelta(days=7)
     channel: timedelta = timedelta(days=7)
     video: timedelta = timedelta(days=1)
+    comments: timedelta = timedelta(hours=6)
 
 
 def load_key(path: Path = ENV_FILE, environ: Mapping[str, str] | None = None) -> str:
@@ -242,6 +244,30 @@ class Client:
             for item in body.get("items", [])
             if item.get("contentDetails", {}).get("videoId")
         ]
+
+    def comments(self, video_id: str) -> list[dict[str, Any]]:
+        """A video's newest top-level comment threads (one page of 100, plain text), cached.
+
+        Comments turned off on a video answer 403 `commentsDisabled`: no comments, not an error.
+        """
+        params = {
+            "part": "snippet",
+            "videoId": video_id,
+            "maxResults": "100",
+            "order": "time",
+            "textFormat": "plainText",
+        }
+        ask = json.dumps(params, sort_keys=True)
+        body = self._cached("commentThreads", ask, self.windows.comments)
+        if body is None:
+            try:
+                body = self._call("commentThreads", params)
+            except YouTubeError as error:
+                if "commentsDisabled" not in str(error):
+                    raise
+                body = {"items": []}
+            self._keep("commentThreads", ask, body)
+        return list(body.get("items", []))
 
     def _by_id(
         self, endpoint: str, ids: Iterable[str], part: str, window: timedelta

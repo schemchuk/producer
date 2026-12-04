@@ -32,6 +32,8 @@ class Project:
     checks: tuple[str, ...] = ()
     # The command, run in the checkout, that orders a new title and description (T25).
     edit: str = ""
+    # The command, run in the checkout, that asks for his reply to a comment (T27).
+    reply: str = ""
 
     def stats_dir(self) -> Path:
         """The project's `stats/v1` folder; fails clearly when it is not set or not there."""
@@ -106,6 +108,9 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
         edit = item.get("edit", "")
         if not isinstance(edit, str):
             raise ConfigError(f"project {name!r}: edit must be a command string")
+        reply = item.get("reply", "")
+        if not isinstance(reply, str):
+            raise ConfigError(f"project {name!r}: reply must be a command string")
         projects.append(
             Project(
                 name=name,
@@ -115,6 +120,7 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
                 checkout=checkout,
                 checks=tuple(checks),
                 edit=edit.strip(),
+                reply=reply.strip(),
             )  # fmt: skip
         )
     return Config(data=data, projects=tuple(projects))
