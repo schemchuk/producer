@@ -189,8 +189,14 @@ Handoff for the next session (updated 2026-12-04).
   the same way in German, he approves in the factory chat; its `beekeeper stats` now keeps a
   video found before, so a new title does not lose it. Live checkout pulled, service
   restarted; `edit` for beekeeper in `config/projects.toml`. T25 done; not seen live yet.
-- **Next step:** T26 (learn from his projects' changes), then T27. After track D, the
-  director's gate 4 and its T01-T06.
+- **Done:** T26 (2026-12-04): `producer learn` judges each applied growth change of his
+  projects once its window (14 days or 10 videos) is over: the rule's number before (plan
+  item) vs inside the window (at least 3 videos, 5% margin, `knowledge/learn.yaml` `his:`).
+  Helped: a value lever's `now` in `knowledge/his/levers.yaml` is a lesson (kept only when
+  all tests pass); hurt: undone by a revert PR in the project; flat / unclear: stays.
+  Verdicts in `records/his/judged.json` of the data clone, one per change; a failed undo is
+  tried again next week. `--dry-run` judges and writes nothing. Live: no change applied yet.
+- **Next step:** T27 (comments, needs H8), then the director's gate 4 and its T01-T06.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
