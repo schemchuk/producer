@@ -140,8 +140,16 @@ Handoff for the next session (updated 2026-12-04).
   of the weekly report (Mondays 09:30). Config `note` per project reads its own weekly note
   (Hivewood's note, its T20, was only sent to Telegram; since its T25, schemchuk/hivewood#41,
   it is kept in `stats/notes/` and `note` points there; the factory has none). Live dry run: both "not enough data" (3 of 5).
-- **Next step:** T22 (Hivewood: levers to `growth.yaml`, a task in Hivewood by its gates). After track D,
-  the director's gate 4 and its T01-T06, in `../director` by its gates.
+- **Done:** T22 (2026-12-04): Hivewood's T26 (schemchuk/hivewood#42, his "так" to track D):
+  `growth.yaml` at its root, read on every run: release time (09:00-22:00), length (8-60 s,
+  10-30 today), virality weights and bar (his "так" still needed for a change), hero lean,
+  hashtag count, briefs to its writer jobs (topics; hook, structure, ending, loop, title,
+  cover, description). Today's values change no prompt or check; `hivewood validate` names a
+  value out of range. `knowledge/his/levers.yaml` points Hivewood's levers there (release
+  range now from 09:00, after the 08:00 preview; hashtags a count, not words); `producer his
+  levers` finds every place. Live checkout pulled, service restarted, 005 validates.
+- **Next step:** T23 (factory: levers to `growth.yaml`, a task in the factory by its gates).
+  After track D, the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs

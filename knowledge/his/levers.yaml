@@ -9,7 +9,8 @@
 #   what    what it moves, in one line
 #   place   where it lives now: `file` and `key` in the project's repo (or in `repo`, when
 #           another project holds it); `in_code: true` while it is a constant or a literal in
-#           code. T22 (Hivewood) and T23 (factory) move these into `growth.yaml`.
+#           code. Hivewood's levers live in its `growth.yaml` since its T26 (our T22);
+#           T23 does the same for the factory.
 #   range   what the producer may set: `{min, max, unit}` (unit `time` = HH:MM), or
 #           `{choices: [...]}`, or `{brief: ...}` for a lever that is only words
 #   words   true when a change is only a brief to the project's writer job: the producer
@@ -32,57 +33,57 @@ projects:
       - id: topic-mix
         group: script
         what: Which demand topics the ideas job draws from (village, family, kums, satire).
-        place: {file: research/queries.yaml, key: queries}
+        place: {file: growth.yaml, key: briefs.topics}
         range: {brief: share of the topics with demand in virality V7; his world only}
         words: true
       - id: hero-mix
         group: script
         what: Which of the existing heroes carry the episodes, and how often each.
-        place: {file: prompts/ideas.md, key: heroes}
+        place: {file: growth.yaml, key: heroes}
         range: {brief: weights among the existing cast; never a new or changed hero}
         words: true
       - id: hook
         group: script
         what: The first line and first frame, the swipe-or-stay moment (virality V1).
-        place: {file: prompts/script.md, key: hook}
+        place: {file: growth.yaml, key: briefs.hook}
         range: {brief: "about 5 words, under 2.5 s of audio, the hero mid-action"}
         words: true
       - id: structure
         group: script
         what: How a plain episode is built (engine, beats, the turn).
-        place: {file: prompts/script.md, key: engine}
+        place: {file: growth.yaml, key: briefs.structure}
         range: {brief: number and order of beats; the lines stay the writer job's}
         words: true
       - id: length
         group: script
         what: The allowed episode length, checked by timing and the video check.
-        place: {file: src/hivewood/timing.py, key: "MIN_S, MAX_S", in_code: true}
+        place: {file: growth.yaml, key: "length.min_s, length.max_s"}
         range: {min: 8, max: 60, unit: s}
         now: {min: 10, max: 30}
         words: false
       - id: ending
         group: script
         what: The payoff that pays off the hook (virality V3).
-        place: {file: prompts/script.md, key: ending}
+        place: {file: growth.yaml, key: briefs.ending}
         range: {brief: twist or verdict; never a joke written by the producer}
         words: true
       - id: loop
         group: script
         what: The last line or frame that leads back into the first (virality V4).
-        place: {file: episodes/<id>/episode.yaml, key: loop}
+        place: {file: growth.yaml, key: briefs.loop}
         range: {brief: whether and how the ending leads into the opening}
         words: true
       - id: virality-weights
         group: script
         what: Weights of the checklist items V1-V7 every script is scored against.
-        place: {file: docs/virality-model.md, key: "## 2. The checklist"}
+        place: {file: growth.yaml, key: virality.weights}
         range: {min: 0, max: 40, unit: points per item (100 in all)}
         words: false
         his_ok: true
       - id: virality-bar
         group: script
         what: The score a script needs to go to production.
-        place: {file: docs/virality-model.md, key: "## 3. The bar"}
+        place: {file: growth.yaml, key: virality.bar}
         range: {min: 60, max: 85, unit: points}
         now: 70
         words: false
@@ -90,8 +91,9 @@ projects:
       - id: release-time
         group: schedule
         what: The daily release time, Berlin.
-        place: {file: src/hivewood/cycle.py, key: "dt.time(18)", in_code: true}
-        range: {min: "06:00", max: "22:00", unit: time}
+        place: {file: growth.yaml, key: release.time}
+        # From 09:00: the release follows the 08:00 preview and his approval.
+        range: {min: "09:00", max: "22:00", unit: time}
         now: "18:00"
         words: false
       - id: per-day
@@ -111,28 +113,28 @@ projects:
       - id: title
         group: packaging
         what: The YouTube title (first line of the post; postpilot's default when too long).
-        place: {file: episodes/<id>/episode.yaml, key: post}
+        place: {file: growth.yaml, key: briefs.title}
         range: {brief: "length, shape and promise; at most 60 characters"}
         words: true
       - id: cover
         group: packaging
         what: The cover, which is the first frame of the video (its ADR 005.5).
-        place: {file: animation/src/Episode.tsx, key: first frame, in_code: true}
+        place: {file: growth.yaml, key: briefs.cover}
         range: {brief: what the first frame shows and how its text reads at feed size}
         words: true
       - id: description
         group: packaging
         what: The description, one or two Ukrainian sentences plus the AI label.
-        place: {file: prompts/script.md, key: post}
+        place: {file: growth.yaml, key: briefs.description}
         range: {brief: "length and what it adds to the title; no hashtags today"}
         words: true
       - id: tags
         group: packaging
-        what: Hashtags in the post (none today).
-        place: {file: prompts/script.md, key: post}
+        what: Hashtags in the post (none today); a count, the tags stay the writer job's.
+        place: {file: growth.yaml, key: hashtags}
         range: {min: 0, max: 5, unit: hashtags}
         now: 0
-        words: true
+        words: false
       - id: platforms
         group: platforms
         what: Where postpilot publishes the project's reels.
