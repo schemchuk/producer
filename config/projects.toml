@@ -27,3 +27,5 @@ kind = "his"
 stats = "~/VS_Code_projects/beekeeper-ai-integrator/stats"
 checkout = "~/VS_Code_projects/beekeeper-ai-integrator"
 checks = ["uv run --extra dev beekeeper growth", "uv run --extra dev pytest -q"]
+# Orders a new YouTube title and description from the factory's own job (T25, its T41).
+edit = ".venv/bin/beekeeper repack"

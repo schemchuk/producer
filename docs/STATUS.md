@@ -175,7 +175,7 @@ Handoff for the next session (updated 2026-12-04).
   working (upload scope kept). Postpilot's runbook still says `youtube.upload` only: T25 there
   updates it.
 - **Waiting for him:** enabling `producer-his-apply.timer` (he said he does it himself).
-- **In progress:** T25. Postpilot side done by its gates: ADR 029 (schemchuk/postpilot#100),
+- **Done:** T25 (2026-12-04). Postpilot side done by its gates: ADR 029 (schemchuk/postpilot#100),
   T35a (#101, `edit/<id>` intake), T35b (#102, applied on YouTube, notice old -> new), #103
   (`edit` in the kinds of hivewood and beekeeper, his `projects-ok`). Hivewood side done: its
   T27 (schemchuk/hivewood#43): `hivewood repack <episode> --brief --reason` writes a request,
@@ -185,9 +185,12 @@ Handoff for the next session (updated 2026-12-04).
   project's `edit` command (`config/projects.toml`) with the brief and the video's numbers,
   logs `his-NNNN` (field `edit`, new = the tag), reports; `producer undo his-N` asks for
   `--undo`. Not seen live yet: no edit ordered.
-- **Next step:** the factory's own `repack` (its task by its rules, German post parts and
-  cover), then `edit` for beekeeper in `config/projects.toml`. Then T26, T27. After track D,
-  the director's gate 4 and its T01-T06.
+- **Factory side done:** its T41 (schemchuk/beekeeper-ai-integrator#74): `beekeeper repack`,
+  the same way in German, he approves in the factory chat; its `beekeeper stats` now keeps a
+  video found before, so a new title does not lose it. Live checkout pulled, service
+  restarted; `edit` for beekeeper in `config/projects.toml`. T25 done; not seen live yet.
+- **Next step:** T26 (learn from his projects' changes), then T27. After track D, the
+  director's gate 4 and its T01-T06.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
