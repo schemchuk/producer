@@ -14,6 +14,11 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
   full test suite passes; the log goes to `records/lessons.json` in the data clone. One short
   Telegram message ("working" in the learning month). `producer undo-lesson <id>` reverts one.
   The clone must stay clean: a lesson run refuses to start on local changes.
+- `producer-his-apply.timer` + `.service`: Mondays 10:00, after the weekly plan:
+  `producer his apply` = each open "change" item of the newest plan becomes a PR in the
+  project's repo (worktree from `origin/main`, the project's `checks` from
+  `config/projects.toml`, green CI, squash merge), then the live checkout pulls `main` when it
+  is clean. A lever the project guards waits for his "так". `producer undo his-<n>` reverts.
 
 Install or update (the brain package is fetched over SSH):
 
@@ -27,10 +32,11 @@ cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
   GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/brain.insteadOf \
   GIT_CONFIG_VALUE_0=https://github.com/schemchuk/brain uv sync --locked
 for u in producer-bot.service producer-weekly.service producer-weekly.timer \
-         producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer; do
+         producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer \
+         producer-his-apply.service producer-his-apply.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
 systemctl --user daemon-reload
 systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer \
-  producer-learn.timer
+  producer-learn.timer producer-his-apply.timer
 systemctl --user restart producer-bot.service                              # after an update
 ```

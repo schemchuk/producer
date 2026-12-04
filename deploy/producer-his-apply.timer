@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer growth changes of his projects (Monday, after the weekly plan)
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

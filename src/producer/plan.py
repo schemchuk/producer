@@ -29,7 +29,7 @@ from brain.claude import Job
 from producer import numbers
 from producer.config import REPO_ROOT, Config
 from producer.findings import Asker
-from producer.levers import Lever, LeverMap, ProjectLevers, inside
+from producer.levers import Lever, LeverMap, ProjectLevers, inside, live
 
 RULES_FILE = REPO_ROOT / "knowledge" / "his" / "plan.yaml"
 JOB = Job("his-plan", timeout=5 * 60)
@@ -425,6 +425,13 @@ class Plan:
         return {"date": self.date, "items": [i.doc(self.date) for i in self.items]}
 
 
+def _live(cfg: Config, lever_map: LeverMap, name: str) -> ProjectLevers:
+    """The project's levers, `now` read from its checkout when the config names one (T24)."""
+    project = lever_map.project(cfg.project(name).name)
+    checkout = cfg.project(name).checkout
+    return live(project, checkout) if checkout is not None and checkout.is_dir() else project
+
+
 def run(
     cfg: Config,
     lever_map: LeverMap,
@@ -436,7 +443,7 @@ def run(
     """This week's plan for the named projects, or every project of kind "his"."""
     rules = rules or load_rules()
     wanted = names or [p.name for p in cfg.projects if p.kind == "his"]
-    projects = [lever_map.project(cfg.project(name).name) for name in wanted]
+    projects = [_live(cfg, lever_map, name) for name in wanted]
     numbers.refresh(cfg, wanted)
     today = now.date().isoformat()
     earlier = previous(cfg, today)

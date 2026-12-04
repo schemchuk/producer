@@ -75,6 +75,10 @@ class Action:
     status: str  # done, waits, undone, refused
     at: str  # UTC, ISO 8601
     undone_at: str | None = None
+    # A growth change in his projects (T24, `producer.his`): the plan item, the PRs.
+    plan: str | None = None
+    pr: str | None = None
+    revert_pr: str | None = None
 
 
 def _stamp(at: datetime) -> str:
@@ -250,7 +254,7 @@ def undo(
     rules = rules or load_rules()
     learning.allow("report", now.date())
     with Log(data).edit() as log:
-        done = [a for a in log if a.status == DONE]
+        done = [a for a in log if a.status == DONE and a.id.startswith(PREFIX)]
         if action_id is None:
             if not done:
                 raise GrowError("no action to undo")
@@ -260,6 +264,8 @@ def undo(
             if not found:
                 raise GrowError(f"no action {action_id!r}")
             action = found[0]
+            if not action.id.startswith(PREFIX):
+                raise GrowError(f"{action_id} is not a channel action")
             if action.status != DONE:
                 raise GrowError(f"{action_id} is {action.status}, only a done action is undone")
         later = [a.id for a in done if a.channel == action.channel and a.field == action.field

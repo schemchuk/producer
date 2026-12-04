@@ -27,6 +27,9 @@ class Project:
     stats: Path | None
     # The project's own weekly note (a file, or a folder of `*.md`), read by the plan (T21).
     note: Path | None = None
+    # His project's live checkout and the checks a growth change must pass there (T24).
+    checkout: Path | None = None
+    checks: tuple[str, ...] = ()
 
     def stats_dir(self) -> Path:
         """The project's `stats/v1` folder; fails clearly when it is not set or not there."""
@@ -90,7 +93,24 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
             raise ConfigError(f"project {name!r}: kind must be one of {', '.join(KINDS)}")
         stats = _path(item["stats"], f"project {name!r} stats") if "stats" in item else None
         note = _path(item["note"], f"project {name!r} note") if "note" in item else None
-        projects.append(Project(name=name, kind=cast(Kind, kind), stats=stats, note=note))
+        checkout = (
+            _path(item["checkout"], f"project {name!r} checkout") if "checkout" in item else None
+        )
+        checks = item.get("checks", [])
+        if not isinstance(checks, list) or not all(
+            isinstance(c, str) and c.strip() for c in checks
+        ):
+            raise ConfigError(f"project {name!r}: checks must be a list of commands")
+        projects.append(
+            Project(
+                name=name,
+                kind=cast(Kind, kind),
+                stats=stats,
+                note=note,
+                checkout=checkout,
+                checks=tuple(checks),
+            )  # fmt: skip
+        )
     return Config(data=data, projects=tuple(projects))
 
 

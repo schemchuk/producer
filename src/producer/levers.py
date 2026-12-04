@@ -9,7 +9,7 @@ outside its range, or a project that leaves out a group.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -234,3 +234,56 @@ def missing_places(project: ProjectLevers, root: Path) -> list[str]:
         if absent:
             problems.append(f"{lever.id}: {', '.join(absent)} not in {files[-1].name}")
     return problems
+
+
+# --- the value a lever has now, read from its project's file (T24) ------------------------
+
+
+def get(doc: Any, key: str) -> Any:
+    """The value at a dotted key of a parsed YAML document."""
+    node = doc
+    for part in key.split("."):
+        if not isinstance(node, dict) or part not in node:
+            raise LeverError(f"key {key!r} is not in the file")
+        node = node[part]
+    return node
+
+
+def keys(lever: Lever) -> list[str]:
+    """The lever's keys in its file: one, or two for a {min, max} pair."""
+    return [k.strip() for k in lever.place.key.split(",")]
+
+
+def now_of(lever: Lever, values: dict[str, Any]) -> Any:
+    """The lever's value from its keys' values: a {min, max} pair for two keys."""
+    names = keys(lever)
+    if len(names) == 2:
+        return {"min": values[names[0]], "max": values[names[1]]}
+    return values[names[0]]
+
+
+def current(lever: Lever, root: Path) -> Any:
+    """The lever's value as the project's checkout `root` holds it; None when not readable.
+
+    Only a value lever in a YAML file of the project's own repo is read; the map's `now` is
+    the value of the day the map was written, the file is the truth after a change (T24).
+    """
+    place = lever.place
+    path = root / place.file
+    if lever.words or place.in_code or place.repo or path.suffix != ".yaml" or not path.is_file():
+        return None
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        value = now_of(lever, {k: get(doc, k) for k in keys(lever)})
+    except (LeverError, yaml.YAMLError, OSError):
+        return None
+    return value if inside(lever.range, value) else None
+
+
+def live(project: ProjectLevers, root: Path) -> ProjectLevers:
+    """The project's levers with `now` read from its checkout where the file has it."""
+    fresh = []
+    for lever in project.levers:
+        value = current(lever, root)
+        fresh.append(lever if value is None else replace(lever, now=value))
+    return replace(project, levers=tuple(fresh))
