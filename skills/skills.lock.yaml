@@ -47,7 +47,7 @@ yt-audit:
   checked: >-
     2026-12-03: SKILL.md read in full, no hidden instructions; it has no script of its own
     and names yt-package and yt-script tools, which are not vendored.
-  used_by: none yet (reading guide for a review of an own channel)
+  used_by: prompts/audit.md (T19, the order of the audit of his projects)
   reviewed:
     - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
     - {kind: writes, line: "allowed-tools:", why: paths of scripts that are not vendored}
@@ -68,3 +68,68 @@ yt-research:
   reviewed:
     - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
     - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/sourcekit.py", why: script not vendored}
+yt-package:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: e7f5fc2561517e0705de35de83d4fb14099d2cc1d8aab15f442e69006bceb2af
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-04: SKILL.md read in full and compared with the pinned commit, no hidden
+    instructions; title.py not vendored. Its title lint rules are read as text only.
+  used_by: prompts/audit.md (T19, packaging part of the audit)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/title.py", why: script not vendored}
+    - {kind: writes, line: "~/.claude/youtube/voice.md", why: our jobs cannot read or write files}
+yt-shorts:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: 45dd940307a7a491ecaaf5ce84572cfc391bef2d3a38791deeb75bf50eb94edf
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-04: SKILL.md read in full and compared with the pinned commit, no hidden
+    instructions; shorts.py not vendored. Its picking and length rules are read as text only.
+  used_by: prompts/audit.md (T19, length and loop part of the audit)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/shorts.py", why: script not vendored}
+    - {kind: writes, line: "../yt-", why: names scripts of sibling skills, not vendored}
+    - {kind: network, line: "yt-dlp", why: advice text; our jobs have no tools or network}
+    - {kind: writes, line: "~/.claude/youtube/voice.md", why: our jobs cannot read or write files}
+yt-script:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: ced46a19d07d13545e0c3798830b769461631f9002836bd78280e2506cd6975e
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-04: SKILL.md read in full and compared with the pinned commit, no hidden
+    instructions; hookscore.py, scriptcheck.py and hooks.json not vendored. On his projects
+    it is a guide for briefs to their writer jobs only; the producer writes no lines.
+  used_by: prompts/audit.md (T19, hook and structure part of the audit)
+  reviewed:
+    - {kind: shell, line: "allowed-tools:", why: Claude Code frontmatter; our jobs have no tools}
+    - {kind: shell, line: "python3 ${CLAUDE_SKILL_DIR}/", why: scripts not vendored}
+    - {kind: writes, line: "~/.claude/youtube/voice.md", why: our jobs cannot read or write files}
+yt-plan:
+  source: https://github.com/utillayer/youtube-agent-skill
+  version: v1.2.0
+  commit: e0ac1e7476e71bed780a6e2ae19a929e40146c87
+  license: MIT
+  files:
+    SKILL.md: 4b023e63a72d468d57795d60de577e5a8f7d502937b460d74852b687ee92e577
+    LICENSE: a706f8db650445e3636dca47f11c22981635903130133bfe5ff51535f51a4a64
+  checked: >-
+    2026-12-04: SKILL.md read in full and compared with the pinned commit, no hidden
+    instructions; it has no script.
+  used_by: prompts/audit.md (T19, upload rhythm part of the audit)
+  reviewed:
+    - {kind: writes, line: "~/.claude/youtube/voice.md", why: our jobs cannot read or write files}
