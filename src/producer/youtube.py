@@ -1,8 +1,9 @@
 """YouTube Data API with a cache and daily slices of the quota (T10, ADR 003).
 
-Three calls are used: `search.list` (100 units), `channels.list` and `videos.list` (1 unit
-for up to 50 ids). Every answer is kept in `cache/youtube.sqlite` of the data clone, so the
-same question inside its refresh window costs 0 units. Units are counted per quota day
+Four calls are used: `search.list` (100 units), `channels.list` and `videos.list` (1 unit
+for up to 50 ids), and `playlistItems.list` (1 unit, a channel's newest uploads, T19).
+Every answer is kept in `cache/youtube.sqlite` of the data clone, so the same question
+inside its refresh window costs 0 units. Units are counted per quota day
 (YouTube resets the quota at midnight Pacific time): the market scan may spend 8 000 a day,
 the remaining 2 000 stay for own channels and retries. A call that would cross its limit is
 not sent: `BudgetError` stops the run first.
@@ -37,7 +38,7 @@ CACHE = Path("cache") / "youtube.sqlite"
 API = "https://www.googleapis.com/youtube/v3/"
 QUOTA_DAY = ZoneInfo("America/Los_Angeles")
 
-COST = {"search": 100, "channels": 1, "videos": 1}
+COST = {"search": 100, "channels": 1, "videos": 1, "playlistItems": 1}
 DAILY_UNITS = 10_000
 SCAN_UNITS = 8_000  # the market scan; the rest is kept for own channels and retries
 BATCH = 50  # ids per channels.list / videos.list call
@@ -227,6 +228,20 @@ class Client:
 
     def videos(self, ids: Iterable[str]) -> dict[str, dict[str, Any]]:
         return self._by_id("videos", ids, "snippet,statistics,contentDetails", self.windows.video)
+
+    def uploads(self, playlist_id: str) -> list[str]:
+        """Video ids of a channel's uploads playlist, newest first; one page of 50, cached."""
+        params = {"part": "contentDetails", "maxResults": str(BATCH), "playlistId": playlist_id}
+        ask = json.dumps(params, sort_keys=True)
+        body = self._cached("playlistItems", ask, self.windows.video)
+        if body is None:
+            body = self._call("playlistItems", params)
+            self._keep("playlistItems", ask, body)
+        return [
+            str(item["contentDetails"]["videoId"])
+            for item in body.get("items", [])
+            if item.get("contentDetails", {}).get("videoId")
+        ]
 
     def _by_id(
         self, endpoint: str, ids: Iterable[str], part: str, window: timedelta

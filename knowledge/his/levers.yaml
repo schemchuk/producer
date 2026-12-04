@@ -1,0 +1,249 @@
+# The lever map of his projects (T19, ADR 013, spec F9). A change here is a reviewed change.
+#
+# Every lever that moves a project's promotion: where it lives now, the range the producer
+# may move it in, and whether a change touches words. `producer.levers` loads and checks it.
+#
+# Each lever:
+#   id      unique inside the project
+#   group   one of `groups` below; every project names at least one lever of each group
+#   what    what it moves, in one line
+#   place   where it lives now: `file` and `key` in the project's repo (or in `repo`, when
+#           another project holds it); `in_code: true` while it is a constant or a literal in
+#           code. T22 (Hivewood) and T23 (factory) move these into `growth.yaml`.
+#   range   what the producer may set: `{min, max, unit}` (unit `time` = HH:MM), or
+#           `{choices: [...]}`, or `{brief: ...}` for a lever that is only words
+#   words   true when a change is only a brief to the project's writer job: the producer
+#           never writes his lines, titles or posts (brain is law, spec F9, AC14)
+#   now     the value today, when it is one value or one range (optional)
+#   his_ok  true when the project's own rules ask his "так" for a change (optional)
+#
+# Ranges are the producer's own judgement (BRIEF 8); a value outside a project's spec (for
+# example Hivewood longer than 30 s, its F10) is still changed only through that project's
+# gates.
+
+groups: [script, schedule, format, packaging, platforms]
+
+projects:
+  hivewood:
+    repo: schemchuk/hivewood
+    # Its own YouTube channel: every upload there is the project's.
+    shared_channel: false
+    levers:
+      - id: topic-mix
+        group: script
+        what: Which demand topics the ideas job draws from (village, family, kums, satire).
+        place: {file: research/queries.yaml, key: queries}
+        range: {brief: share of the topics with demand in virality V7; his world only}
+        words: true
+      - id: hero-mix
+        group: script
+        what: Which of the existing heroes carry the episodes, and how often each.
+        place: {file: prompts/ideas.md, key: heroes}
+        range: {brief: weights among the existing cast; never a new or changed hero}
+        words: true
+      - id: hook
+        group: script
+        what: The first line and first frame, the swipe-or-stay moment (virality V1).
+        place: {file: prompts/script.md, key: hook}
+        range: {brief: "about 5 words, under 2.5 s of audio, the hero mid-action"}
+        words: true
+      - id: structure
+        group: script
+        what: How a plain episode is built (engine, beats, the turn).
+        place: {file: prompts/script.md, key: engine}
+        range: {brief: number and order of beats; the lines stay the writer job's}
+        words: true
+      - id: length
+        group: script
+        what: The allowed episode length, checked by timing and the video check.
+        place: {file: src/hivewood/timing.py, key: "MIN_S, MAX_S", in_code: true}
+        range: {min: 8, max: 60, unit: s}
+        now: {min: 10, max: 30}
+        words: false
+      - id: ending
+        group: script
+        what: The payoff that pays off the hook (virality V3).
+        place: {file: prompts/script.md, key: ending}
+        range: {brief: twist or verdict; never a joke written by the producer}
+        words: true
+      - id: loop
+        group: script
+        what: The last line or frame that leads back into the first (virality V4).
+        place: {file: episodes/<id>/episode.yaml, key: loop}
+        range: {brief: whether and how the ending leads into the opening}
+        words: true
+      - id: virality-weights
+        group: script
+        what: Weights of the checklist items V1-V7 every script is scored against.
+        place: {file: docs/virality-model.md, key: "## 2. The checklist"}
+        range: {min: 0, max: 40, unit: points per item (100 in all)}
+        words: false
+        his_ok: true
+      - id: virality-bar
+        group: script
+        what: The score a script needs to go to production.
+        place: {file: docs/virality-model.md, key: "## 3. The bar"}
+        range: {min: 60, max: 85, unit: points}
+        now: 70
+        words: false
+        his_ok: true
+      - id: release-time
+        group: schedule
+        what: The daily release time, Berlin.
+        place: {file: src/hivewood/cycle.py, key: "dt.time(18)", in_code: true}
+        range: {min: "06:00", max: "22:00", unit: time}
+        now: "18:00"
+        words: false
+      - id: per-day
+        group: schedule
+        what: Releases a day postpilot takes from the project.
+        place: {repo: schemchuk/postpilot, file: config/projects.toml, key: projects.hivewood.max_per_day}
+        range: {min: 1, max: 3, unit: videos a day}
+        now: 3
+        words: false
+      - id: format
+        group: format
+        what: The video's shape, checked before release.
+        place: {file: src/hivewood/check.py, key: vertical, in_code: true}
+        range: {choices: [vertical-short]}
+        now: vertical-short
+        words: false
+      - id: title
+        group: packaging
+        what: The YouTube title (first line of the post; postpilot's default when too long).
+        place: {file: episodes/<id>/episode.yaml, key: post}
+        range: {brief: "length, shape and promise; at most 60 characters"}
+        words: true
+      - id: cover
+        group: packaging
+        what: The cover, which is the first frame of the video (its ADR 005.5).
+        place: {file: animation/src/Episode.tsx, key: first frame, in_code: true}
+        range: {brief: what the first frame shows and how its text reads at feed size}
+        words: true
+      - id: description
+        group: packaging
+        what: The description, one or two Ukrainian sentences plus the AI label.
+        place: {file: prompts/script.md, key: post}
+        range: {brief: "length and what it adds to the title; no hashtags today"}
+        words: true
+      - id: tags
+        group: packaging
+        what: Hashtags in the post (none today).
+        place: {file: prompts/script.md, key: post}
+        range: {min: 0, max: 5, unit: hashtags}
+        now: 0
+        words: true
+      - id: platforms
+        group: platforms
+        what: Where postpilot publishes the project's reels.
+        place: {repo: schemchuk/postpilot, file: config/projects.toml, key: projects.hivewood.channels}
+        range:
+          choices: [youtube-plitkivtsi, tiktok-plitkivtsi, instagram, facebook]
+        now: [youtube-plitkivtsi, tiktok-plitkivtsi, instagram, facebook]
+        words: false
+
+  beekeeper:
+    repo: schemchuk/beekeeper-ai-integrator
+    # Its Shorts go out on his main channel, next to his own videos: channel totals are not
+    # the project's own, and only the videos its export names are read.
+    shared_channel: true
+    levers:
+      - id: topic-mix
+        group: script
+        what: Which of his stories become episodes, and in what order.
+        place: {file: factory/queue.yaml, key: items}
+        range: {brief: order and kind of his stories; the stories stay his}
+        words: true
+      - id: hook
+        group: script
+        what: The opening line and the post's hook.
+        place: {file: prompts/script.md, key: hook}
+        range: {brief: "length and kind of the opening; post hook at most 150 characters"}
+        words: true
+      - id: structure
+        group: script
+        what: How an episode is built (scenes, lines, the end card).
+        place: {file: prompts/script.md, key: "## 2. The episode"}
+        range: {brief: number and order of scenes; the lines stay the writer job's}
+        words: true
+      - id: length
+        group: script
+        what: The allowed reel length, checked before release.
+        place: {file: src/beekeeper/check.py, key: "MIN_SECONDS, MAX_SECONDS", in_code: true}
+        range: {min: 3, max: 90, unit: s}
+        now: {min: 3, max: 90}
+        words: false
+      - id: ending
+        group: script
+        what: How long the end card stays on screen.
+        place: {file: src/beekeeper/timing.py, key: END_CARD_MIN, in_code: true}
+        range: {min: 2, max: 6, unit: s}
+        now: 3
+        words: false
+      - id: loop
+        group: script
+        what: Whether the ending leads back into the opening.
+        place: {file: prompts/script.md, key: end_card}
+        range: {brief: whether and how the ending leads into the opening}
+        words: true
+      - id: release-days
+        group: schedule
+        what: Release weekdays (0 = Monday), Berlin.
+        place: {file: src/beekeeper/factory/calendar.py, key: RELEASE_WEEKDAYS, in_code: true}
+        range: {choices: [0, 1, 2, 3, 4, 5, 6]}
+        now: [1, 3]
+        words: false
+      - id: release-time
+        group: schedule
+        what: Release time on a release day, Berlin.
+        place: {file: src/beekeeper/factory/calendar.py, key: RELEASE_TIME, in_code: true}
+        range: {min: "06:00", max: "22:00", unit: time}
+        now: "08:00"
+        words: false
+      - id: format
+        group: format
+        what: The video's shape, checked before release.
+        place: {file: src/beekeeper/check.py, key: "WIDTH, HEIGHT", in_code: true}
+        range: {choices: [vertical-short]}
+        now: vertical-short
+        words: false
+      - id: cover-hold
+        group: format
+        what: How long frame 0, the cover, is held before the hook.
+        place: {file: src/beekeeper/timing.py, key: COVER_SECONDS, in_code: true}
+        range: {min: 0.0, max: 1.0, unit: s}
+        now: 0.5
+        words: false
+      - id: title
+        group: packaging
+        what: The YouTube title (first line of the German post, postpilot's fitting_title).
+        place: {file: episodes/<id>/episode.yaml, key: post.hook}
+        range: {brief: "length, shape and promise; at most 60 characters"}
+        words: true
+      - id: cover
+        group: packaging
+        what: The cover's heroes and monitor text.
+        place: {file: episodes/<id>/episode.yaml, key: cover}
+        range: {brief: "at most 3 heroes; monitor text at most 80 characters a language"}
+        words: true
+      - id: description
+        group: packaging
+        what: The post (hook, grain, question, offer).
+        place: {file: episodes/<id>/episode.yaml, key: post}
+        range: {brief: "which parts, their order and length"}
+        words: true
+      - id: tags
+        group: packaging
+        what: Hashtags in the post.
+        place: {file: src/beekeeper/episode.py, key: HASHTAGS, in_code: true}
+        range: {min: 3, max: 5, unit: hashtags}
+        now: {min: 3, max: 5}
+        words: true
+      - id: platforms
+        group: platforms
+        what: Where postpilot publishes the factory's reels.
+        place: {repo: schemchuk/postpilot, file: config/projects.toml, key: projects.beekeeper.channels}
+        range:
+          choices: [linkedin-de, threads, instagram, facebook, youtube, tiktok]
+        now: [linkedin-de, threads, instagram, facebook, youtube, tiktok]
+        words: false

@@ -101,6 +101,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--review", action="store_true", help="after the trial: Claude checks cards, asks him"
     )
     commands.add_parser("quota", help="YouTube Data API units spent today (no network)")
+    his_cmd = commands.add_parser("his", help="growth of his projects (spec F9, ADR 013)")
+    his = his_cmd.add_subparsers(dest="his_command")
+    his.add_parser("levers", help="the lever map; places checked in the local checkouts")
+    audit_cmd = his.add_parser(
+        "audit", help="one page per project: where it stands, the lever that matters most"
+    )
+    audit_cmd.add_argument(
+        "--project", action="append", default=[], help="only this project (repeatable)"
+    )
+    audit_cmd.add_argument(
+        "--dry-run", action="store_true", help="print the pages; send and keep nothing"
+    )
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -660,6 +672,85 @@ def _skills() -> int:
     return 1 if issues else 0
 
 
+def _his_levers() -> int:
+    from producer import levers
+
+    try:
+        cfg = config.load()
+        lever_map = levers.load()
+    except (config.ConfigError, levers.LeverError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    bad = 0
+    for name, project in lever_map.projects.items():
+        print(f"{name} ({project.repo}):")
+        for lever in project.levers:
+            words = " words" if lever.words else ""
+            print(f"  {lever.group:<10} {lever.id:<17} {lever.range_text()}{words}")
+            print(f"  {'':<10} {'':<17} at {lever.place}")
+        try:
+            stats = cfg.project(name).stats
+        except config.ConfigError:
+            stats = None
+        if stats is None or not stats.parent.is_dir():
+            print("  places not checked: no local checkout")
+            continue
+        for problem in levers.missing_places(project, stats.parent):
+            print(f"  place not found: {problem}", file=sys.stderr)
+            bad += 1
+    return 1 if bad else 0
+
+
+def _his_audit(
+    names: list[str],
+    dry_run: bool,
+    asker: findings.Asker | None = None,
+    chat: object | None = None,
+    now: datetime | None = None,
+) -> int:
+    from producer import audit, bot, learning, levers, weekly, youtube
+
+    now = now or datetime.now(UTC)
+    try:
+        cfg = config.load()
+        lever_map = levers.load()
+        with youtube.open_client(cfg, "own") as client:
+            pages = audit.run(cfg, lever_map, client, asker or findings.claude(), now, names)
+    except (config.ConfigError, levers.LeverError, quality.RulesError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    except ClaudeAuthError as error:
+        print(str(error), file=sys.stderr)
+        return 3
+    except (ClaudeError, audit.AuditError, youtube.YouTubeError) as error:
+        print(f"no audit: {error}", file=sys.stderr)
+        return 1
+    for page in pages:
+        print(page.text, end="\n\n")
+    if dry_run:
+        return 0
+    for page in pages:
+        audit.write(cfg, page, now)
+    problem = weekly.commit_data(cfg, now, ("records",), "his audit")
+    if problem:
+        print(f"data not saved: {problem}", file=sys.stderr)
+    messages = [audit.message(page, now.date()) for page in pages]
+    try:
+        if chat is None:
+            from brain.telegram import Telegram
+
+            with Telegram(bot.load_config()) as telegram:
+                for text, kind in messages:
+                    bot.send_report(telegram, text, kind)
+        else:
+            for text, kind in messages:
+                bot.send_report(chat, text, kind)  # type: ignore[arg-type]
+    except (learning.LearningError, OSError) as error:
+        print(f"not sent: {error}", file=sys.stderr)
+        return 1
+    return 1 if problem else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -703,6 +794,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _models(args.review)
     if args.command == "quota":
         return _quota()
+    if args.command == "his":
+        if args.his_command == "levers":
+            return _his_levers()
+        if args.his_command == "audit":
+            return _his_audit(args.project, args.dry_run)
+        parser.parse_args(["his", "--help"])
     if args.command == "weekly":
         from producer import weekly
 

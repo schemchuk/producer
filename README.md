@@ -33,6 +33,8 @@ uv run producer act <channel> title "..." --why "..."   # change a setting, log 
 uv run producer undo [act-0001]            # put the old value back (default: the latest)
 uv run producer record <project> 2027-02 --cost tool=12.5 --income 3 --minutes 300
 uv run producer records [--month 2027-02]  # per project and all projects together
+uv run producer his levers                 # the lever map of his projects, places checked
+uv run producer his audit --dry-run        # one page per project: the lever that matters most
 uv run pytest
 uv run pre-commit install   # lint, types and a private-key check before each commit
 ```

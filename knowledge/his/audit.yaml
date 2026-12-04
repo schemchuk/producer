@@ -1,0 +1,11 @@
+# Rules of `producer his audit` (T19, ADR 009). A change here is a reviewed change.
+
+# Under this many published videos with public numbers, the audit names no lever: it says
+# "not enough data" and gives the counts, instead of guessing.
+min_videos: 5
+
+# The newest videos one audit looks at (yt-audit reads the last ten titles).
+recent: 10
+
+# One Telegram message per project; a longer page is refused, not cut.
+max_chars: 3500
