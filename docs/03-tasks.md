@@ -2,7 +2,7 @@
 
 Status: approved 2026-12-03 (his "так", gate 4). Source: `docs/01-spec.md`,
 `docs/02-architecture.md`, ADRs 001-011.
-Track D (growth of his projects, ADR 013-014) proposed 2026-12-04, waits for his "так".
+Track D (growth of his projects, ADR 013-014) approved 2026-12-04 (his "так").
 One task = one branch `feat/<id>-<slug>` = one PR under ~400 changed non-test lines.
 Tests never call Claude, Telegram, YouTube or the web: fakes and recorded answers.
 Spec acceptance criteria are marked AC1..AC14.
@@ -25,7 +25,7 @@ as soon as T09 runs.
 What the producer needs from the team, in this order (the team is built by the producer's
 needs, his word 2026-12-03):
 
-0. **Track D (if he says "так"):** Hivewood T22 and the factory T23 (levers to
+0. **Track D:** Hivewood T22 and the factory T23 (levers to
    `growth.yaml`), both exports for `stats/v1.1` (T20), postpilot's edit path (T25).
 1. **Director:** contract `findings/v1` agreed (T03 here), then the director's own T01-T06
    (plans for Hivewood reels) before its web learning (T10). Its T11 reads the same

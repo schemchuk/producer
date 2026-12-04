@@ -1,6 +1,6 @@
 # 013 — Growth of his projects: levers live in each project, changed by PRs there
 
-Status: proposed 2026-12-04 (waits for his "так" with track D of `docs/03-tasks.md`)
+Status: accepted 2026-12-04 (his "так" with track D of `docs/03-tasks.md`)
 ## Context
 Since 2026-12-04 (his word) the producer answers for the promotion of Hivewood and the
 beekeeper factory: script, schedule, formats, titles, covers, descriptions, platforms

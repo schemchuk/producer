@@ -1,6 +1,6 @@
 # 014 — Title, description and cover of a published video change through postpilot
 
-Status: proposed 2026-12-04 (waits for his "так" with track D of `docs/03-tasks.md`)
+Status: accepted 2026-12-04 (his "так" with track D of `docs/03-tasks.md`)
 ## Context
 Packaging is a main growth lever, and it matters most for videos already out. Postpilot
 holds the publishing tokens and only uploads (YouTube `youtube.upload` scope); nothing can
