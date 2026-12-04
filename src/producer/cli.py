@@ -4,6 +4,8 @@ import argparse
 import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 from brain.claude import ClaudeAuthError, ClaudeError
 
@@ -62,7 +64,9 @@ def build_parser() -> argparse.ArgumentParser:
     act_cmd.add_argument("--cost", type=float, default=0.0, help="EUR it costs (asks him above 0)")
     act_cmd.add_argument("--legal-doubt", action="store_true", help="ask him first: legal doubt")
     undo_cmd = commands.add_parser("undo", help="undo an action (default: the latest done one)")
-    undo_cmd.add_argument("action", nargs="?", help="the action id, e.g. act-0003")
+    undo_cmd.add_argument(
+        "action", nargs="?", help="the action id: act-0003 (own channel) or his-0004 (his project)"
+    )
     commands.add_parser("actions", help="the action log of own channels (no network)")
     record_cmd = commands.add_parser(
         "record", help="set one month of a project's records: costs, income, production time"
@@ -120,6 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--project", action="append", default=[], help="only this project (repeatable)"
     )
     plan_cmd.add_argument("--dry-run", action="store_true", help="print the plan; keep nothing")
+    apply_cmd = his.add_parser(
+        "apply", help="make a plan item a merged PR in its project (undo: `producer undo his-N`)"
+    )
+    apply_cmd.add_argument(
+        "plan_id", nargs="?", help="<date>-<project>; default: every open item of the newest plan"
+    )
+    apply_cmd.add_argument("--legal-doubt", action="store_true", help="ask him first: legal doubt")
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     return parser
@@ -371,6 +382,11 @@ def _undo(action_id: str | None) -> int:
     except config.ConfigError as error:
         print(f"config error: {error}", file=sys.stderr)
         return 2
+    if action_id is None:
+        finished = [a for a in grow.Log(cfg.data).all() if a.status == grow.DONE]
+        action_id = finished[-1].id if finished else None
+    if action_id is not None and action_id.startswith("his-"):
+        return _his_undo(cfg, action_id, now)
     try:
         with Telegram(bot.load_config()) as telegram:
             done = grow.undo(cfg.data, telegram, now, action_id)
@@ -792,6 +808,95 @@ def _his_plan(
     return 0
 
 
+def _his_apply(
+    plan_id: str | None,
+    legal_doubt: bool,
+    chat: object | None = None,
+    hub: Any = None,
+    now: datetime | None = None,
+) -> int:
+    import tempfile
+
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, his, learning, levers, plan, weekly
+
+    now = now or datetime.now(UTC)
+    try:
+        cfg = config.load()
+        lever_map = levers.load()
+        ids = [plan_id] if plan_id else his.pending(cfg)
+    except (config.ConfigError, levers.LeverError) as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    if not ids:
+        print("nothing to apply")
+        return 0
+    failed = 0
+    with tempfile.TemporaryDirectory(prefix="producer-his-") as work:
+        try:
+            telegram = None if chat is not None else Telegram(bot.load_config())
+            talk: Any = chat if chat is not None else telegram
+            for item_id in ids:
+                try:
+                    action = his.apply(
+                        cfg, lever_map, item_id, talk, hub or his.GitHub(), now, Path(work),
+                        legal_doubt,
+                    )  # fmt: skip
+                    print(f"{item_id}: {action.id} {action.status} {action.pr or ''}".rstrip())
+                except (his.ApplyError, plan.PlanError, levers.LeverError) as error:
+                    print(f"{item_id}: not applied: {error}", file=sys.stderr)
+                    failed += 1
+        except (learning.LearningError, TelegramError, ValueError) as error:
+            print(f"apply stopped: {error}", file=sys.stderr)
+            failed += 1
+        finally:
+            if chat is None and telegram is not None:
+                telegram.close()
+    problem = weekly.commit_data(cfg, now, ("records",), "his apply")
+    if problem:
+        print(f"data not saved: {problem}", file=sys.stderr)
+        return 1
+    return 1 if failed else 0
+
+
+def _his_undo(
+    cfg: config.Config,
+    action_id: str,
+    now: datetime,
+    chat: object | None = None,
+    hub: Any = None,
+) -> int:
+    import tempfile
+
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, his, learning, levers, weekly
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="producer-his-") as work:
+            if chat is None:
+                with Telegram(bot.load_config()) as telegram:
+                    done = his.undo(
+                        cfg, levers.load(), action_id, telegram, hub or his.GitHub(), now,
+                        Path(work),
+                    )  # fmt: skip
+            else:
+                done = his.undo(
+                    cfg, levers.load(), action_id, chat, hub or his.GitHub(), now,  # type: ignore[arg-type]
+                    Path(work),
+                )  # fmt: skip
+    except (his.ApplyError, levers.LeverError, learning.LearningError, TelegramError) as error:
+        print(f"undo refused: {error}", file=sys.stderr)
+        return 1
+    print(f"{done.id} undone: {done.channel} {done.field} = {done.old}; {done.revert_pr}")
+    problem = weekly.commit_data(cfg, now, ("records",), "undo his change")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -842,6 +947,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _his_audit(args.project, args.dry_run)
         if args.his_command == "plan":
             return _his_plan(args.project, args.dry_run)
+        if args.his_command == "apply":
+            return _his_apply(args.plan_id, args.legal_doubt)
         parser.parse_args(["his", "--help"])
     if args.command == "weekly":
         from producer import weekly

@@ -13,6 +13,9 @@ kind = "his"
 stats = "~/VS_Code_projects/hivewood/stats"
 # Hivewood's Sunday note (its T20), kept as files by its T25; the plan reads the newest.
 note = "~/VS_Code_projects/hivewood/stats/notes"
+# Its live checkout and the checks a growth change passes in a worktree before its PR (T24).
+checkout = "~/VS_Code_projects/hivewood"
+checks = ["uv run --extra dev pytest -q"]
 
 [[project]]
 name = "beekeeper"
@@ -20,3 +23,5 @@ kind = "his"
 # Folder of the factory's `stats/v1` export (beekeeper T38, producer T08): its Shorts on
 # the main channel, his own videos left out.
 stats = "~/VS_Code_projects/beekeeper-ai-integrator/stats"
+checkout = "~/VS_Code_projects/beekeeper-ai-integrator"
+checks = ["uv run --extra dev beekeeper growth", "uv run --extra dev pytest -q"]
