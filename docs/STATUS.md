@@ -165,11 +165,17 @@ Handoff for the next session (updated 2026-12-04).
   `records/actions.json`, reported; `producer undo his-N` = revert PR. A `his_ok` lever or a
   legal doubt waits for his "так". The plan reads a lever's `now` from the checkout.
   Live clone pulled and synced (7ea285d).
-- **Waiting for his OK:** enabling `producer-his-apply.timer` (Mondays 10:00): from then the
-  producer opens and merges PRs in Hivewood and the factory by itself. The agent's sandbox
-  refused to enable it and to restart the bot without his word. Commands: `deploy/README.md`.
-  No plan has been kept yet (`records/his/` holds only audits), so nothing would apply today.
-- **Next step:** T25 (postpilot: edit published videos; needs H7). Then T26, T27. After
+- **Note:** `producer-his-apply.timer` (Mondays 10:00) opens and merges PRs in Hivewood and the
+  factory by itself once enabled; commands in `deploy/README.md`. No plan kept yet.
+- **Done:** H7 (2026-12-04): postpilot's YouTube tokens re-consented with `youtube.upload` +
+  `youtube.force-ssl` (desktop client, loopback + PKCE): `youtube-plitkivtsi` (channel
+  UCN2eJhawT5VpakXUYizN_Kg, handle checked by the import) and `youtube` ("shemchuk",
+  UCBitajaLEkWktRwP3-_3UfA, checked by `channels.list?mine` before the import). Both imported
+  into postpilot's database; the tokens never left the consent process. Publishing keeps
+  working (upload scope kept). Postpilot's runbook still says `youtube.upload` only: T25 there
+  updates it.
+- **Waiting for him:** enabling `producer-his-apply.timer` (he said he does it himself).
+- **Next step:** T25 (postpilot: edit published videos; H7 done). Then T26, T27. After
   track D, the director's gate 4 and its T01-T06, in `../director` by its gates.
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
