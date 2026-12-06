@@ -226,5 +226,10 @@ Handoff for the next session (updated 2026-12-04).
 - **Decided (2026-12-06, his "так"):** ElevenLabs Starter (about $6 a month, commercial
   licence) for sound effects and music. The work is assembly's (schemchuk/assembly#15: vendored
   `elevenlabs/skills` sound-effects + music, `assembly sfx`, `assembly music`, credits in the
-  render record). His step: buy Starter, put `ELEVENLABS_API_KEY` in assembly's `.env`; then
-  `producer record studio <month> --cost elevenlabs=<EUR from the receipt>`.
+  render record). Not bought yet (his word, 2026-12-06): monthly billing only, never yearly;
+  buy when assembly#15 is ready for a published video, the producer asks him through the bot.
+  Need more for a period: upgrade (starts at once, unused credits carry over) or a
+  pay-as-you-go top-up (expires in 12 months); down again at the cycle end (rollover lost).
+  Then `producer record studio <month> --cost elevenlabs=<EUR from the receipt>`.
+- **Decided (2026-12-06, his word):** the learning month stays to 2027-01-03; to discuss
+  anything with him the producer writes through its bot.
