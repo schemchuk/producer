@@ -223,3 +223,8 @@ Handoff for the next session (updated 2026-12-04).
 - **Team plan:** `docs/team-plan.md`: brain, director, producer moved to `studio/team/`
   2026-12-02, postpilot 2026-12-03 (old paths are symlinks); brain `projects.toml` updated
   with his OK (brain 687d9ae).
+- **Decided (2026-12-06, his "так"):** ElevenLabs Starter (about $6 a month, commercial
+  licence) for sound effects and music. The work is assembly's (schemchuk/assembly#15: vendored
+  `elevenlabs/skills` sound-effects + music, `assembly sfx`, `assembly music`, credits in the
+  render record). His step: buy Starter, put `ELEVENLABS_API_KEY` in assembly's `.env`; then
+  `producer record studio <month> --cost elevenlabs=<EUR from the receipt>`.
