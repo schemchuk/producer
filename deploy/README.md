@@ -9,6 +9,8 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 - `producer-scan.timer` + `.service`: daily 10:30 (just after midnight Pacific, when the
   YouTube quota day starts), `producer scan` = today's slice of the queries -> channels ->
   the fast-from-zero rule -> `cards/` in the data clone, committed and pushed. No message.
+  `producer-scan.service` and `producer-weekly.service` restart on failure every hour (6 times a
+  day at most), so a run lost to Claude's weekly limit is redone once the limit resets.
 - `producer-learn.timer` + `.service`: Mondays 11:00, `producer learn` = lessons to
   `knowledge/` of this clone, each alone, kept (committed to `main` and pushed) only when the
   full test suite passes; the log goes to `records/lessons.json` in the data clone. One short
