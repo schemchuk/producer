@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-04).
+Handoff for the next session (updated 2026-12-09).
 
 - **Gate:** 1 closed ("так" 2026-12-01). 2 closed ("так" 2026-12-02, `docs/01-spec.md`).
   3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010). 4 closed ("так"
@@ -215,7 +215,6 @@ Handoff for the next session (updated 2026-12-04).
   `records/his/comments.json` keeps id, video, group and tag, never text or author.
   Timer `producer-his-comments.timer` daily 19:00, enabled (first run today). Live dry run: 6 videos read, 0 comments
   (stats agree), so not seen end to end yet.
-- **Next step:** the director's gate 4 and its T01-T06 (plans for Hivewood reels).
 - **His projects (2026-12-04, his word):** full access to Hivewood and the beekeeper factory:
   video, script and everything promotion depends on are the producer's duty (spec F9,
   interview "Change 2026-12-04"); brain stays law for voice, words, world, heroes. Needs
@@ -233,3 +232,13 @@ Handoff for the next session (updated 2026-12-04).
   Then `producer record studio <month> --cost elevenlabs=<EUR from the receipt>`.
 - **Decided (2026-12-06, his word):** the learning month stays to 2027-01-03; to discuss
   anything with him the producer writes through its bot.
+- **Done (2026-12-09):** PR #33: `producer-scan.service` and `producer-weekly.service` retry
+  hourly after a failed run (a run lost to Claude's weekly limit no longer waits for the next
+  timer tick; `deploy/README.md`). PR #34: brain pin bumped to the commit with
+  `ClaudeLimitError`. Shared agent rules pointer added to the docs (c1d6f01).
+- **Live (2026-12-09):** `producer-bot.service` active; timers: scan daily 10:30, his-comments
+  daily 19:00, weekly Mondays 09:30, his-apply Mondays 10:00, learn Mondays 11:00. No open PRs
+  or issues. Not seen live yet: `his edit` / `repack` (no edit ordered), `his comments` end to
+  end (0 comments so far), a trial edit in Hivewood (waits for his "так").
+- **Next step:** the director's gate 4 and its T01-T06 (plans for Hivewood reels); in
+  parallel assembly#15 (ElevenLabs sfx + music) until Starter can be bought.
