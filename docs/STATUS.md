@@ -230,6 +230,11 @@ Handoff for the next session (updated 2026-12-09).
   Need more for a period: upgrade (starts at once, unused credits carry over) or a
   pay-as-you-go top-up (expires in 12 months); down again at the cycle end (rollover lost).
   Then `producer record studio <month> --cost elevenlabs=<EUR from the receipt>`.
+- **Done (2026-12-09):** ElevenLabs API key `assembly` made by him (free plan; restricted to
+  Sound Effects and Music, a credit limit set) and put in assembly's ignored `.env` as
+  `ELEVENLABS_API_KEY` (0600). Checked: the API accepts it (a call outside its rights answers
+  `missing_permissions`, as it should). Starter still not bought: monthly, when assembly#15 is
+  ready on test files.
 - **Decided (2026-12-06, his word):** the learning month stays to 2027-01-03; to discuss
   anything with him the producer writes through its bot.
 - **Done (2026-12-09):** PR #33: `producer-scan.service` and `producer-weekly.service` retry
@@ -241,4 +246,4 @@ Handoff for the next session (updated 2026-12-09).
   or issues. Not seen live yet: `his edit` / `repack` (no edit ordered), `his comments` end to
   end (0 comments so far), a trial edit in Hivewood (waits for his "так").
 - **Next step:** the director's gate 4 and its T01-T06 (plans for Hivewood reels); in
-  parallel assembly#15 (ElevenLabs sfx + music) until Starter can be bought.
+  parallel assembly#15 (ElevenLabs sfx + music, key in place) until Starter can be bought.
