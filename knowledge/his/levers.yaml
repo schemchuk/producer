@@ -73,6 +73,12 @@ projects:
         place: {file: growth.yaml, key: briefs.loop}
         range: {brief: whether and how the ending leads into the opening}
         words: true
+      - id: flow
+        group: script
+        what: Connected speech in the lines, read in a row (spec F30; review mark `flow/1`, beside V1-V7).
+        place: {file: growth.yaml, key: briefs.flow}
+        range: {brief: how lines pick up each other; never changes a hero's words}
+        words: true
       - id: virality-weights
         group: script
         what: Weights of the checklist items V1-V7 every script is scored against.
