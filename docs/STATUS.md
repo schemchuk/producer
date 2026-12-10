@@ -245,5 +245,11 @@ Handoff for the next session (updated 2026-12-09).
   daily 19:00, weekly Mondays 09:30, his-apply Mondays 10:00, learn Mondays 11:00. No open PRs
   or issues. Not seen live yet: `his edit` / `repack` (no edit ordered), `his comments` end to
   end (0 comments so far), a trial edit in Hivewood (waits for his "так").
-- **Next step:** the director's gate 4 and its T01-T06 (plans for Hivewood reels); in
-  parallel assembly#15 (ElevenLabs sfx + music, key in place) until Starter can be bought.
+- **Done (2026-12-10):** Hivewood T39-T42 merged (drawn style switch, Опанас rig with walk,
+  хата in four times of day). Tasks cut as drafts, each waiting for his "так" at its gate:
+  assembly cycle 3 T12-T18 (schemchuk/assembly#31), director T17-T18 (schemchuk/director#28),
+  Hivewood T51-T52 (schemchuk/hivewood#74).
+- **Next step:** his "так" on those three drafts; then in order: assembly T12, T13 (and
+  director T17, Hivewood T51 beside them), assembly T15, Hivewood T52, Hivewood T43 pilot for
+  his look (the own render can show it earlier), then T44-T48 and assembly T14, T16-T18, T49.
+  In parallel assembly G07 / Starter purchase (assembly#15) when its test files are ready.
