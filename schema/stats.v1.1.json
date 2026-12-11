@@ -35,7 +35,7 @@
     },
     "video_id": {
       "description": "The platform's id of the video (on YouTube, the 11-character video id).",
-      "$ref": "#/$defs/id"
+      "$ref": "#/$defs/platform_id"
     },
     "episode_id": {
       "description": "The project's own id of the episode the video was made from.",
@@ -238,6 +238,11 @@
     "id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "platform_id": {
+      "description": "A platform's own id: YouTube video ids use letters, digits, - and _, so one may begin with either.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,127}$"
     },
     "point": {
       "type": "object",
