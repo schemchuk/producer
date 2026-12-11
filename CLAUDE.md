@@ -20,6 +20,11 @@ what closes each, and a ready prompt for a new window per project that has work 
 2026-12-11, `docs/03-tasks.md` T28). The producer writes the neighbour's task itself, never
 leaves it for him to ask.
 
+Whatever the producer leaves in another project's checkout it clears itself before it ends
+its work there (his word 2026-12-11): its branches (local and remote), worktrees, stale remote
+refs, scratch copies and temp files, and the neighbour's main brought up to date. A branch
+or worktree an agent in that project is working in is not the producer's to touch: it says so.
+
 ## Neighbours
 - **Write access (his word, 2026-12-03):** the producer may change every studio project
   except the brain, each only by its own rules and gates, via branches and PRs, one agent
