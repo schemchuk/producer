@@ -202,6 +202,30 @@ def test_v1_1_numbers_are_cached_next_to_v1(setup: tuple[config.Config, Path]) -
     assert traffic == {"SHORTS": 1702, "YT_CHANNEL": 81, "YT_SEARCH": 40, "EXT_URL": 17}
 
 
+def test_public_counters_are_cached_with_their_source(
+    setup: tuple[config.Config, Path],
+) -> None:
+    cfg, stats = setup
+    doc = json.loads((SAMPLE_V1_1.parent / "stats.v1.2.json").read_text(encoding="utf-8"))
+    doc.update(project="sample-project", video_id="vid0000000E", episode_id="ep004")
+    doc["totals"] = {
+        "views": 6358,
+        "engaged_views": None,
+        "average_view_percentage": None,
+        "average_view_duration_s": None,
+        "source": "public",
+    }
+    doc["retention"] = {"status": "not_enough_data"}
+    del doc["traffic"]
+    _write(stats, doc)
+    report = numbers.refresh(cfg)
+    assert not report.skipped
+    found = {v.video_id: v for v in numbers.videos(cfg, "sample-project")}
+    assert found["vid0000000E"].views == 6358
+    assert found["vid0000000E"].totals_source == "public"
+    assert found["vid0000000A"].totals_source == "analytics"
+
+
 def test_an_older_cache_is_rebuilt(setup: tuple[config.Config, Path]) -> None:
     cfg, _ = setup
     path = numbers.cache_path(cfg)
