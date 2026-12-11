@@ -95,9 +95,23 @@ def test_unknown_buttons_and_text(store: bot.Store) -> None:
     chat = FakeChat()
     bot.handle(chat, store, _press("p:nope:y"), NOW)
     bot.handle(chat, store, _press("rubbish"), NOW)
-    bot.handle(chat, store, Update(update_id=3, kind="text", text="привіт"), NOW)
+    bot.handle(chat, store, Update(update_id=3, kind="text", text="/start"), NOW)
     assert chat.answered == ["Такої пропозиції нема.", "Не знаю такої кнопки."]
     assert chat.sent == [(bot.HELP, None)]
+
+
+def test_his_text_answer_is_kept_and_read_once(store: bot.Store) -> None:
+    chat = FakeChat()
+    data = store.path.parent.parent
+    bot.handle(chat, store, Update(update_id=4, kind="text", text=" так "), NOW)
+    bot.handle(
+        chat, store, Update(update_id=5, kind="text", text="пересланий", forwarded=True), NOW
+    )
+    assert [t for t, _ in chat.sent][0].startswith("Записав")
+    assert chat.sent[1] == (bot.HELP, None)  # a forwarded message is not his answer
+    rows = bot.unread_replies(data)
+    assert [r["text"] for r in rows] == ["так"]
+    assert bot.unread_replies(data) == []
 
 
 def _update(update_id: int, chat_id: int, data: str) -> dict[str, Any]:
