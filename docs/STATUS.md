@@ -274,7 +274,12 @@ Handoff for the next session (updated 2026-12-11).
   `producer-his-comments.service` retries hourly (a DNS failure on 9 and 10 December lost its
   daily run); the factory's `beekeeper-stats` lost its run of 11 December the same way and
   needs the same retry in its own repo.
-- **Next step:** his "так" on those three drafts; then in order: assembly T12, T13 (and
-  director T17, Hivewood T51 beside them), assembly T15, Hivewood T52, Hivewood T43 pilot for
-  his look (the own render can show it earlier), then T44-T48 and assembly T14, T16-T18, T49.
-  In parallel assembly G07 / Starter purchase (assembly#15) when its test files are ready.
+- **Done (2026-12-11, evening, his word):** ElevenLabs Starter recorded: `producer record studio
+  2026-12 --cost elevenlabs=6` (6 EUR a month, monthly billing). The factory's stats export no
+  longer relies on `After=network-online.target` (it does nothing in a user unit): it waits up to
+  10 minutes for DNS before it starts (schemchuk/beekeeper-ai-integrator#77), the hourly retry
+  stays behind it. The unit file is a symlink to the repo, so it is live.
+- **Next step:** the first daily reel in the drawn style (T49): watch for `render.fallback.txt`,
+  then his look. The trial title edit (his "так") waits for his go on `producer his edit hivewood
+  Knp9B_zDwk8` (008, lowest hold with a curve, 44.1%): the auto-mode classifier refused it
+  once. Then the producer's own channel proposal after the learning month (2027-01-03).
