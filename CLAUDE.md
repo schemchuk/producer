@@ -15,6 +15,11 @@ it says more than those rules, this file wins.
 Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`). No code and
 no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
 
+Every answer that closes a task or finds work owed by a neighbour ends with the open items,
+what closes each, and a ready prompt for a new window per project that has work now (his word
+2026-12-11, `docs/03-tasks.md` T28). The producer writes the neighbour's task itself, never
+leaves it for him to ask.
+
 ## Neighbours
 - **Write access (his word, 2026-12-03):** the producer may change every studio project
   except the brain, each only by its own rules and gates, via branches and PRs, one agent

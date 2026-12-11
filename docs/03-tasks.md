@@ -255,6 +255,22 @@ needs, his word 2026-12-03):
   vendored, `producer his comments` (`knowledge/his/comments.yaml`, `reply` in
   `config/projects.toml`, daily timer 19:00).
 
+### T28 — Hand-off: every answer ends with the next window's work (his word 2026-12-11)
+- **Why:** when he talks to the producer and runs a whole project from its folder, the
+  producer finished a task in a neighbour (assembly T18) and left it there: no next prompt
+  for a new window, no word on what closes the open task. He had to ask.
+- **Rule:** an answer that closes a task, or learns that another project owes work (a task
+  written in a neighbour, a blocker found in an acceptance), ends with (1) the open items
+  and exactly what closes each (who, which task, which file or command), and (2) a ready
+  prompt for a new window per project that has work now, in his order: project, task id,
+  what to read first, branch and PR rules, what not to touch, "answers only in Ukrainian".
+  Not "later": the producer writes the task into the owner's `docs/03-tasks.md` itself
+  (branch, PR) and then hands him the prompt. If nothing is open, it says so in one line.
+- **Where:** the producer's session start (`CLAUDE.md` Process) and the project handoff in
+  `docs/STATUS.md` (Next step names the prompt, not only the task).
+- **Tests:** none in code; checked by him reading the next closing answer.
+- **Done (2026-12-11):** the rule is in `CLAUDE.md`; the first use is Hivewood T55 (PR #97).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
