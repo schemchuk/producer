@@ -27,6 +27,11 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     },
+    "platform_id": {
+      "description": "An id given by a platform (a YouTube video id may start with '-' or '_'), kept as the platform wrote it.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._:-]{0,127}$"
+    },
     "share": {
       "description": "Share of the video's length, 0 = start, 1 = end.",
       "type": "number",
@@ -47,7 +52,7 @@
           "required": ["project", "video_id"],
           "properties": {
             "project": { "$ref": "#/$defs/id" },
-            "video_id": { "$ref": "#/$defs/id" },
+            "video_id": { "$ref": "#/$defs/platform_id" },
             "episode_id": { "$ref": "#/$defs/id" },
             "plan_id": {
               "description": "The director's plan id when the video was made from a plan.",

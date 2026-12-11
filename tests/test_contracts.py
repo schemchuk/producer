@@ -29,6 +29,13 @@ def test_sample_passes() -> None:
     assert doc["findings"][0]["target"]["shot_id"] == "s2"
 
 
+@pytest.mark.parametrize("video_id", ["-abc_DEF123", "_abc-DEF123"])
+def test_video_id_may_start_with_dash_or_underscore(video_id: str) -> None:
+    doc = _sample()
+    doc["findings"][0]["source"]["video_id"] = video_id
+    contracts.validate(doc, "findings")
+
+
 def test_line_text_fails() -> None:
     doc = _sample()
     doc["findings"][0]["target"]["line_text"] = "a line of the script"
