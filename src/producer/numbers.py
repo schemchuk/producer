@@ -23,7 +23,7 @@ from producer.config import Config, ConfigError, Project
 CACHE = Path("cache") / "numbers.sqlite"
 
 # Bumped when the tables change; an older cache is dropped and rebuilt from the files.
-_CACHE_VERSION = 2
+_CACHE_VERSION = 3
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS videos (
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS videos (
     period_end TEXT NOT NULL,
     duration_s REAL NOT NULL,
     views INTEGER NOT NULL,
-    engaged_views INTEGER NOT NULL,
+    engaged_views INTEGER,
     average_view_percentage REAL,
     average_view_duration_s REAL,
     retention_status TEXT NOT NULL,
@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS videos (
     shares INTEGER,
     subscribers_gained INTEGER,
     title_version TEXT,
-    cover_version TEXT
+    cover_version TEXT,
+    totals_source TEXT NOT NULL DEFAULT 'analytics'
 );
 CREATE TABLE IF NOT EXISTS retention (
     video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
@@ -99,6 +100,7 @@ class Video:
     views: int
     average_view_percentage: float | None
     retention_status: str
+    totals_source: str = "analytics"
 
 
 def cache_path(cfg: Config) -> Path:
@@ -139,7 +141,7 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
     totals, retention = doc["totals"], doc["retention"]
     packaging = doc.get("packaging", {})
     conn.execute(
-        "INSERT INTO videos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        f"INSERT INTO videos VALUES ({', '.join('?' * 22)})",
         (
             doc["project"],
             doc["video_id"],
@@ -162,6 +164,7 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
             totals.get("subscribers_gained"),
             packaging.get("title_version"),
             packaging.get("cover_version"),
+            totals.get("source", "analytics"),
         ),
     )
     conn.executemany(
@@ -236,7 +239,7 @@ def videos(cfg: Config, project: str | None = None) -> list[Video]:
     try:
         rows = conn.execute(
             "SELECT project, video_id, episode_id, plan_id, published_at, views,"
-            " average_view_percentage, retention_status FROM videos"
+            " average_view_percentage, retention_status, totals_source FROM videos"
             " WHERE ? IS NULL OR project = ?"
             " ORDER BY project, episode_id, published_at, video_id",
             (project, project),

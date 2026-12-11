@@ -24,7 +24,7 @@ def _fails(doc: Any, match: str) -> None:
 
 def test_known_versions() -> None:
     assert contracts.known("stats") == [1]
-    assert contracts.minors("stats", 1) == [0, 1]
+    assert contracts.minors("stats", 1) == [0, 1, 2]
 
 
 def test_v1_1_sample_passes() -> None:
@@ -53,8 +53,8 @@ def test_v1_file_cannot_carry_new_fields() -> None:
 
 def test_unknown_minor_fails() -> None:
     doc = _sample()
-    doc["contract"] = "stats/v1.2"
-    _fails(doc, r"unknown minor v1.2 \(known: v1.0, v1.1\)")
+    doc["contract"] = "stats/v1.3"
+    _fails(doc, r"unknown minor v1.3 \(known: v1.0, v1.1, v1.2\)")
 
 
 @pytest.mark.parametrize("contract", ["stats/v1.0", "stats/v1.", "stats/v1.1.1"])

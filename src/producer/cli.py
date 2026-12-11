@@ -224,8 +224,9 @@ def _numbers(names: list[str]) -> int:
         for v in items:
             plan = v.plan_id or "no plan"
             retention = "curve" if v.retention_status == "ok" else "not enough data"
+            counters = " (public counters)" if v.totals_source == "public" else ""
             print(
-                f"  {v.video_id} {v.published_at[:10]} views {v.views}"
+                f"  {v.video_id} {v.published_at[:10]} views {v.views}{counters}"
                 f" avg {_percent(v.average_view_percentage)} {retention} [{plan}]"
             )
     for name in report.no_export:

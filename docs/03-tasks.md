@@ -271,6 +271,17 @@ needs, his word 2026-12-03):
 - **Tests:** none in code; checked by him reading the next closing answer.
 - **Done (2026-12-11):** the rule is in `CLAUDE.md`; the first use is Hivewood T55 (PR #97).
 
+### T29 — `stats/v1.2`: the source of the totals (his word 2026-12-11)
+- **Why:** Hivewood's export wrote zeros for @plitkivtsi because its Analytics token belongs to
+  the channel "shemchuk". Zeros read as results; the numbers must say where they come from.
+- **Change:** minor `stats/v1.2` (`schema/stats.v1.2.json`): `totals.source` is `analytics` or
+  `public`; `engaged_views` may be null (the public counters have none, never 0). `producer
+  numbers` caches the source (`videos.totals_source`, cache version 3) and marks public rows.
+  The director's copy follows (its T-task), then Hivewood's export moves to the minor.
+- **Accept:** a public-counters file passes the check and is cached with its source; a v1.1 file
+  cannot carry either change; `producer numbers --project hivewood` shows the right views.
+- **Tests:** `tests/test_stats_v1_2.py`, `tests/test_numbers.py`.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
