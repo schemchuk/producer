@@ -38,6 +38,19 @@ or worktree an agent in that project is working in is not the producer's to touc
   change his voice, words, world or heroes; lines come from the brain and pass the
   authenticity check. Not in the monetization gate. Work in them only by each repo's own
   rules and gates, via branches and PRs.
+  **Two channels, two projects (his word 2026-12-11):** @plitkivtsi (`UCN2eJhawT5VpakXUYizN_Kg`)
+  is Hivewood. His main channel "shemchuk" (`UCBitajaLEkWktRwP3-_3UfA`) carries the beekeeper
+  factory's reels (postpilot posts them there) next to his own videos, which belong to no project.
+  Both are brand channels of one Google account, so one token reads both: name the channel by id in
+  every Analytics query, never `channel==MINE` (it answers for shemchuk whatever you meant).
+  Telling them apart: a number of the factory is a shemchuk video whose title equals the first
+  line of an episode's `post_de.txt` (`beekeeper stats`, T08); anything else on shemchuk is not
+  the factory's and is never written to its `stats/` or counted. How to write the numbers: the
+  project's own `stats/v1.2` per video; Analytics first; with no Analytics row, public counters
+  (views, likes, comments) with `totals.source: public`, `engaged_views` null; never a 0 for what
+  YouTube did not give. Hivewood does this since T56. The factory's export still uses `MINE`
+  (right today, wrong if the token ever changes) and `stats/v1`: bring it to the same rule when the
+  work moves to the factory's reels (after Hivewood's launch, his word 2026-12-11).
 - `../postpilot`: publishing and platform numbers. A likely data source for monitoring.
 - Accounting (future project): works with the numbers, per project and for all projects
   together; details at its own interview. The producer keeps its records ready for that.
