@@ -2,6 +2,17 @@
 
 Handoff for the next session (updated 2026-12-11).
 
+- **Done (2026-12-11, his word "працюй"): Hivewood's numbers are Плітківці's own.** The export
+  wrote zeros because `channel==MINE` named the token's channel "shemchuk". Producer T29
+  (`stats/v1.2`, #44), director copy (#33), Hivewood T56 (#103, #104): every Analytics query names
+  the channel id, a refusal stops the export, with no Analytics row the totals are the public
+  counters (`totals.source: public`). `producer numbers --project hivewood` shows 10 videos with
+  real views (002: 465 ... 011: 360 public). Both his channels are brand channels of one Google
+  account; a personal-mode OAuth client refuses a brand identity, but the existing token reads a
+  channel by id. **His word 2026-12-11:** the channel the producer proposes will be a brand channel
+  of that same account too (if YouTube allows; it does). Read it by id, never `MINE`; a launch
+  step that needs a token must not assume a new consent.
+
 - **Gate:** 1 closed ("так" 2026-12-01). 2 closed ("так" 2026-12-02, `docs/01-spec.md`).
   3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010). 4 closed ("так"
   2026-12-03, `docs/03-tasks.md`, ADR 011).
