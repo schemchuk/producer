@@ -1,6 +1,6 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-09).
+Handoff for the next session (updated 2026-12-11).
 
 - **Gate:** 1 closed ("так" 2026-12-01). 2 closed ("так" 2026-12-02, `docs/01-spec.md`).
   3 closed ("так" 2026-12-02, `docs/02-architecture.md`, ADR 001-010). 4 closed ("так"
@@ -107,9 +107,8 @@ Handoff for the next session (updated 2026-12-09).
   FreeLLMAPI first, falls back to `claude -p` per batch (log `records/models.json`);
   `producer models [--review]`; the first weekly run after the trial asks him так / ні with
   Claude's check of 10 cards. Live clone updated.
-- **Waiting:** `FREELLMAPI_API_KEY` in `.env` of both clones (copying it from FreeLLMAPI's
-  database was refused to the agent; he runs the one-liner). Until then every batch falls
-  back to `claude -p` and is logged with the reason.
+- **Done (checked 2026-12-11):** `FREELLMAPI_API_KEY` stands in `.env` of both clones; `producer
+  models`: 9 of 19 batches by the free model, the rest fell back to `claude -p`.
 - **Done:** T19 (PR #22, 2026-12-04): `knowledge/his/levers.yaml` (Hivewood 17 levers,
   factory 15, five groups; place, range, `words: true` = brief only), `producer his levers`
   (places checked in the local checkouts, all found); `yt-package`, `yt-shorts`, `yt-script`,
@@ -249,6 +248,21 @@ Handoff for the next session (updated 2026-12-09).
   хата in four times of day). Tasks cut as drafts, each waiting for his "так" at its gate:
   assembly cycle 3 T12-T18 (schemchuk/assembly#31), director T17-T18 (schemchuk/director#28),
   Hivewood T51-T52 (schemchuk/hivewood#74).
+- **Done (2026-12-11, checked in git and `systemctl`, not from logs):** no open PRs anywhere.
+  Hivewood T43-T55 accepted by him; assembly cycle 3 (T12-T20) done, T18 merged (#40); director
+  T19 done. Live clones of producer, assembly and director are on `main` of origin; the live
+  Hivewood checkout pulled to `14cf602`. His words today: Starter bought, the work goes on the
+  subscription (record the cost with `producer record studio <month> --cost elevenlabs=<EUR>`
+  once he gives the receipt's number); the drawn look pleases him; a trial edit in Hivewood is
+  a "так"; the backs of heroes' heads stay as drawn; fixing Hivewood's `.venv` is a "так" if it
+  is still broken.
+- **Fixed (2026-12-11):** `stats/v1` and `v1.1` refused a YouTube video id that begins with `-`
+  or `_` (Hivewood's 011, `-1V_tyNcMS0`, was skipped by `producer numbers`): `video_id` now has
+  its own pattern (`platform_id`); episode ids keep the strict one. `findings/v1` (the
+  director's) has the same limit for `video_id`: a change there goes through the director first.
+  `producer-his-comments.service` retries hourly (a DNS failure on 9 and 10 December lost its
+  daily run); the factory's `beekeeper-stats` lost its run of 11 December the same way and
+  needs the same retry in its own repo.
 - **Next step:** his "так" on those three drafts; then in order: assembly T12, T13 (and
   director T17, Hivewood T51 beside them), assembly T15, Hivewood T52, Hivewood T43 pilot for
   his look (the own render can show it earlier), then T44-T48 and assembly T14, T16-T18, T49.

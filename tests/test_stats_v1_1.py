@@ -112,3 +112,16 @@ def test_v1_1_is_v1_plus_optional_fields() -> None:
     assert published == {
         k: v for k, v in v1["properties"]["published_at"].items() if k != "description"
     }
+
+
+@pytest.mark.parametrize("video_id", ["-1V_tyNcMS0", "_abcDEF1234", "YzBkemoIBGM"])
+def test_youtube_video_ids_may_begin_with_dash_or_underscore(video_id: str) -> None:
+    doc = _sample()
+    doc["video_id"] = video_id
+    contracts.validate(doc, "stats")
+
+
+def test_episode_id_still_cannot_begin_with_dash() -> None:
+    doc = _sample()
+    doc["episode_id"] = "-001"
+    _fails(doc, "episode_id")

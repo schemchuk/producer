@@ -24,7 +24,8 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 - `producer-his-comments.timer` + `.service`: daily 19:00, `producer his comments` = new
   comments of his projects sorted (yt-comment), the picks handed to each project's `reply`
   command; he approves every reply in the project's bot. One Telegram message only when
-  something was asked or refused. The log goes to `records/his/comments.json`.
+  something was asked or refused. The log goes to `records/his/comments.json`. A run lost to a
+  network failure is tried again hourly, at most 6 times a day.
 
 Install or update (the brain package is fetched over SSH):
 

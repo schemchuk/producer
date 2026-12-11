@@ -2,9 +2,14 @@
 Description=Producer: sort new comments of his projects and ask their jobs for replies (T27)
 Wants=network-online.target
 After=network-online.target
+# A run lost to a network or DNS failure is tried again hourly, at most 6 times a day.
+StartLimitIntervalSec=1d
+StartLimitBurst=7
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartSec=1h
 WorkingDirectory=%h/.local/share/producer
 ExecStart=%h/.local/share/producer/.venv/bin/producer his comments
 # claude and git run as him; each project's reply command runs in its own checkout.
