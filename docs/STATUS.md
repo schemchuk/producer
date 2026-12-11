@@ -2,6 +2,14 @@
 
 Handoff for the next session (updated 2026-12-11).
 
+- **2026-12-11, publishing failure (his word "розберися ... прийми міри"):** Hivewood released
+  013 on time (18:04 Berlin), but postpilot failed it on one GitHub read (17:39 UTC) on all four
+  channels; his Retry waited for the hourly publish-projects; a manual run published YouTube
+  `2jeXHOQJEiY`, Facebook, Instagram (TikTok draft). Measures: postpilot T37 (#108, merged: a GitHub
+  blip holds the reel for the next run), postpilot T38 (#109: a Retry starts publish-projects at
+  once; **workflow change, merge waits for his OK**), Hivewood T57 (#105, merged: a logged-out
+  Claude reaches him in Telegram once a day). Claude Code was logged out 16:04-20:18; he logged in.
+
 - **Done (2026-12-11, his word "працюй"): Hivewood's numbers are Плітківці's own.** The export
   wrote zeros because `channel==MINE` named the token's channel "shemchuk". Producer T29
   (`stats/v1.2`, #44), director copy (#33), Hivewood T56 (#103, #104): every Analytics query names
