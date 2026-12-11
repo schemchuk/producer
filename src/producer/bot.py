@@ -31,6 +31,7 @@ from producer.config import REPO_ROOT
 
 ENV_FILE = REPO_ROOT / ".env"
 PROPOSALS = Path("records") / "proposals.json"
+REPLIES = Path("records") / "replies.jsonl"
 STATE = Path("cache") / "bot-state.json"
 OPEN_FOR = timedelta(days=7)
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -178,6 +179,37 @@ def expire(chat: Chat, store: Store, now: datetime) -> list[Proposal]:
     return closed
 
 
+def keep_reply(data: Path, update: Update, now: datetime) -> None:
+    """His free-text message (an answer to a question the producer or a session asked him) is
+    kept as a line of `records/replies.jsonl`, unread, for the next session to read."""
+    path = data / REPLIES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = {
+        "at": _stamp(now),
+        "update_id": update.update_id,
+        "text": update.text.strip(),
+        "read": False,
+    }
+    with path.open("a", encoding="utf-8") as out:
+        out.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def unread_replies(data: Path, mark: bool = True) -> list[dict[str, Any]]:
+    """His kept replies not yet read; `mark` sets them read."""
+    path = data / REPLIES
+    if not path.is_file():
+        return []
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    fresh = [r for r in rows if not r.get("read")]
+    if mark and fresh:
+        for r in fresh:
+            r["read"] = True
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+        tmp.replace(path)
+    return fresh
+
+
 def help_text(now: datetime, period: learning.Period | None = None) -> str:
     period = period or learning.load()
     if not period.active(now.date()):
@@ -192,6 +224,11 @@ def handle(
     chat: Chat, store: Store, update: Update, now: datetime, period: learning.Period | None = None
 ) -> None:
     """One update from his chat (the client already dropped every other chat)."""
+    text = update.text.strip()
+    if update.kind == "text" and text and not text.startswith("/") and not update.forwarded:
+        keep_reply(store.path.parent.parent, update, now)
+        chat.send_message("Записав твою відповідь, сесія її прочитає.")
+        return
     if update.kind != "button":
         chat.send_message(help_text(now, period))
         return

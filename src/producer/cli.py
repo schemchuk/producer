@@ -151,6 +151,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
+    commands.add_parser(
+        "replies", help="his free-text answers sent to the bot, unread ones (marks them read)"
+    )
     return parser
 
 
@@ -1125,5 +1128,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         return weekly.main()
     if args.command == "bot":
         return _bot()
+    if args.command == "replies":
+        from producer import bot
+
+        try:
+            rows = bot.unread_replies(config.load().data)
+        except config.ConfigError as error:
+            print(f"config error: {error}", file=sys.stderr)
+            return 2
+        for row in rows:
+            print(f"{row['at']}  {row['text']}")
+        if not rows:
+            print("no unread replies")
+        return 0
     parser.print_help()
     return 0
