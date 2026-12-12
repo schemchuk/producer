@@ -292,7 +292,7 @@ needs, his word 2026-12-03):
   one block per project: views (median and per video), average view percentage and engaged
   views, classic against drawn, with the count of each and "not enough data" under 3 drawn
   videos; public-counter rows marked as such.
-- **Accept:** on the live data Hivewood's 012+ count as drawn, 002-011 as classic; the factory's
+- **Accept:** on the live data Hivewood's 013 on count as drawn, 002-011 as classic; the factory's
   reels all classic until its T55; the weekly report carries the block.
 - **Tests:** `tests/test_numbers.py` (look by plan and by date), report block with and without
   enough data.
