@@ -2,6 +2,14 @@
 
 Handoff for the next session (updated 2026-12-12).
 
+- **2026-12-12, Claude's limit and the fallback render (his word "створи нормальний цикл
+  роботи"):** Hivewood's daily cycle rebuilt the day's reel every 15 minutes until release, each
+  time with beats and the director on Claude (~40 builds a day). That drained the 5-hour limit
+  (16:20-18:10 014 fell back to our render) and released a reel other than the approved one.
+  Hivewood T59 (#108, merged, live 18:29): a reel is built once; only a fallback build gets
+  assembly again, and only before the preview. FreeLLMAPI does not stand in for Claude there:
+  ADR 012 keeps his words and unpublished lines off free tiers; widening it is his decision.
+
 - **2026-12-12, the factory gets the Hivewood look (his "так"):** factory M7 merged
   (schemchuk/beekeeper-ai-integrator#78: spec F8, ADR 013, T44-T56; T56 = views by channel id,
   `stats/v1.2`). Neighbours' tasks written (his word "пиши задачі підлеглим"): director T20 (a
