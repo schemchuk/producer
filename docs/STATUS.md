@@ -1,6 +1,12 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-11).
+Handoff for the next session (updated 2026-12-12).
+
+- **2026-12-12, the factory gets the Hivewood look (his word, interview round 5 local in the
+  factory):** plan in schemchuk/beekeeper-ai-integrator#78 (spec F8, ADR 013, roadmap M7
+  T44-T55), **waits for his "так"**. Needs director D-place (`--places`, `place` per shot) and
+  assembly A-scene (scene per shot), A-fly (flying hero for Бзинька), written in their repos
+  after his "так". Pylyp's photo: ask him when T45 starts; it never enters git.
 
 - **2026-12-11, publishing failure (his word "розберися ... прийми міри"):** Hivewood released
   013 on time (18:04 Berlin), but postpilot failed it on one GitHub read (17:39 UTC) on all four
