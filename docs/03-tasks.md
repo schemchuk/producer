@@ -282,6 +282,22 @@ needs, his word 2026-12-03):
   cannot carry either change; `producer numbers --project hivewood` shows the right views.
 - **Tests:** `tests/test_stats_v1_2.py`, `tests/test_numbers.py`.
 
+### T30 — Views by look: the old style against the new (his word 2026-12-12)
+- **Why:** "не забувай про моніторинг переглядів". Hivewood switched to the drawn look on
+  2026-12-11 (its T49); the factory follows (its M7, ADR 013). Whether the new look brings
+  views must show in numbers, per project, not by feeling.
+- **Change:** `producer numbers` marks each video's look: `drawn` when its `stats` file names a
+  plan id whose plan came from the director, else `classic` (a project may say its switch date
+  in `config/projects.toml`, `drawn_since`, for videos without a plan). The weekly report gets
+  one block per project: views (median and per video), average view percentage and engaged
+  views, classic against drawn, with the count of each and "not enough data" under 3 drawn
+  videos; public-counter rows marked as such.
+- **Accept:** on the live data Hivewood's 012+ count as drawn, 002-011 as classic; the factory's
+  reels all classic until its T55; the weekly report carries the block.
+- **Tests:** `tests/test_numbers.py` (look by plan and by date), report block with and without
+  enough data.
+- **Depends:** factory T56 (its `stats/v1.2` by channel id) for the factory's side.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
