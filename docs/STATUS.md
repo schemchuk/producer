@@ -7,8 +7,13 @@ Handoff for the next session (updated 2026-12-12).
   time with beats and the director on Claude (~40 builds a day). That drained the 5-hour limit
   (16:20-18:10 014 fell back to our render) and released a reel other than the approved one.
   Hivewood T59 (#108, merged, live 18:29): a reel is built once; only a fallback build gets
-  assembly again, and only before the preview. FreeLLMAPI does not stand in for Claude there:
-  ADR 012 keeps his words and unpublished lines off free tiers; widening it is his decision.
+  assembly again, and only before the preview.
+  **His word 18:49 "вмикай глобально на всім компі":** brain T20 (#29, ADR 014 there): when
+  Claude is out of its limit or logged out, `brain.claude` sends the job to the local FreeLLMAPI,
+  same schema; jobs with write or web tools still stop. Key in `~/.config/brain/freellmapi.env`;
+  off switch `BRAIN_FREE_FALLBACK=0`; trace `~/.local/state/brain/fallback.jsonl`. Brain pin
+  d27a319 merged in producer #48, director #35, Hivewood #109, factory #91; live clones and bots
+  restarted, except the factory (its checkout is on `feat/T50-screens`, not ours).
 
 - **2026-12-12, the factory gets the Hivewood look (his "так"):** factory M7 merged
   (schemchuk/beekeeper-ai-integrator#78: spec F8, ADR 013, T44-T56; T56 = views by channel id,
