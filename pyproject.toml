@@ -13,7 +13,7 @@ requires-python = ">=3.12"
 # The brain package (shared Claude runner, Telegram client) is pinned to a commit (ADR 001);
 # CI reads the private repo with the read-only BRAIN_READ_TOKEN.
 dependencies = [
-    "brain @ git+https://github.com/schemchuk/brain@9ab6060138b6e3f5523d3f6910658652803fa070",
+    "brain @ git+https://github.com/schemchuk/brain@d27a319be511ef951b1134301b49c01b3ab88e41",
     "jsonschema[format-nongpl]>=4.26.0",
     "pyyaml>=6.0.2",
 ]
