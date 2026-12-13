@@ -2,6 +2,16 @@
 
 Handoff for the next session (updated 2026-12-12).
 
+- **2026-12-13, Hivewood's morning report had no numbers (his word: no report of "unknown"):**
+  YouTube Analytics answers a day 2-3 days late, the report asked only for yesterday, ignored the
+  public counters and looked for `SHORTS` where YouTube answers `shorts`. Hivewood T60 (#110,
+  merged, live 09:59): public counters for yesterday's episode, the channel's last answered day
+  with its date, the 90-day goal (1 820 engaged Shorts views), no "даних немає" lines.
+  Also found: 014 "Розумна колонка «Кума»" went to YouTube as "Плітківці · 12.12.2026" (its
+  first sentence has 103 characters, postpilot fell back to the dated default). Hivewood T61
+  (#111, merged): releases carry `title_de.txt`. 014's own title on YouTube: renaming a public
+  video waits for his "так".
+
 - **2026-12-12, Claude's limit and the fallback render (his word "створи нормальний цикл
   роботи"):** Hivewood's daily cycle rebuilt the day's reel every 15 minutes until release, each
   time with beats and the director on Claude (~40 builds a day). That drained the 5-hour limit
