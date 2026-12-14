@@ -14,6 +14,9 @@ The weakest point is one of: data the producer already has and learns nothing fr
 rule that can never fire; a summary that hides what he should see; a measure that is wrong
 or too coarse (for example a format matched by keywords that misses or mixes channels).
 Pick the one that brings the most real knowledge for the first channel proposal.
+Judge formats by the market, never by what the studio can make today (2D or anything else):
+a capability the studio lacks is named with what it is, why, cost and benefit, as a proposal
+to him, never a reason to drop a format.
 
 Then:
 1. Add a task `T<next number>` to `docs/03-tasks.md` before `## His steps`, in the same form

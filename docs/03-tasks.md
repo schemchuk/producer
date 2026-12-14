@@ -349,6 +349,9 @@ needs, his word 2026-12-03):
   code, its knowledge files, tests, the task list: never the gate, sources, the learning month,
   deploy, CI, the prompt or `improve.py`), the tests pass and CI is green; then merges and pulls
   the live clone. One line to him a day; the log in `records/improve.json`.
+  Formats are judged by the market, not by what the studio makes today ("чому ти зациклився на
+  2д відео?", his word 2026-12-14): each top format names its tools, and the prompt turns a
+  missing capability into a proposal to him, never a reason to drop the format.
 - **Accept:** a live run on 2026-12-14 ends merged or with a plain reason; the timers are on.
 - **Tests:** `tests/test_improve.py` (fake agent and hub, local origin: merged, a file outside,
   no task, red tests, red CI, nothing found), `tests/test_learn.py` (when he hears of it).
