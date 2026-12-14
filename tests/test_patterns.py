@@ -87,6 +87,54 @@ def test_moved_when_the_top_changes(tmp_path: Path) -> None:
     assert not patterns.moved(found, SETTINGS, patterns.read_log(cfg)[-1])
 
 
+def test_cards_no_format_catches_are_counted_and_named(tmp_path: Path) -> None:
+    cards = [*CARDS, _card("Bird nests", 80_000), _card("Moral tales", 120_000)]
+    loose = patterns.unmatched(cards, SETTINGS)
+    assert [c["shows"] for c in loose] == ["Bird nests", "Moral tales"]
+    text = "\n".join(patterns.lines(patterns.stats(cards, SETTINGS), SETTINGS, 7, {}, loose))
+    assert "Без формату: 2 з 7 каналів, 100 тис. переглядів на день" in text
+    cfg = config.Config(data=tmp_path, projects=())
+    patterns.record(cfg, [], 7, date(2026, 12, 14), len(loose))
+    assert patterns.read_log(cfg)[-1]["unmatched"] == 2
+
+
+def test_every_card_caught_says_nothing_of_loose_ones() -> None:
+    loose = patterns.unmatched(CARDS, SETTINGS)
+    assert loose == []
+    text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}, loose))
+    assert "Без формату" not in text
+
+
+@pytest.mark.parametrize(
+    ("shows", "fmt"),
+    [
+        ("Hindi family drama about a mother-in-law and kindness repaid", "moral-drama"),
+        ("Emotional Islamic moral tales about divine help", "faith"),
+        ("Science what-if Shorts that zoom out to cosmic scale", "science"),
+        ("Animated journeys inside the human body", "science"),
+        ("Close-up nature clips of birds building nests", "animals"),
+        ("Relaxing piano music for deep sleep", "relax-music"),
+    ],
+)
+def test_the_live_formats_catch_the_clusters_the_scan_found(shows: str, fmt: str) -> None:
+    settings = patterns.load()
+    assert fmt in {s.id for s in patterns.stats([_card(shows, 1)], settings)}
+
+
+@pytest.mark.parametrize(
+    ("shows", "fmt"),
+    [
+        ("Workspace tips for offices", "science"),
+        ("Animated what-if crossovers of anime heroes", "science"),
+        ("Atmospheric ambient scenes of an old village in winter", "relax-music"),
+        ("Relaxing stories of village cooking on rainy days", "relax-music"),
+    ],
+)
+def test_the_live_formats_do_not_mix_neighbours(shows: str, fmt: str) -> None:
+    found = patterns.stats([_card(shows, 1, made="long videos")], patterns.load())
+    assert fmt not in {s.id for s in found}
+
+
 def test_a_format_names_its_tools_whatever_the_studio_has() -> None:
     text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}))
     assert "Роблять: 3d animation." in text

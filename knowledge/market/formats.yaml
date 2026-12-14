@@ -3,7 +3,8 @@
 #
 # Each format: `name` (Ukrainian, for his summary), `match` (a regex on the card's `shows`
 # and `made`, lower case). `risk: law` marks a format the producer never proposes (spec
-# point 11): it is counted, never ranked. A card may fall into several formats.
+# point 11): it is counted, never ranked. A card may fall into several formats. A card that
+# falls into none is counted in the summary (T35): a big count means a format is missing here.
 min_channels: 5  # fewer channels: the format is listed, not ranked
 top: 3           # formats named in the weekly summary
 formats:
@@ -32,8 +33,20 @@ formats:
     name: жахи
     match: 'horror|scary|creepy'
   - id: animals
-    name: тварини
-    match: 'animal|\bcats?\b|\bdogs?\b'
+    name: тварини й дика природа
+    match: 'animal|\bcats?\b|\bdogs?\b|\bbirds?\b|wildlife|predator'
+  - id: moral-drama
+    name: моральні й родинні драми
+    match: 'moral|family drama|family (?:and|life)|in-laws?\b|mother-in-law|betrayal|life lessons?|rags-to|kindness'
+  - id: faith
+    name: віра й релігійні історії
+    match: 'islamic|religious|\bbible|biblical|christian|devotional|\bhindu\b|divine|mantra'
+  - id: science
+    name: наука, тіло й космос
+    match: 'science|human body|anatomy|\bspace\b|astronom|\bplanets?\b|black hole|how .* works?\b'
+  - id: relax-music
+    name: музика для сну й спокою
+    match: 'relaxing (?:\w+ ){0,2}music|sleep music|deep sleep|meditation|lofi|soundscape'
   - id: money
     name: гроші й мотивація
     match: 'money|motivat|finance|\brich\b'

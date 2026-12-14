@@ -356,6 +356,22 @@ needs, his word 2026-12-03):
 - **Tests:** `tests/test_improve.py` (fake agent and hub, local origin: merged, a file outside,
   no task, red tests, red CI, nothing found), `tests/test_learn.py` (when he hears of it).
 
+### T35 — The formats see every card, and the summary names the ones they miss (learning run 2026-12-14)
+- **Why:** the formats of T33 caught 168 of the 221 cards. The other 53 (a quarter, median
+  views per day above most ranked formats) were counted nowhere and the summary did not say
+  they exist: moral and family dramas, faith stories, science and body explainers, wildlife and
+  birds, sleep music. A cluster the list lacks can never reach the first channel proposal.
+- **Change:** `knowledge/market/formats.yaml` gets `moral-drama`, `faith`, `science`,
+  `relax-music` and a wider `animals` (birds, wildlife, predators), each match checked on the
+  live cards against mixing (no "ambient" village scenes in music, no anime "what-if" in
+  science). `patterns.unmatched` finds the cards no format catches; each run keeps their count
+  in `records/patterns.json` (`unmatched`) and the summary ends with one line: how many, of
+  how many, their median views per day, so a missing format shows instead of hiding.
+- **Accept:** the live dry run of 2026-12-14 leaves 15 of 221 cards without a format (was 53);
+  science and the body enter the top three; the summary names the 15.
+- **Tests:** `tests/test_patterns.py` (loose cards counted, logged and named; none named when
+  all are caught; the live file catches each new cluster and does not mix the neighbours).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
