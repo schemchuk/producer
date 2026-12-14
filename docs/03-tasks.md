@@ -298,6 +298,21 @@ needs, his word 2026-12-03):
   enough data.
 - **Depends:** factory T56 (its `stats/v1.2` by channel id) for the factory's side.
 
+### T31 — A change the project's checks refuse: a plain message and a retry (2026-12-14)
+- **Why:** on 2026-12-14 both items of the weekly plan (`hivewood` `loop`, `beekeeper` `length`)
+  were refused by the projects' own tests, which read the live `growth.yaml` (fixed there:
+  Hivewood T62 #112, factory T58 #96; applied by hand after: his-0004 #113, his-0005 #97). Two
+  gaps here: he got the tail of the pytest output in Telegram, and an item refused by checks is
+  closed (`pending` skips `REFUSED`), so after the neighbour's fix nothing applies it.
+- **Change:** a refusal by the project's checks or CI gets its own status (`BLOCKED`, the reason
+  kept in the log), stays pending for the rest of the plan's week and is tried again by the
+  daily run of `producer his apply`; he gets one plain line in Ukrainian (project, lever, which
+  test failed, that the producer writes the project's task), never the raw output; the
+  producer writes the neighbour's task itself (T28). A refusal by him stays `REFUSED`.
+- **Accept:** a fake project whose tests fail, then pass: first run BLOCKED and one message;
+  second run applies it; his "ні" is never retried.
+- **Tests:** `tests/test_his.py` (no network).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
