@@ -300,12 +300,16 @@ def message(summary: Summary, period: learning.Period, now: datetime) -> tuple[s
     head = f"Навчання: уроків збережено {len(summary.kept)}, відкинуто {len(summary.dropped)}."
     if summary.his:
         head += f" Змін у його проєктах оцінено: {len(summary.his)}."
+    why = [f"• {note}" for note in summary.waiting]
+    if not summary.kept and not summary.dropped and why:
+        head += " Урок береться лише з доказу; кожному джерелу його ще бракує:"
     if period.active(now.date()):
-        return learning.working(period, now.date(), [head]), "working"
+        his = [f"• {line}" for line in summary.his]
+        return learning.working(period, now.date(), [head, *his, *why]), "working"
     lines = [head]
     lines += [f"• {e['id']}: {e['title']} (скасувати: producer undo-lesson {e['id']})"
               for e in summary.kept]  # fmt: skip
     lines += [f"• {e['id']} відкинуто: {e['reason']}" for e in summary.dropped]
     lines += [f"• {line}" for line in summary.his]
-    lines += [f"Чекаю: {note}." for note in summary.waiting]
+    lines += why
     return "\n".join(lines), "report"

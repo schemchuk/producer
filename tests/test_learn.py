@@ -180,3 +180,14 @@ def test_waiting_names_every_empty_source(cfg: config.Config) -> None:
     (cfg.data / "records").mkdir()
     (cfg.data / "records" / "actions.json").write_text(json.dumps({"actions": [{"id": 1}]}))
     assert len(learn.waiting(cfg)) == 3
+
+
+def test_a_zero_says_what_each_source_lacks() -> None:
+    month = learning.Period(date(2026, 12, 3), date(2027, 1, 3))
+    waiting = ["Hivewood: loop у вікні (0 з 10 відео)", "ринок: 2 раз(и) з 4"]
+    for when in (NOW, datetime(2027, 1, 5, tzinfo=UTC)):
+        text, _ = learn.message(learn.Summary(waiting=waiting), month, when)
+        assert "бракує" in text
+        assert "• Hivewood: loop у вікні (0 з 10 відео)" in text and "• ринок: 2" in text
+    text, _ = learn.message(learn.Summary(kept=[{"id": "l", "title": "t"}]), month, NOW)
+    assert "бракує" not in text
