@@ -227,7 +227,7 @@ def _numbers(names: list[str]) -> int:
             counters = " (public counters)" if v.totals_source == "public" else ""
             print(
                 f"  {v.video_id} {v.published_at[:10]} views {v.views}{counters}"
-                f" avg {_percent(v.average_view_percentage)} {retention} [{plan}]"
+                f" avg {_percent(v.average_view_percentage)} {retention} [{plan}] {v.look}"
             )
     for name in report.no_export:
         print(f"{name}: no stats export yet")

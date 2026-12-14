@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import tomllib
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, cast
 
@@ -34,6 +35,9 @@ class Project:
     edit: str = ""
     # The command, run in the checkout, that asks for his reply to a comment (T27).
     reply: str = ""
+    # The day the project switched to the drawn look (T30); videos published from that day
+    # (UTC) are drawn, older ones classic, whatever plan they name. Unset: by plan id.
+    drawn_since: date | None = None
 
     def stats_dir(self) -> Path:
         """The project's `stats/v1` folder; fails clearly when it is not set or not there."""
@@ -61,6 +65,20 @@ def _path(value: object, where: str) -> Path:
     if not isinstance(value, str) or not value.strip():
         raise ConfigError(f"{where}: a path must be a non-empty string")
     return Path(value).expanduser()
+
+
+def _day(value: object, where: str) -> date | None:
+    """A TOML date (`2026-12-11`) or the same as a string; None when not given."""
+    if value is None:
+        return None
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    raise ConfigError(f"{where}: must be a date, YYYY-MM-DD")
 
 
 def _inside(path: Path, root: Path) -> bool:
@@ -111,6 +129,7 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
         reply = item.get("reply", "")
         if not isinstance(reply, str):
             raise ConfigError(f"project {name!r}: reply must be a command string")
+        drawn_since = _day(item.get("drawn_since"), f"project {name!r} drawn_since")
         projects.append(
             Project(
                 name=name,
@@ -121,6 +140,7 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
                 checks=tuple(checks),
                 edit=edit.strip(),
                 reply=reply.strip(),
+                drawn_since=drawn_since,
             )  # fmt: skip
         )
     return Config(data=data, projects=tuple(projects))

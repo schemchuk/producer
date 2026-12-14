@@ -4,6 +4,9 @@ During the learning month (T12, F2) the report shrinks to a "working" message: t
 the month and one line each for video quality and the market. A run that fails sends a
 request for him, the only other kind the month allows.
 
+Since T30 every project read gets a block of views by look (classic against drawn), in the
+report and in the month's "working" message alike: it is numbers, not a finding.
+
 Since T21 the report ends with the growth plan of his projects (`producer.plan`): at most one
 lever per project, kept in `records/his/<date>.json`. A plan that fails is named in the report
 and does not stop the run.
@@ -79,6 +82,48 @@ def report(run: findings.Run, numbers_report: numbers.Report) -> str:
     for skipped in numbers_report.skipped:
         lines.append(f"Пропустив файл {skipped.path.name}: він не відповідає stats/v1.")
     return "\n".join(lines)
+
+
+LOOKS = {"classic": "класичний", "drawn": "мальований"}
+
+
+def _count(value: float | None) -> str:
+    return "—" if value is None else f"{value:.0f}"
+
+
+def _look_line(look: numbers.Look, summary: numbers.LookSummary) -> str:
+    if not summary.count:
+        return f"• {LOOKS[look]}: ще нема."
+    percent = summary.average_view_percentage
+    per_video = ", ".join(
+        f"{v.episode_id.split('-')[0]} {v.views}{'*' if v.totals_source == 'public' else ''}"
+        for v in summary.videos
+    )
+    return (
+        f"• {LOOKS[look]}: перегляди, медіана {_count(summary.views)}; "
+        f"% перегляду {'—' if percent is None else f'{percent:.1f}%'}; "
+        f"залучені {_count(summary.engaged_views)}. По відео: {per_video}."
+    )
+
+
+def looks_block(videos: list[numbers.Video], projects: list[str]) -> list[str]:
+    """Views by look per project (T30): classic against drawn, the count of each."""
+    lines: list[str] = []
+    summaries = numbers.looks(v for v in videos if v.project in projects)
+    for project, by_look in summaries.items():
+        classic, drawn = by_look["classic"], by_look["drawn"]
+        lines.append(
+            f"Перегляди за виглядом, {project}: класичний {classic.count}, "
+            f"мальований {drawn.count}."
+        )
+        lines += [_look_line("classic", classic), _look_line("drawn", drawn)]
+        if drawn.count < numbers.MIN_DRAWN:
+            lines.append(
+                f"Порівняння: замало даних (мальованих {drawn.count}, треба {numbers.MIN_DRAWN})."
+            )
+        if any(v.totals_source == "public" for v in classic.videos + drawn.videos):
+            lines.append("* публічні лічильники: без % перегляду і залучених.")
+    return lines
 
 
 def working(
@@ -160,6 +205,9 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
         text, kind = working(found, numbers_report, cfg, period, now.date()), "working"
     else:
         text, kind = report(found, numbers_report), "report"
+    looked = looks_block(numbers.videos(cfg), sorted(numbers_report.read))
+    if looked:
+        text += "\n" + "\n".join(looked)
     if grown:
         text += "\n" + "\n".join(grown)
     problem = commit_data(cfg, now)
