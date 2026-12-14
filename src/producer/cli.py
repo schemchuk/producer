@@ -942,13 +942,13 @@ def _his_apply(
 
     from brain.telegram import Telegram, TelegramError
 
-    from producer import bot, his, learning, levers, plan, weekly
+    from producer import bot, grow, his, learning, levers, plan, weekly
 
     now = now or datetime.now(UTC)
     try:
         cfg = config.load()
         lever_map = levers.load()
-        ids = [plan_id] if plan_id else his.pending(cfg)
+        ids = [plan_id] if plan_id else his.pending(cfg, now.date())
     except (config.ConfigError, levers.LeverError) as error:
         print(f"config error: {error}", file=sys.stderr)
         return 2
@@ -967,6 +967,10 @@ def _his_apply(
                         legal_doubt,
                     )  # fmt: skip
                     print(f"{item_id}: {action.id} {action.status} {action.pr or ''}".rstrip())
+                    if action.status == grow.BLOCKED:  # the project's checks refused it (T31)
+                        print(f"{item_id}: blocked by the project's checks: {action.why}",
+                              file=sys.stderr)  # fmt: skip
+                        failed += 1
                 except (his.ApplyError, plan.PlanError, levers.LeverError) as error:
                     print(f"{item_id}: not applied: {error}", file=sys.stderr)
                     failed += 1

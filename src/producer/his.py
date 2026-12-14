@@ -8,6 +8,10 @@ a PR with the numbers it rests on, merged once its CI is green. Then the live ch
 `main` (only when it is clean and on `main`), the change is logged in `records/actions.json`
 (ids `his-NNNN`) and reported in Telegram. `undo(<id>)` puts the old values back the same way.
 
+A change the project's own checks or CI refuse is `BLOCKED` (T31), not closed: he hears one
+plain line (project, lever, the failing test, that the producer writes the project's task),
+the reason stays in the log, and the daily run tries it again until its plan's week is over.
+
 A words lever is set only to a brief from the plan rules, into a `briefs.*` key: the
 producer never writes his lines, titles or posts. A lever his project's rules guard
 (`his_ok`) or a change with a legal doubt waits for his "так" first.
@@ -23,7 +27,7 @@ import subprocess
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -31,7 +35,7 @@ import yaml
 
 from producer import bot, learning, levers, plan
 from producer.config import Config
-from producer.grow import DONE, REFUSED, UNDONE, WAITS, Action, Log, _stamp
+from producer.grow import BLOCKED, DONE, REFUSED, UNDONE, WAITS, Action, Log, _stamp
 from producer.levers import Lever, LeverError, LeverMap, inside, keys, now_of
 
 PREFIX = "his-"
@@ -40,6 +44,32 @@ _KEY = re.compile(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$")
 
 class ApplyError(Exception):
     """The change cannot be made or undone; the reason is said in plain words."""
+
+
+class ChecksFailed(ApplyError):
+    """The project's own checks or its CI refused the change (T31): worth trying again.
+
+    `failing` names what failed (pytest test ids, or CI check names), for his one line.
+    """
+
+    def __init__(self, text: str, failing: list[str]) -> None:
+        super().__init__(text)
+        self.failing = failing
+
+
+WEEK = timedelta(days=7)  # a plan item is tried for its plan's week (T31)
+_PYTEST_FAILED = re.compile(r"^(?:FAILED|ERROR) (\S+?)(?: - .*)?$")
+
+
+def failing_tests(output: str) -> list[str]:
+    """The test ids pytest names in its short summary (`FAILED tests/a.py::t - why`)."""
+    found: list[str] = []
+    for line in output.splitlines():
+        m = _PYTEST_FAILED.match(line.strip())
+        name = m.group(1).removeprefix("tests/") if m else None
+        if name and name not in found:
+            found.append(name)
+    return found
 
 
 class Hub(Protocol):
@@ -193,6 +223,11 @@ def run_checks(root: Path, checks: Sequence[str]) -> str | None:
     return None
 
 
+def blocked(cfg: Config) -> list[Action]:
+    """His-project changes the project's checks refused, still to be tried (T31)."""
+    return [a for a in Log(cfg.data).all() if a.id.startswith(PREFIX) and a.status == BLOCKED]
+
+
 def deliver(checkout: Path) -> str | None:
     """Pull `main` into the live checkout when it is clean and on `main`; else why not."""
     branch = _git(checkout, "branch", "--show-current").stdout.strip()
@@ -243,7 +278,10 @@ def _make(
         path.write_text(edit(text, new), encoding="utf-8")
         failed = run_checks(tree, t.checks)
         if failed:
-            raise ApplyError(f"the project's checks failed, nothing sent:\n{failed}")
+            raise ChecksFailed(
+                f"the project's checks failed, nothing sent:\n{failed}",
+                failing_tests(failed) or [failed.split(" failed", 1)[0].split(":", 1)[0]],
+            )
         _must(tree, "add", "--", lever.place.file)
         _must(tree, "commit", "-q", "-m", title, "-m", f"Producer-Action: {action_id}")
         _must(tree, "push", "-q", "-u", "origin", branch)
@@ -252,7 +290,7 @@ def _make(
         red = hub.wait_green(t.repo, pr)
         if red:
             hub.close(t.repo, pr, red)
-            raise ApplyError(f"CI of {pr} is not green, PR closed: {red}")
+            raise ChecksFailed(f"CI of {pr} is not green, PR closed: {red}", [f"CI: {red[:120]}"])
         hub.merge(t.repo, pr)
         pushed = False  # the merge deleted the remote branch
     finally:
@@ -331,10 +369,21 @@ def _question(entry: dict[str, Any], lever: Lever, why: str) -> str:
 
 
 def _waiting(log: list[Action], plan_id: str) -> Action | None:
+    """The plan item's own action still in play: waiting, blocked by checks, or done."""
     for a in log:
-        if a.plan == plan_id and a.status in (WAITS, DONE):
+        if a.plan == plan_id and a.status in (WAITS, BLOCKED, DONE):
             return a
     return None
+
+
+def _blocked_line(entry: dict[str, Any], lever: Lever, error: ChecksFailed, until: date) -> str:
+    """His one plain line about a change the project's checks refused (T31): no raw output."""
+    name = plan.NAMES.get(entry["project"], entry["project"])
+    what = ", ".join(error.failing[:3]) + (" та інші" if len(error.failing) > 3 else "")
+    return (
+        f"Не застосував зміну {name} (важіль {lever.id}): її не пропустили перевірки проєкту "
+        f"({what}). Задачу для {name} пишу сам; спробую знову щодня до {until:%d.%m}."
+    )
 
 
 def apply(
@@ -391,6 +440,18 @@ def apply(
             t, lever, action.id, lambda old: want, f"feat: growth lever {lever.id} ({plan_id})",
             lambda old, new: _body(entry, lever, action.id, old, new), hub, workdir,
         )  # fmt: skip
+    except ChecksFailed as error:
+        was = action.status
+        with Log(cfg.data).edit() as log:
+            for a in log:
+                if a.id == action.id:
+                    a.status, a.at = BLOCKED, _stamp(now)
+                    a.why = f"{entry.get('reason')} (не пройшло перевірки: {str(error)[:600]})"
+                    action = a
+        if was != BLOCKED:  # one message per item, not one per daily retry
+            last = _plan_date(plan_id) + WEEK - timedelta(days=1)
+            _say(chat, _blocked_line(entry, lever, error, last), now)
+        return action
     except ApplyError as error:
         with Log(cfg.data).edit() as log:
             for a in log:
@@ -404,6 +465,7 @@ def apply(
             if a.id == action.id:
                 a.old, a.new = _flow(now_of(lever, seen["old"])), _flow(now_of(lever, seen["new"]))
                 a.status, a.at, a.pr = DONE, _stamp(now), made.pr
+                a.why = str(entry.get("reason"))  # a block before it is over
                 action = a
     name = plan.NAMES.get(entry["project"], entry["project"])
     _say(
@@ -515,11 +577,19 @@ class GitHub:
         self._gh("pr", "close", pr, "-R", repo, "--delete-branch", "--comment", why[:500])
 
 
-def pending(cfg: Config) -> list[str]:
-    """Plan ids of the newest plan still to apply: "change" items not done or refused."""
+def _plan_date(plan_id: str) -> date:
+    return date.fromisoformat(plan_id[:10])
+
+
+def pending(cfg: Config, today: date) -> list[str]:
+    """Plan ids of the newest plan still to apply: "change" items not done or refused.
+
+    An item blocked by the project's checks stays here (T31), but only within its plan's
+    week: after that the next plan decides afresh.
+    """
     folder = cfg.data / plan.FOLDER
     files = sorted(folder.glob("????-??-??.json")) if folder.is_dir() else []
-    if not files:
+    if not files or today >= date.fromisoformat(files[-1].stem) + WEEK:
         return []
     doc = json.loads(files[-1].read_text(encoding="utf-8"))
     closed = {a.plan for a in Log(cfg.data).all() if a.plan and a.status in (DONE, REFUSED)}

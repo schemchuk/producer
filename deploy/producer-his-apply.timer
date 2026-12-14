@@ -1,8 +1,8 @@
 [Unit]
-Description=Producer growth changes of his projects (Monday, after the weekly plan)
+Description=Producer growth changes of his projects (daily: Monday's plan, then what the checks blocked, T31)
 
 [Timer]
-OnCalendar=Mon *-*-* 10:00:00
+OnCalendar=*-*-* 10:00:00
 Persistent=true
 RandomizedDelaySec=5min
 
