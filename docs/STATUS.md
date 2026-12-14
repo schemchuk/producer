@@ -2,6 +2,14 @@
 
 Handoff for the next session (updated 2026-12-12).
 
+- **2026-12-14, the weekly growth plan was refused by the projects' own tests:** both items
+  (`2026-12-14-hivewood` lever `loop`, brief loop-back; `2026-12-14-beekeeper` lever `length`
+  35-50 -> 35-45) failed the projects' checks, nothing sent. Cause: their tests read the live
+  `growth.yaml` (7 in Hivewood, 4 in the factory), so no lever could ever move. Fixed there:
+  Hivewood T62 (#112), factory T58 (#96), tests read `tests/fixtures/growth.yaml`; each suite
+  checked with every lever moved in range. Applied after: his-0004 (Hivewood #113), his-0005
+  (factory #97), both live. Here: **T31** (a refusal by checks is retried, a plain message).
+
 - **2026-12-13, Hivewood's morning report had no numbers (his word: no report of "unknown"):**
   YouTube Analytics answers a day 2-3 days late, the report asked only for yesterday, ignored the
   public counters and looked for `SHORTS` where YouTube answers `shorts`. Hivewood T60 (#110,
