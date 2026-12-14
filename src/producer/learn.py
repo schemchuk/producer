@@ -60,6 +60,7 @@ class Summary:
     waiting: list[str] = field(default_factory=list)
     problem: str | None = None
     his: list[str] = field(default_factory=list)  # judged changes in his projects (T26)
+    market: list[str] = field(default_factory=list)  # what grows from zero (T33)
 
 
 def tests(repo: Path) -> tuple[bool, str]:
@@ -305,11 +306,12 @@ def message(summary: Summary, period: learning.Period, now: datetime) -> tuple[s
         head += " Урок береться лише з доказу; кожному джерелу його ще бракує:"
     if period.active(now.date()):
         his = [f"• {line}" for line in summary.his]
-        return learning.working(period, now.date(), [head, *his, *why]), "working"
+        return learning.working(period, now.date(), [head, *his, *why, *summary.market]), "working"
     lines = [head]
     lines += [f"• {e['id']}: {e['title']} (скасувати: producer undo-lesson {e['id']})"
               for e in summary.kept]  # fmt: skip
     lines += [f"• {e['id']} відкинуто: {e['reason']}" for e in summary.dropped]
     lines += [f"• {line}" for line in summary.his]
     lines += why
+    lines += summary.market
     return "\n".join(lines), "report"
