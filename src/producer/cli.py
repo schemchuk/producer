@@ -674,7 +674,19 @@ def _his_judge(
 def _learn(dry_run: bool) -> int:
     from brain.telegram import TelegramError
 
-    from producer import bot, his, his_learn, learn, learning, levers, plan, scan, weekly
+    from producer import (
+        bot,
+        contracts,
+        his,
+        his_learn,
+        learn,
+        learning,
+        levers,
+        patterns,
+        plan,
+        scan,
+        weekly,
+    )
 
     now = datetime.now(UTC)
     his_errors = (his.ApplyError, levers.LeverError, plan.PlanError, ValueError, TelegramError)
@@ -697,6 +709,9 @@ def _learn(dry_run: bool) -> int:
                 print(f"would try ({lesson.source}): {lesson.title}: {lesson.why}")
             for line in ([note] if note else []) + learn.waiting(cfg):
                 print(f"waiting: {line}")
+            found, cards = patterns.load(), scan.cards(cfg)
+            for line in patterns.lines(patterns.stats(cards, found), found, len(cards), {}):
+                print(line)
             return 0
         his_lines: list[str] = []
         his_notes: list[str] = []
@@ -710,6 +725,10 @@ def _learn(dry_run: bool) -> int:
         summary = learn.run(cfg, now=now, more=more)
         summary.his = his_lines
         summary.waiting = his_notes + summary.waiting
+        try:
+            summary.market = patterns.run(cfg, now.date())
+        except (patterns.PatternsError, contracts.ContractError) as error:
+            summary.market = [f"Ринок: картки не зведено: {str(error)[:300]}"]
     except (config.ConfigError, learn.LearnError, scan.QueriesError) as error:
         summary = learn.Summary(problem=str(error))
     else:

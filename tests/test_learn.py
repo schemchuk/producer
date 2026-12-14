@@ -191,3 +191,11 @@ def test_a_zero_says_what_each_source_lacks() -> None:
         assert "• Hivewood: loop у вікні (0 з 10 відео)" in text and "• ринок: 2" in text
     text, _ = learn.message(learn.Summary(kept=[{"id": "l", "title": "t"}]), month, NOW)
     assert "бракує" not in text
+
+
+def test_the_market_part_is_in_the_summary_in_and_after_the_month() -> None:
+    month = learning.Period(date(2026, 12, 3), date(2027, 1, 3))
+    market = ["Ринок: що росте з нуля", "• затишні: 2 каналів"]
+    for when in (NOW, datetime(2027, 1, 5, tzinfo=UTC)):
+        text, _ = learn.message(learn.Summary(market=market), month, when)
+        assert "• затишні: 2 каналів" in text

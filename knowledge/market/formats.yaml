@@ -1,0 +1,43 @@
+# Formats of the channels that grew fast from zero (T33, spec F1/F12). A change here is a
+# reviewed change; a lesson may change it too (knowledge/learn.yaml).
+#
+# Each format: `name` (Ukrainian, for his summary), `match` (a regex on the card's `shows`
+# and `made`, lower case). `risk: law` marks a format the producer never proposes (spec
+# point 11): it is counted, never ranked. A card may fall into several formats.
+min_channels: 5  # fewer channels: the format is listed, not ranked
+top: 3           # formats named in the weekly summary
+formats:
+  - id: cozy-village
+    name: затишні мальовані історії села й кухні
+    match: 'village|cozy|cosy|harvest|rainy'
+  - id: twist-stories
+    name: мальовані міні-історії з поворотом
+    match: 'micro-stor|surprise ending|twist|\bpov\b|romance'
+  - id: kids
+    name: дитячі історії й пісні
+    match: 'kids|children|nursery|toddler'
+  - id: recurring-hero
+    name: постійний герой, комедійні серії
+    match: 'comedic|comedy|funny|prank|character called|recurring'
+  - id: facts
+    name: факти й таємниці
+    match: '\bfacts?\b|myster|unsolved'
+  - id: history
+    name: історія й міфи
+    match: 'history|mytholog|ancient|legend'
+  - id: how-made
+    name: як це зроблено
+    match: 'how .* made|factory|factories'
+  - id: horror
+    name: жахи
+    match: 'horror|scary|creepy'
+  - id: animals
+    name: тварини
+    match: 'animal|\bcats?\b|\bdogs?\b'
+  - id: money
+    name: гроші й мотивація
+    match: 'money|motivat|finance|\brich\b'
+  - id: reused-clips
+    name: перевидані чужі кліпи
+    match: 'movie scenes|edited movie|reused|clips from|re-upload'
+    risk: law

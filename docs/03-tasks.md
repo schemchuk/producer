@@ -324,6 +324,19 @@ needs, his word 2026-12-03):
   factory length 0 of 10, market 2 of 4 runs, own channels, his answers, findings.
 - **Tests:** `tests/test_learn.py` (a zero with reasons, inside and after the month).
 
+### T33 — The weekly summary says what grows from zero (his word 2026-12-14)
+- **Why:** "ти маєш започатковувати проект, який має бути супер-пупер. як ти незнайку маєш
+  справитися?" The scan had 221 cards, each with what the channel shows, how it is made and
+  why it grows, and the learning loop read none of it: its only market lesson drops a query.
+- **Change:** `knowledge/market/formats.yaml` (formats as regexes over a card's `shows`/`made`;
+  `risk: law` is counted, never ranked; lessons may change it); `producer.patterns` groups the
+  cards, ranks formats by median views per day (at least `min_channels`), keeps each run in
+  `records/patterns.json` and names how a format moved since the run before. `producer learn`
+  puts the top formats into the weekly summary, in the learning month too.
+- **Accept:** the live dry run of 2026-12-14 names kids' stories, animals, money from 221 cards;
+  reused clips (four channels, highest views) are not named.
+- **Tests:** `tests/test_patterns.py`, `tests/test_learn.py` (market part in the summary).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
