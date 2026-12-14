@@ -313,6 +313,17 @@ needs, his word 2026-12-03):
   second run applies it; his "ні" is never retried.
 - **Tests:** `tests/test_his.py` (no network).
 
+### T32 — A zero in the learning summary says why (his word 2026-12-14)
+- **Why:** on day 12 of the learning month he got "уроків збережено 0, відкинуто 0" and nothing
+  else, the second Monday in a row: "ти махорку куриш під столом?". The reasons were known
+  (each source short of evidence) but the "working" message dropped them, and the notes on his
+  projects' changes still in their window never reached the summary at all.
+- **Change:** `learn.message` lists what each source still lacks whenever no lesson was kept or
+  dropped, in the learning month too; `producer learn` passes the his-projects notes into it.
+- **Accept:** the live dry run of 2026-12-14 shows six lines: Hivewood loop 0 of 10 videos,
+  factory length 0 of 10, market 2 of 4 runs, own channels, his answers, findings.
+- **Tests:** `tests/test_learn.py` (a zero with reasons, inside and after the month).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

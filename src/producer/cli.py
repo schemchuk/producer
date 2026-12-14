@@ -699,15 +699,17 @@ def _learn(dry_run: bool) -> int:
                 print(f"waiting: {line}")
             return 0
         his_lines: list[str] = []
+        his_notes: list[str] = []
         more: list[learn.Lesson] = []
         try:
             judged = _his_judge(cfg, now, dry_run=False)
         except his_errors as error:
             his_lines = [f"зміни в його проєктах не оцінено: {str(error)[:300]}"]
         else:
-            his_lines, more = his_learn.lines(judged), judged.lessons
+            his_lines, more, his_notes = his_learn.lines(judged), judged.lessons, judged.notes
         summary = learn.run(cfg, now=now, more=more)
         summary.his = his_lines
+        summary.waiting = his_notes + summary.waiting
     except (config.ConfigError, learn.LearnError, scan.QueriesError) as error:
         summary = learn.Summary(problem=str(error))
     else:
