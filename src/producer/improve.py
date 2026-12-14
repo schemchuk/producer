@@ -11,6 +11,7 @@ data clone, so the next run does not repeat it.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -23,7 +24,7 @@ from typing import Any
 
 from producer import config
 from producer.his import ApplyError, Hub
-from producer.learn import Check, tests
+from producer.learn import TEST_COMMAND, Check
 
 REPO = "schemchuk/producer"
 PROMPT = config.REPO_ROOT / "prompts" / "improve-learning.md"
@@ -68,6 +69,17 @@ def claude(prompt: str, root: Path) -> str:
     if done.returncode != 0:
         raise ApplyError(f"claude: {(done.stderr or done.stdout).strip()[-300:]}")
     return done.stdout
+
+
+def clone_tests(root: Path) -> tuple[bool, str]:
+    """The full test suite of the clone, against the clone's own code: its `src/` goes first
+    on the path, ahead of the live clone's install this process runs from."""
+    env = {**os.environ, "PYTHONPATH": str(root / "src")}
+    done = subprocess.run(
+        TEST_COMMAND, cwd=root, env=env, capture_output=True, text=True, check=False,
+        timeout=30 * 60,
+    )  # fmt: skip
+    return done.returncode == 0, (done.stdout + done.stderr).strip()[-1500:]
 
 
 def allowed(path: str) -> bool:
@@ -135,7 +147,7 @@ def run(
     today: date,
     hub: Hub,
     agent: Agent = claude,
-    check: Check = tests,
+    check: Check = clone_tests,
     origin: str | None = None,
     live: Path | None = config.REPO_ROOT,
 ) -> Outcome:

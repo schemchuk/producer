@@ -131,3 +131,16 @@ def test_the_prompt_never_allows_the_guards() -> None:
                  "src/producer/improve.py", "src/producer/gate.py"):  # fmt: skip
         assert not improve.allowed(path), path
     assert "{data}" in improve.PROMPT.read_text() and "{allowed}" in improve.PROMPT.read_text()
+
+
+def test_the_clone_is_tested_against_its_own_code(tmp_path: Path) -> None:
+    root = tmp_path / "clone"
+    (root / "src" / "producer").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src" / "producer" / "__init__.py").write_text("")
+    (root / "src" / "producer" / "only_in_the_clone.py").write_text("X = 1\n")
+    (root / "tests" / "test_x.py").write_text(
+        "from producer.only_in_the_clone import X\n\n\ndef test_x() -> None:\n    assert X == 1\n"
+    )
+    passed, output = improve.clone_tests(root)
+    assert passed, output
