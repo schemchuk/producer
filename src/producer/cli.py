@@ -714,7 +714,8 @@ def _learn(dry_run: bool) -> int:
             for line in ([note] if note else []) + learn.waiting(cfg):
                 print(f"waiting: {line}")
             found, cards = patterns.load(), scan.cards(cfg)
-            for line in patterns.lines(patterns.stats(cards, found), found, len(cards), {}):
+            by_format, loose = patterns.stats(cards, found), patterns.unmatched(cards, found)
+            for line in patterns.lines(by_format, found, len(cards), {}, loose):
                 print(line)
             return 0
         his_lines: list[str] = []

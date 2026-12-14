@@ -91,6 +91,11 @@ def stats(cards: list[dict[str, Any]], settings: Settings) -> list[Stat]:
     return sorted(out, key=lambda s: -s.views_per_day)
 
 
+def unmatched(cards: list[dict[str, Any]], settings: Settings) -> list[dict[str, Any]]:
+    """Cards no format catches: what the summary cannot rank yet (T35)."""
+    return [c for c in cards if not any(re.search(f.match, _text(c)) for f in settings.formats)]
+
+
 def ranked(found: list[Stat], settings: Settings) -> list[Stat]:
     """Formats the producer may propose and has enough channels to judge, best first."""
     return [s for s in found if s.risk is None and s.channels >= settings.min_channels]
@@ -104,11 +109,17 @@ def read_log(cfg: config.Config) -> list[dict[str, Any]]:
     return weeks
 
 
-def record(cfg: config.Config, found: list[Stat], cards: int, today: date) -> dict[str, Any]:
-    """Keep this run in the log (one per day, the last wins); the run before it, or {}."""
+def record(
+    cfg: config.Config, found: list[Stat], cards: int, today: date, loose: int = 0
+) -> dict[str, Any]:
+    """Keep this run in the log (one per day, the last wins); the run before it, or {}.
+
+    `loose`: how many cards fell into no format, so a hole in the formats shows over time.
+    """
     weeks = [w for w in read_log(cfg) if w["date"] != today.isoformat()]
     before = weeks[-1] if weeks else {}
-    weeks.append({"date": today.isoformat(), "cards": cards, "formats": [asdict(s) for s in found]})
+    weeks.append({"date": today.isoformat(), "cards": cards, "unmatched": loose,
+                  "formats": [asdict(s) for s in found]})  # fmt: skip
     path = cfg.data / LOG
     path.parent.mkdir(exist_ok=True)
     text = json.dumps({"weeks": weeks}, indent=2, ensure_ascii=False) + "\n"
@@ -120,8 +131,18 @@ def _thousands(value: float) -> str:
     return f"{value / 1000:.0f} тис." if value >= 1000 else f"{value:.0f}"
 
 
-def lines(found: list[Stat], settings: Settings, cards: int, before: dict[str, Any]) -> list[str]:
-    """The market part of the weekly summary, in Ukrainian."""
+def lines(
+    found: list[Stat],
+    settings: Settings,
+    cards: int,
+    before: dict[str, Any],
+    loose: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """The market part of the weekly summary, in Ukrainian.
+
+    `loose`: the cards no format catches; their count and median views are named, so a
+    format the file lacks is seen, not hidden behind the top three (T35).
+    """
     if not cards:
         return ["Ринок: ще нема жодної картки каналу."]
     old = {f["id"]: f for f in before.get("formats", [])}
@@ -135,6 +156,10 @@ def lines(found: list[Stat], settings: Settings, cards: int, before: dict[str, A
         if s.tools:
             text += f" Роблять: {', '.join(s.tools)}."
         out.append(text)
+    if loose:
+        views = statistics.median(float(c["numbers"]["views_per_day"]["value"]) for c in loose)
+        out.append(f"• Без формату: {len(loose)} з {cards} каналів, {_thousands(views)} "
+                   f"переглядів на день (медіана); цих форматів у списку ще нема.")  # fmt: skip
     return out
 
 
@@ -153,5 +178,6 @@ def run(
     settings = settings or load()
     cards = scan.cards(cfg)
     found = stats(cards, settings)
-    before = record(cfg, found, len(cards), today)
-    return lines(found, settings, len(cards), before), moved(found, settings, before)
+    loose = unmatched(cards, settings)
+    before = record(cfg, found, len(cards), today, len(loose))
+    return lines(found, settings, len(cards), before, loose), moved(found, settings, before)
