@@ -140,6 +140,7 @@ def run(
     live: Path | None = config.REPO_ROOT,
 ) -> Outcome:
     """One daily run, logged; the outcome with its line for him."""
+    push = origin or _git(config.REPO_ROOT, "remote", "get-url", "--push", "origin").stdout.strip()
     origin = origin or _git(config.REPO_ROOT, "remote", "get-url", "origin").stdout.strip()
     with tempfile.TemporaryDirectory(prefix="producer-improve-") as work:
         root = Path(work) / "producer"
@@ -152,7 +153,7 @@ def run(
             )
             _log(cfg, today, outcome)
             return outcome
-        _git(root, "remote", "set-url", "--push", "origin", f"git@github.com:{REPO}.git")
+        _git(root, "remote", "set-url", "--push", "origin", push)  # the live clone's (SSH)
         base = _git(root, "rev-parse", "HEAD").stdout.strip()
         branch = f"feat/improve-{today.isoformat()}"
         _git(root, "switch", "-q", "-c", branch)

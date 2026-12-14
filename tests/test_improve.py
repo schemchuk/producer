@@ -89,6 +89,9 @@ def test_a_good_change_is_pushed_merged_and_logged(tmp_path: Path, origin: str) 
     hub, cfg = Hub(), _cfg(tmp_path)
     out = improve.run(cfg, TODAY, hub, _agent(GOOD), _ok, origin, live=None)
     assert (out.status, out.task, hub.merged) == ("merged", "T34", True)
+    pushed = subprocess.run(["git", "-C", origin, "branch", "--list", "feat/T34-improve-learning"],
+                            capture_output=True, text=True).stdout  # fmt: skip
+    assert pushed.strip(), "pushed to the given origin, nowhere else"
     assert hub.branch == "feat/T34-improve-learning" and "тепер вчиться краще" in out.line
     assert improve.read_log(cfg)[0]["status"] == "merged"
 
