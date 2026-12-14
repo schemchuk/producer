@@ -312,6 +312,10 @@ needs, his word 2026-12-03):
 - **Accept:** a fake project whose tests fail, then pass: first run BLOCKED and one message;
   second run applies it; his "ні" is never retried.
 - **Tests:** `tests/test_his.py` (no network).
+- **Done (2026-12-14):** `grow.BLOCKED`; `his.ChecksFailed` (checks or red CI) keeps the item's
+  own action, logs the reason, sends one line naming the failing tests (`his.failing_tests`
+  reads pytest's summary); `his.pending(cfg, today)` keeps blocked items for the plan's week
+  only; `his.blocked` lists them; `producer-his-apply.timer` daily 10:00.
 
 ### T32 — A zero in the learning summary says why (his word 2026-12-14)
 - **Why:** on day 12 of the learning month he got "уроків збережено 0, відкинуто 0" and nothing

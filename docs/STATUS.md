@@ -2,6 +2,17 @@
 
 Handoff for the next session (updated 2026-12-12).
 
+- **2026-12-14, T31 done: a change the project's checks refuse is blocked, not closed.** The
+  item keeps its own `his-` action with status `blocked` (reason in `records/actions.json`), he
+  gets one plain line (project, lever, the failing test, "задачу пишу сам", until when), and
+  `producer-his-apply.timer` now runs daily 10:00, so the neighbour's fix lets it through within
+  the plan's week. His "ні" and other refusals stay `refused`. A session that sees a `blocked`
+  item (`his.blocked`, the unit's journal) writes the project's task (T28).
+  **Improve, first day (records/improve.json):** 12:03 refused (1 failed test: the suite ran the
+  live install, not the clone's code; fixed by #56 before the next run), 12:07 merged T35 (#57):
+  5 files, all on `improve.ALLOWED`, CI green, live clone on 3d79238; live dry run: 15 of 221
+  cards without a format (was 53), science enters the top three, as T35 accepts.
+
 - **2026-12-14, T30 done (#52): views by look, classic against drawn.** `producer numbers` marks
   each video `drawn` or `classic`; the weekly report (and the month's working message) has one
   block per project: median and per-video views, average view %, engaged views, the count of

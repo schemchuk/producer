@@ -27,6 +27,10 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
   project's repo (worktree from `origin/main`, the project's `checks` from
   `config/projects.toml`, green CI, squash merge), then the live checkout pulls `main` when it
   is clean. A lever the project guards waits for his "так". `producer undo his-<n>` reverts.
+  Daily since T31: on Monday it applies the new plan; a change the project's own checks or CI
+  refused is `blocked` (one plain line to him, the reason in `records/actions.json`) and is
+  tried again each day of its plan's week, so the neighbour's fix lets it through. His "ні"
+  is never tried again.
 - `producer-his-comments.timer` + `.service`: daily 19:00, `producer his comments` = new
   comments of his projects sorted (yt-comment), the picks handed to each project's `reply`
   command; he approves every reply in the project's bot. One Telegram message only when

@@ -33,6 +33,9 @@ PREFIX = "act-"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
 DONE, WAITS, UNDONE, REFUSED = "done", "waits", "undone", "refused"
+# A his-project change the project's own checks or CI refused (T31): tried again daily
+# for the rest of its plan's week. A "ні" of his stays REFUSED and is never tried again.
+BLOCKED = "blocked"
 
 
 class GrowError(Exception):
@@ -72,7 +75,7 @@ class Action:
     why: str
     cost_eur: float
     legal_doubt: bool
-    status: str  # done, waits, undone, refused
+    status: str  # done, waits, undone, refused, blocked
     at: str  # UTC, ISO 8601
     undone_at: str | None = None
     # A growth change in his projects (T24, `producer.his`): the plan item, the PRs.

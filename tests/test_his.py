@@ -162,31 +162,105 @@ def test_a_change_is_one_merged_pr_reported_and_undone_by_one_command(tmp_path: 
         his.undo(cfg, levers.load(), action.id, chat, hub, NOW, tmp_path / "work")
 
 
-def test_a_failing_project_check_stops_it_and_logs_why(tmp_path: Path) -> None:
+FLAKY = """\
+import pathlib, sys
+if pathlib.Path(sys.argv[1]).exists():
+    sys.exit(0)
+print("E   AssertionError: assert 'growth.yaml' not in brain.tasks[0]")
+print("FAILED tests/test_writers.py::test_no_aims_without_growth_changes - AssertionError")
+sys.exit(1)
+"""
+
+
+def _flaky(tmp_path: Path) -> tuple[str, Path]:
+    """A project check that fails like pytest until `fixed` exists (the neighbour's fix)."""
+    script, fixed = tmp_path / "flaky.py", tmp_path / "fixed"
+    script.write_text(FLAKY, encoding="utf-8")
+    return f"{sys.executable} {script} {fixed}", fixed
+
+
+def test_a_change_its_checks_refuse_is_blocked_said_once_and_tried_again(tmp_path: Path) -> None:
     origin, live = _repos(tmp_path)
-    cfg, chat, hub = _cfg(tmp_path, live, ("false",)), FakeChat(), FakeHub(origin, live)
+    check, fixed = _flaky(tmp_path)
+    cfg, chat, hub = _cfg(tmp_path, live, (check,)), FakeChat(), FakeHub(origin, live)
     head = git(live, "rev-parse", "HEAD")
     plan_id = _plan(cfg, "release-time", {"to": "19:00"})
-    with pytest.raises(his.ApplyError, match="checks failed"):
-        his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
-    assert hub.prs == [] and _origin_growth(origin) == GROWTH
+
+    first = his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
+
+    assert first.status == grow.BLOCKED and hub.prs == [] and _origin_growth(origin) == GROWTH
     assert git(live, "rev-parse", "HEAD") == head and git(live, "status", "-s") == ""
     assert git(live, "branch", "--list", "feat/*") == ""
-    [logged] = grow.Log(cfg.data).all()
-    assert logged.status == grow.REFUSED and "false failed" in logged.why
-    assert "Не застосував" in chat.sent[-1][0]
-    assert his.pending(cfg) == []  # a refused item is not tried again by the timer
+    assert "test_no_aims_without_growth_changes" in first.why  # the reason stays in the log
+    [line] = [text for text, _ in chat.sent]
+    assert "Плітківці" in line or "hivewood" in line.lower()
+    assert "release-time" in line and "test_writers.py::test_no_aims_without_growth_changes" in line
+    assert "пишу сам" in line and "07.03" in line
+    assert "AssertionError" not in line and "failed" not in line  # no raw output
+    assert his.pending(cfg, NOW.date()) == [plan_id]
+    assert [a.id for a in his.blocked(cfg)] == [first.id]
+
+    again = his.apply(cfg, levers.load(), plan_id, chat, hub, NOW + timedelta(days=1),
+                      tmp_path / "work")  # fmt: skip
+    assert again.id == first.id and again.status == grow.BLOCKED
+    assert len(chat.sent) == 1  # one message, not one per daily retry
+
+    fixed.touch()  # the project's own task fixed its tests
+    done = his.apply(cfg, levers.load(), plan_id, chat, hub, NOW + timedelta(days=2),
+                     tmp_path / "work")  # fmt: skip
+    assert done.id == first.id and done.status == grow.DONE and done.pr
+    assert "не пройшло" not in done.why
+    assert 'time: "19:00"' in _origin_growth(origin)
+    assert [a.status for a in grow.Log(cfg.data).all()] == [grow.DONE]
+    assert "Зробив сам" in chat.sent[-1][0]
+    assert his.pending(cfg, NOW.date()) == [] and his.blocked(cfg) == []
 
 
-def test_red_ci_closes_the_pr_and_merges_nothing(tmp_path: Path) -> None:
+def test_a_blocked_change_is_tried_only_within_its_plans_week(tmp_path: Path) -> None:
+    origin, live = _repos(tmp_path)
+    check, _ = _flaky(tmp_path)
+    cfg, chat, hub = _cfg(tmp_path, live, (check,)), FakeChat(), FakeHub(origin, live)
+    plan_id = _plan(cfg, "release-time", {"to": "19:00"})
+    his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
+    assert his.pending(cfg, NOW.date() + timedelta(days=6)) == [plan_id]
+    assert his.pending(cfg, NOW.date() + timedelta(days=7)) == []
+
+
+def test_red_ci_closes_the_pr_merges_nothing_and_blocks_it(tmp_path: Path) -> None:
     origin, live = _repos(tmp_path)
     cfg, chat = _cfg(tmp_path, live), FakeChat()
     hub = FakeHub(origin, live, red="test (ubuntu) fail")
     plan_id = _plan(cfg, "release-time", {"to": "19:00"})
-    with pytest.raises(his.ApplyError, match="not green"):
-        his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
+    action = his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
+    assert action.status == grow.BLOCKED
     assert hub.closed == ["https://github.com/schemchuk/hivewood/pull/1"]
     assert _origin_growth(origin) == GROWTH
+    assert "CI: test (ubuntu)" in chat.sent[-1][0]
+    assert his.pending(cfg, NOW.date()) == [plan_id]
+
+
+def test_a_change_with_nothing_to_do_is_refused_not_retried(tmp_path: Path) -> None:
+    origin, live = _repos(tmp_path)
+    cfg, chat, hub = _cfg(tmp_path, live), FakeChat(), FakeHub(origin, live)
+    seed = tmp_path / "seed"  # someone set the value on main before the run
+    (seed / "growth.yaml").write_text(GROWTH.replace('"18:00"', '"19:00"'), encoding="utf-8")
+    git(seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "by hand")
+    git(seed, "push", "-q", str(origin), "main")
+    plan_id = _plan(cfg, "release-time", {"to": "19:00"})
+    with pytest.raises(his.ApplyError, match="nothing to do"):
+        his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
+    [logged] = grow.Log(cfg.data).all()
+    assert logged.status == grow.REFUSED and "Не застосував" in chat.sent[-1][0]
+    assert his.pending(cfg, NOW.date()) == []
+
+
+def test_failing_tests_reads_the_pytest_summary() -> None:
+    out = (
+        "x\nFAILED tests/test_a.py::test_one - AssertionError: boom\n"
+        "ERROR tests/test_b.py::test_two\nFAILED tests/test_a.py::test_one - again\n"
+    )
+    assert his.failing_tests(out) == ["test_a.py::test_one", "test_b.py::test_two"]
+    assert his.failing_tests("1 failed in 0.1s") == []
 
 
 def test_a_words_lever_gets_only_the_brief_from_the_rules(tmp_path: Path) -> None:
@@ -230,6 +304,7 @@ def test_no_answer_refuses_the_waiting_change(tmp_path: Path) -> None:
     refused = his.apply(cfg, levers.load(), plan_id, chat, hub, NOW, tmp_path / "work")
     assert refused.status == grow.REFUSED and hub.prs == []
     assert [a.status for a in grow.Log(cfg.data).all()] == [grow.REFUSED]
+    assert his.pending(cfg, NOW.date()) == []  # his "ні" is never tried again (T31)
 
 
 def test_a_dirty_live_checkout_is_not_pulled(tmp_path: Path) -> None:
