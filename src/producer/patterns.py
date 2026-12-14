@@ -130,10 +130,20 @@ def lines(found: list[Stat], settings: Settings, cards: int, before: dict[str, A
     return out
 
 
-def run(cfg: config.Config, today: date, settings: Settings | None = None) -> list[str]:
-    """Group the cards, keep the run, the summary lines."""
+def moved(found: list[Stat], settings: Settings, before: dict[str, Any]) -> bool:
+    """The top formats or their channel counts changed since the run before."""
+    old = [(f["id"], f["channels"]) for f in before.get("formats", [])
+           if f.get("risk") is None and f["channels"] >= settings.min_channels]  # fmt: skip
+    new = [(s.id, s.channels) for s in ranked(found, settings)]
+    return old[: settings.top] != new[: settings.top]
+
+
+def run(
+    cfg: config.Config, today: date, settings: Settings | None = None
+) -> tuple[list[str], bool]:
+    """Group the cards, keep the run; the summary lines and whether the top moved."""
     settings = settings or load()
     cards = scan.cards(cfg)
     found = stats(cards, settings)
     before = record(cfg, found, len(cards), today)
-    return lines(found, settings, len(cards), before)
+    return lines(found, settings, len(cards), before), moved(found, settings, before)

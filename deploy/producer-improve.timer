@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer improves its own learning (daily, after the learning run)
+
+[Timer]
+OnCalendar=*-*-* 12:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

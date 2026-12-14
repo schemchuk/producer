@@ -337,6 +337,22 @@ needs, his word 2026-12-03):
   reused clips (four channels, highest views) are not named.
 - **Tests:** `tests/test_patterns.py`, `tests/test_learn.py` (market part in the summary).
 
+### T34 — Learn every day, and improve the learning every day (his word 2026-12-14)
+- **Why:** "мені не потрібно щоб ти виконував завдання лише тоді як я наштрополив тобі вуха.
+  ти маєш щоденно вчитися і в тебе є завдання вдосконалювати процес навчання." The learning
+  ran on Mondays only, and its own process changed only when he pushed.
+- **Change:** `producer-learn` runs daily; he hears of it on Mondays and on days something
+  changed (a lesson, a judged change, the market's top formats). New `producer improve`
+  (daily 12:00): Claude Code, headless in a fresh clone, picks the weakest point of the
+  learning by `prompts/improve-learning.md` and commits one task with code and tests. The
+  producer keeps it only when every changed file is on `improve.ALLOWED` (the learning's own
+  code, its knowledge files, tests, the task list: never the gate, sources, the learning month,
+  deploy, CI, the prompt or `improve.py`), the tests pass and CI is green; then merges and pulls
+  the live clone. One line to him a day; the log in `records/improve.json`.
+- **Accept:** a live run on 2026-12-14 ends merged or with a plain reason; the timers are on.
+- **Tests:** `tests/test_improve.py` (fake agent and hub, local origin: merged, a file outside,
+  no task, red tests, red CI, nothing found), `tests/test_learn.py` (when he hears of it).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

@@ -315,3 +315,9 @@ def message(summary: Summary, period: learning.Period, now: datetime) -> tuple[s
     lines += why
     lines += summary.market
     return "\n".join(lines), "report"
+
+
+def worth_sending(summary: Summary, market_moved: bool, now: datetime) -> bool:
+    """Learning runs daily (T34); he hears of it on Mondays and on days something changed."""
+    changed = summary.kept or summary.dropped or summary.his or summary.problem
+    return bool(changed) or market_moved or now.weekday() == 0

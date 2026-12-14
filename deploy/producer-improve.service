@@ -1,0 +1,12 @@
+[Unit]
+Description=Producer improves its own learning: one task, tests, green CI, merged (T34)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+ExecStart=%h/.local/share/producer/.venv/bin/producer improve
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=3h

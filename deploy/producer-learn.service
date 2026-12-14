@@ -1,5 +1,5 @@
 [Unit]
-Description=Producer weekly learning: lessons to knowledge/, each kept only if all tests pass
+Description=Producer daily learning: lessons to knowledge/, each kept only if all tests pass
 Wants=network-online.target
 After=network-online.target
 

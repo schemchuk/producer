@@ -77,3 +77,11 @@ def test_lessons_may_change_the_formats() -> None:
     from producer import learn
 
     assert learn.allowed("market/formats.yaml", learn.load_settings())
+
+
+def test_moved_when_the_top_changes(tmp_path: Path) -> None:
+    found = patterns.stats(CARDS, SETTINGS)
+    assert patterns.moved(found, SETTINGS, {})
+    cfg = config.Config(data=tmp_path, projects=())
+    patterns.record(cfg, found, 5, date(2026, 12, 14))
+    assert not patterns.moved(found, SETTINGS, patterns.read_log(cfg)[-1])

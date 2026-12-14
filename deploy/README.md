@@ -11,11 +11,17 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
   the fast-from-zero rule -> `cards/` in the data clone, committed and pushed. No message.
   `producer-scan.service` and `producer-weekly.service` restart on failure every hour (6 times a
   day at most), so a run lost to Claude's weekly limit is redone once the limit resets.
-- `producer-learn.timer` + `.service`: Mondays 11:00, `producer learn` = lessons to
+- `producer-learn.timer` + `.service`: daily 11:00 (T34), `producer learn` = lessons to
   `knowledge/` of this clone, each alone, kept (committed to `main` and pushed) only when the
-  full test suite passes; the log goes to `records/lessons.json` in the data clone. One short
-  Telegram message ("working" in the learning month). `producer undo-lesson <id>` reverts one.
+  full test suite passes, plus the market's formats (T33); the log goes to
+  `records/lessons.json` in the data clone. A Telegram message on Mondays and on days
+  something changed ("working" in the learning month). `producer undo-lesson <id>` reverts one.
   The clone must stay clean: a lesson run refuses to start on local changes.
+- `producer-improve.timer` + `.service`: daily 12:00 (T34), `producer improve` = Claude Code,
+  headless in a fresh clone, finds the weakest point of the learning and commits one task with
+  code and tests; the producer keeps it only if it touches the learning's own files, the tests
+  pass and CI is green, then merges it and pulls this clone. One line to him every day. The log
+  goes to `records/improve.json`.
 - `producer-his-apply.timer` + `.service`: Mondays 10:00, after the weekly plan:
   `producer his apply` = each open "change" item of the newest plan becomes a PR in the
   project's repo (worktree from `origin/main`, the project's `checks` from

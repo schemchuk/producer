@@ -84,7 +84,10 @@ def build_parser() -> argparse.ArgumentParser:
     records_cmd.add_argument("--project", action="append", default=[], help="only this project")
     records_cmd.add_argument("--month", help="only this month, YYYY-MM")
     learn_cmd = commands.add_parser(
-        "learn", help="weekly lessons to knowledge/: each alone, kept only if all tests pass"
+        "learn", help="daily lessons to knowledge/: each alone, kept only if all tests pass"
+    )
+    commands.add_parser(
+        "improve", help="daily: find the weakest point of the learning, fix it by PR (T34)"
     )
     learn_cmd.add_argument(
         "--dry-run", action="store_true", help="list the lessons it would try, change nothing"
@@ -689,6 +692,7 @@ def _learn(dry_run: bool) -> int:
     )
 
     now = datetime.now(UTC)
+    market_moved = True  # unknown counts as moved: he hears of it
     his_errors = (his.ApplyError, levers.LeverError, plan.PlanError, ValueError, TelegramError)
     try:
         cfg = config.load()
@@ -726,7 +730,7 @@ def _learn(dry_run: bool) -> int:
         summary.his = his_lines
         summary.waiting = his_notes + summary.waiting
         try:
-            summary.market = patterns.run(cfg, now.date())
+            summary.market, market_moved = patterns.run(cfg, now.date())
         except (patterns.PatternsError, contracts.ContractError) as error:
             summary.market = [f"Ринок: картки не зведено: {str(error)[:300]}"]
     except (config.ConfigError, learn.LearnError, scan.QueriesError) as error:
@@ -736,12 +740,31 @@ def _learn(dry_run: bool) -> int:
         if problem and not summary.problem:
             summary.problem = f"журнал уроків не збережено: {problem}"
     text, kind = learn.message(summary, learning.load(), now)
+    print(text)
+    if not learn.worth_sending(summary, market_moved, now):
+        return 0
     from brain.telegram import Telegram
 
     with Telegram(bot.load_config()) as telegram:
         bot.send_report(telegram, text, kind)
-    print(text)
     return 1 if summary.problem else 0
+
+
+def _improve() -> int:
+    """The daily run that improves the learning itself (T34): one line for him."""
+    from brain.telegram import Telegram
+
+    from producer import bot, his, improve, learning, weekly
+
+    now = datetime.now(UTC)
+    cfg = config.load()
+    outcome = improve.run(cfg, now.date(), his.GitHub())
+    weekly.commit_data(cfg, now, ("records",), "improve run")
+    print(outcome.line)
+    kind: learning.Kind = "working" if learning.load().active(now.date()) else "report"
+    with Telegram(bot.load_config()) as telegram:
+        bot.send_report(telegram, outcome.line, kind)
+    return 0 if outcome.status in ("merged", "nothing") else 1
 
 
 def _undo_lesson(lesson_id: str) -> int:
@@ -1092,6 +1115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "projects":
         return _projects()
+    if args.command == "improve":
+        return _improve()
     if args.command == "numbers":
         return _numbers(args.project)
     if args.command == "findings":

@@ -1,8 +1,8 @@
 [Unit]
-Description=Producer weekly learning (Monday, after the weekly quality run)
+Description=Producer daily learning (after the scan; on Mondays after the weekly quality run)
 
 [Timer]
-OnCalendar=Mon *-*-* 11:00:00
+OnCalendar=*-*-* 11:00:00
 Persistent=true
 RandomizedDelaySec=5min
 
