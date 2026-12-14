@@ -13,6 +13,9 @@ kind = "his"
 stats = "~/VS_Code_projects/hivewood/stats"
 # Hivewood's Sunday note (its T20), kept as files by its T25; the plan reads the newest.
 note = "~/VS_Code_projects/hivewood/stats/notes"
+# The drawn look from 013 on (its T49, 2026-12-11). Its plans come from the director before
+# that day too, so the look goes by date here (T30); the factory's by its plan id.
+drawn_since = 2026-12-11
 # Its live checkout and the checks a growth change passes in a worktree before its PR (T24).
 checkout = "~/VS_Code_projects/hivewood"
 checks = ["uv run --extra dev pytest -q"]

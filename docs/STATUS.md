@@ -2,6 +2,16 @@
 
 Handoff for the next session (updated 2026-12-12).
 
+- **2026-12-14, T30 done (#52): views by look, classic against drawn.** `producer numbers` marks
+  each video `drawn` or `classic`; the weekly report (and the month's working message) has one
+  block per project: median and per-video views, average view %, engaged views, the count of
+  each look, "not enough data" under 3 drawn, public-counter rows marked `*`. Hivewood goes by
+  `drawn_since = 2026-12-11` in `config/projects.toml` (its plans came from the director before
+  the switch too, so a plan id cannot tell); the factory by the plan id its export writes for
+  drawn reels only. Live: Hivewood 10 classic (median 739) against 3 drawn (median 850; 014,
+  015 public counters, so % and engaged rest on 013 alone); the factory 5 classic, 0 drawn
+  until 008 (2026-12-15). Next weekly run Mon 2026-12-21 09:30 carries the block.
+
 - **2026-12-14, the weekly growth plan was refused by the projects' own tests:** both items
   (`2026-12-14-hivewood` lever `loop`, brief loop-back; `2026-12-14-beekeeper` lever `length`
   35-50 -> 35-45) failed the projects' checks, nothing sent. Cause: their tests read the live

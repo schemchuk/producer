@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from producer import config, numbers
+from producer import config, numbers, weekly
 from producer.cli import main
 
 SAMPLE = Path(__file__).parent / "samples" / "stats.v1.json"
@@ -155,8 +155,8 @@ def test_cli_numbers(
     assert main(["numbers"]) == 0
     out = capsys.readouterr().out
     assert "sample-project ep001" in out
-    assert "vid0000000B 2026-12-02 views 1840 avg 87.5% curve [p1]" in out
-    assert "vid0000000C 2026-12-02 views 1840 avg - not enough data [no plan]" in out
+    assert "vid0000000B 2026-12-02 views 1840 avg 87.5% curve [p1] drawn" in out
+    assert "vid0000000C 2026-12-02 views 1840 avg - not enough data [no plan] classic" in out
     assert "later: no stats export yet" in out
     assert "read 3 video(s)" in out
 
@@ -238,3 +238,122 @@ def test_an_older_cache_is_rebuilt(setup: tuple[config.Config, Path]) -> None:
     numbers.refresh(cfg)
     ids = [v.video_id for v in numbers.videos(cfg, "sample-project")]
     assert ids == ["vid0000000A", "vid0000000B", "vid0000000C"]
+
+
+def _video(
+    video_id: str,
+    look: numbers.Look,
+    views: int,
+    day: int,
+    percent: float | None = 60.0,
+    engaged: int | None = 100,
+    source: str = "analytics",
+) -> numbers.Video:
+    return numbers.Video(
+        "sample-project",
+        video_id,
+        f"{day:03d}-202612{day:02d}",
+        None,
+        f"2026-12-{day:02d}T18:00:00Z",
+        views,
+        percent,
+        "ok",
+        source,
+        engaged,
+        look,
+    )
+
+
+def test_look_goes_by_plan_without_a_switch_day(setup: tuple[config.Config, Path]) -> None:
+    cfg, _ = setup
+    numbers.refresh(cfg)
+    found = {v.video_id: v.look for v in numbers.videos(cfg, "sample-project")}
+    assert found == {"vid0000000A": "classic", "vid0000000B": "drawn", "vid0000000C": "classic"}
+
+
+def test_look_goes_by_date_when_the_project_names_its_switch(tmp_path: Path) -> None:
+    data, stats = tmp_path / "data", tmp_path / "stats"
+    data.mkdir()
+    stats.mkdir()
+    for video_id, day, plan in [
+        ("vid0000000A", "2026-12-10T20:04:22Z", "p1"),  # a plan before the switch: classic
+        ("vid0000000B", "2026-12-11T18:24:21Z", None),  # the switch day: drawn
+        ("vid0000000C", "2026-12-13T18:04:57Z", "p3"),
+    ]:
+        doc = _doc(video_id, f"ep-{video_id}", plan)
+        doc["published_at"] = day
+        _write(stats, doc)
+    text = CONFIG.format(data=data, stats=stats).replace(
+        'stats = "', 'drawn_since = 2026-12-11\nstats = "', 1
+    )
+    cfg = config.parse(text, repo_root=tmp_path / "repo")
+    assert cfg.project("sample-project").drawn_since is not None
+    numbers.refresh(cfg)
+    found = {v.video_id: v.look for v in numbers.videos(cfg)}
+    assert found == {"vid0000000A": "classic", "vid0000000B": "drawn", "vid0000000C": "drawn"}
+
+
+def test_a_bad_switch_day_is_refused(tmp_path: Path) -> None:
+    text = CONFIG.format(data=tmp_path, stats=tmp_path).replace(
+        'stats = "', 'drawn_since = "11.12.2026"\nstats = "', 1
+    )
+    with pytest.raises(config.ConfigError, match="drawn_since"):
+        config.parse(text, repo_root=tmp_path / "repo")
+    text = CONFIG.format(data=tmp_path, stats=tmp_path).replace(
+        'stats = "', 'drawn_since = "2026-12-11"\nstats = "', 1
+    )
+    assert str(config.parse(text, repo_root=tmp_path / "repo").projects[0].drawn_since) == (
+        "2026-12-11"
+    )
+
+
+def test_looks_take_medians_of_what_youtube_gave() -> None:
+    items = [
+        _video("vid0000000A", "classic", 466, 1, 63.0, 131),
+        _video("vid0000000B", "classic", 183, 2, 100.0, 45),
+        _video("vid0000000C", "classic", 902, 6, 69.0, 220),
+        _video("vid0000000D", "drawn", 850, 11, 58.5, 268),
+        _video("vid0000000E", "drawn", 1100, 12, None, None, "public"),
+    ]
+    summary = numbers.looks(items)["sample-project"]
+    assert summary["classic"].count == 3
+    assert (summary["classic"].views, summary["classic"].engaged_views) == (466, 131)
+    drawn = summary["drawn"]
+    assert drawn.views == 975
+    # A public-counter row has no percentage or engaged views: never counted as 0.
+    assert (drawn.average_view_percentage, drawn.engaged_views) == (58.5, 268)
+
+
+def test_the_report_block_says_not_enough_data_under_three_drawn() -> None:
+    items = [
+        _video("vid0000000A", "classic", 466, 2),
+        _video("vid0000000B", "classic", 183, 3),
+        _video("vid0000000D", "drawn", 850, 13),
+        _video("vid0000000E", "drawn", 1100, 14, None, None, "public"),
+    ]
+    lines = weekly.looks_block(items, ["sample-project"])
+    assert lines[0] == "Перегляди за виглядом, sample-project: класичний 2, мальований 2."
+    assert lines[1].startswith("• класичний: перегляди, медіана 324; % перегляду 60.0%;")
+    assert lines[1].endswith("По відео: 002 466, 003 183.")
+    assert lines[2].endswith("По відео: 013 850, 014 1100*.")
+    assert "Порівняння: замало даних (мальованих 2, треба 3)." in lines
+    assert lines[-1].startswith("* публічні лічильники")
+
+
+def test_the_report_block_with_enough_drawn_videos() -> None:
+    items = [_video(f"vid000000{i}", "classic", 100 * i, i) for i in range(1, 4)]
+    items += [_video(f"vid000001{i}", "drawn", 1000 + i, 10 + i, 50.0, 300) for i in range(3)]
+    lines = weekly.looks_block(items, ["sample-project", "other"])
+    assert lines[0].endswith("класичний 3, мальований 3.")
+    assert lines[2] == (
+        "• мальований: перегляди, медіана 1001; % перегляду 50.0%; залучені 300."
+        " По відео: 010 1000, 011 1001, 012 1002."
+    )
+    assert not any("замало даних" in line or "публічні" in line for line in lines)
+    assert weekly.looks_block(items, ["other"]) == []
+
+
+def test_no_drawn_video_yet() -> None:
+    lines = weekly.looks_block([_video("vid0000000A", "classic", 3, 10)], ["sample-project"])
+    assert lines[2] == "• мальований: ще нема."
+    assert lines[3] == "Порівняння: замало даних (мальованих 0, треба 3)."

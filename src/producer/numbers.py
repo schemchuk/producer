@@ -7,6 +7,12 @@ Each project's export folder holds one file per video. Every file is checked aga
 contract; a file that fails is skipped and named, never half read. The cache is rebuilt
 from the files for each project read, so it never holds a video the export dropped.
 Videos are joined to their episode and the director's plan by the ids in each file.
+
+Each video carries its look (T30): `drawn` or `classic`. A project that names the day it
+switched (`drawn_since` in the config) is read by date: published that day or later (UTC) is
+drawn. Without it, a video that names the director's plan is drawn, the rest classic.
+`looks` sums each look up for the weekly report: views, average view percentage and engaged
+views, classic against drawn.
 """
 
 from __future__ import annotations
@@ -14,8 +20,10 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
-from typing import Any
+from statistics import median
+from typing import Any, Literal
 
 from producer import contracts
 from producer.config import Config, ConfigError, Project
@@ -23,7 +31,7 @@ from producer.config import Config, ConfigError, Project
 CACHE = Path("cache") / "numbers.sqlite"
 
 # Bumped when the tables change; an older cache is dropped and rebuilt from the files.
-_CACHE_VERSION = 3
+_CACHE_VERSION = 4
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS videos (
@@ -48,7 +56,8 @@ CREATE TABLE IF NOT EXISTS videos (
     subscribers_gained INTEGER,
     title_version TEXT,
     cover_version TEXT,
-    totals_source TEXT NOT NULL DEFAULT 'analytics'
+    totals_source TEXT NOT NULL DEFAULT 'analytics',
+    look TEXT NOT NULL DEFAULT 'classic'
 );
 CREATE TABLE IF NOT EXISTS retention (
     video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
@@ -77,6 +86,12 @@ CREATE INDEX IF NOT EXISTS videos_plan ON videos(plan_id);
 """
 
 
+Look = Literal["classic", "drawn"]
+
+# Fewer drawn videos than this and the comparison says "not enough data" (T30).
+MIN_DRAWN = 3
+
+
 @dataclass(frozen=True)
 class Skipped:
     path: Path
@@ -101,6 +116,8 @@ class Video:
     average_view_percentage: float | None
     retention_status: str
     totals_source: str = "analytics"
+    engaged_views: int | None = None
+    look: Look = "classic"
 
 
 def cache_path(cfg: Config) -> Path:
@@ -137,11 +154,19 @@ def _check_file(path: Path, project: Project) -> dict[str, Any]:
     return doc
 
 
-def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
+def look_of(doc: dict[str, Any], drawn_since: date | None) -> Look:
+    """Drawn or classic: by the switch day when the project names one, else by plan id."""
+    if drawn_since is not None:
+        published = date.fromisoformat(doc["published_at"][:10])
+        return "drawn" if published >= drawn_since else "classic"
+    return "drawn" if doc["plan_id"] is not None else "classic"
+
+
+def _insert(conn: sqlite3.Connection, doc: dict[str, Any], look: Look) -> None:
     totals, retention = doc["totals"], doc["retention"]
     packaging = doc.get("packaging", {})
     conn.execute(
-        f"INSERT INTO videos VALUES ({', '.join('?' * 22)})",
+        f"INSERT INTO videos VALUES ({', '.join('?' * 23)})",
         (
             doc["project"],
             doc["video_id"],
@@ -165,6 +190,7 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any]) -> None:
             packaging.get("title_version"),
             packaging.get("cover_version"),
             totals.get("source", "analytics"),
+            look,
         ),
     )
     conn.executemany(
@@ -208,7 +234,7 @@ def read_project(conn: sqlite3.Connection, project: Project, report: Report) -> 
         conn.execute("DELETE FROM videos WHERE project = ?", (project.name,))
         for doc in docs:
             try:
-                _insert(conn, doc)
+                _insert(conn, doc, look_of(doc, project.drawn_since))
             except sqlite3.IntegrityError as error:
                 # A video id another project already holds: name it, keep the rest.
                 report.skipped.append(Skipped(seen[doc["video_id"]], f"not cached: {error}"))
@@ -239,7 +265,8 @@ def videos(cfg: Config, project: str | None = None) -> list[Video]:
     try:
         rows = conn.execute(
             "SELECT project, video_id, episode_id, plan_id, published_at, views,"
-            " average_view_percentage, retention_status, totals_source FROM videos"
+            " average_view_percentage, retention_status, totals_source, engaged_views, look"
+            " FROM videos"
             " WHERE ? IS NULL OR project = ?"
             " ORDER BY project, episode_id, published_at, video_id",
             (project, project),
@@ -264,3 +291,47 @@ def by_plan(items: Iterable[Video]) -> dict[str, list[Video]]:
         if video.plan_id is not None:
             groups.setdefault(video.plan_id, []).append(video)
     return groups
+
+
+@dataclass(frozen=True)
+class LookSummary:
+    """One look of one project: its videos, oldest first, and their middle numbers."""
+
+    videos: tuple[Video, ...]
+    views: float | None
+    average_view_percentage: float | None
+    engaged_views: float | None
+
+    @property
+    def count(self) -> int:
+        return len(self.videos)
+
+
+def _median(values: Iterable[float | int | None]) -> float | None:
+    """The median of the values YouTube gave; None when it gave none (never a 0)."""
+    known = [v for v in values if v is not None]
+    return median(known) if known else None
+
+
+def looks(items: Iterable[Video]) -> dict[str, dict[Look, LookSummary]]:
+    """Per project, classic and drawn: medians of views, average view % and engaged views.
+
+    Public-counter rows count for views only: YouTube gives them no percentage or engaged
+    views, so those medians are over the Analytics rows alone.
+    """
+    groups: dict[str, dict[Look, list[Video]]] = {}
+    for video in items:
+        by_look = groups.setdefault(video.project, {"classic": [], "drawn": []})
+        by_look[video.look].append(video)
+    result: dict[str, dict[Look, LookSummary]] = {}
+    for project, by_look in sorted(groups.items()):
+        result[project] = {}
+        for look, videos_ in by_look.items():
+            ordered = tuple(sorted(videos_, key=lambda v: (v.published_at, v.video_id)))
+            result[project][look] = LookSummary(
+                ordered,
+                _median(v.views for v in ordered),
+                _median(v.average_view_percentage for v in ordered),
+                _median(v.engaged_views for v in ordered),
+            )
+    return result
