@@ -18,7 +18,7 @@ SETTINGS = patterns.Settings(
 
 
 def _card(shows: str, views: float, age: int = 100, made: str = "Shorts") -> dict[str, Any]:
-    return {"shows": shows, "made": made, "rule": {"age_days": age},
+    return {"shows": shows, "made": made, "rule": {"age_days": age}, "tools": ["3D animation"],
             "numbers": {"views_per_day": {"value": views}}}  # fmt: skip
 
 
@@ -77,3 +77,16 @@ def test_lessons_may_change_the_formats() -> None:
     from producer import learn
 
     assert learn.allowed("market/formats.yaml", learn.load_settings())
+
+
+def test_moved_when_the_top_changes(tmp_path: Path) -> None:
+    found = patterns.stats(CARDS, SETTINGS)
+    assert patterns.moved(found, SETTINGS, {})
+    cfg = config.Config(data=tmp_path, projects=())
+    patterns.record(cfg, found, 5, date(2026, 12, 14))
+    assert not patterns.moved(found, SETTINGS, patterns.read_log(cfg)[-1])
+
+
+def test_a_format_names_its_tools_whatever_the_studio_has() -> None:
+    text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}))
+    assert "Роблять: 3d animation." in text

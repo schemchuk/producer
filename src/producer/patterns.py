@@ -2,8 +2,10 @@
 
 The market scan keeps one card per channel with what it shows and how it is made. This
 module groups the cards into the formats of `knowledge/market/formats.yaml` and ranks them by
-views per day, so the producer learns what grows from the cards it already has, every week,
-not only which query to drop. Each run is kept in `records/patterns.json` of the data clone,
+views per day, so the producer learns what grows from the cards it already has, every day,
+not only which query to drop. A format is ranked by the market, never by what the studio can
+make today: its tools are named, so a missing one becomes a proposal to him (his word
+2026-12-14). Each run is kept in `records/patterns.json` of the data clone,
 so the summary can say how a format moved since the week before.
 """
 
@@ -12,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 import statistics
+from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -53,6 +56,7 @@ class Stat:
     age_days: float  # median
     shorts: int
     risk: str | None
+    tools: tuple[str, ...] = ()  # the most common tools of its channels, from the cards
 
 
 def load(path: Path = FORMATS) -> Settings:
@@ -80,8 +84,10 @@ def stats(cards: list[dict[str, Any]], settings: Settings) -> list[Stat]:
         views = [float(c["numbers"]["views_per_day"]["value"]) for c in found]
         ages = [float(c["rule"]["age_days"]) for c in found]
         shorts = sum("short" in str(c.get("made") or "").lower() for c in found)
+        tools = Counter(str(x).lower() for c in found for x in c.get("tools") or [])
         out.append(Stat(f.id, f.name, len(found), statistics.median(views),
-                        statistics.median(ages), shorts, f.risk))  # fmt: skip
+                        statistics.median(ages), shorts, f.risk,
+                        tuple(name for name, _ in tools.most_common(3))))  # fmt: skip
     return sorted(out, key=lambda s: -s.views_per_day)
 
 
@@ -126,14 +132,26 @@ def lines(found: list[Stat], settings: Settings, cards: int, before: dict[str, A
                 f"на день, вік {s.age_days:.0f} дн.")  # fmt: skip
         if s.id in old and old[s.id]["channels"] != s.channels:
             text += f" (каналів було {old[s.id]['channels']})"
+        if s.tools:
+            text += f" Роблять: {', '.join(s.tools)}."
         out.append(text)
     return out
 
 
-def run(cfg: config.Config, today: date, settings: Settings | None = None) -> list[str]:
-    """Group the cards, keep the run, the summary lines."""
+def moved(found: list[Stat], settings: Settings, before: dict[str, Any]) -> bool:
+    """The top formats or their channel counts changed since the run before."""
+    old = [(f["id"], f["channels"]) for f in before.get("formats", [])
+           if f.get("risk") is None and f["channels"] >= settings.min_channels]  # fmt: skip
+    new = [(s.id, s.channels) for s in ranked(found, settings)]
+    return old[: settings.top] != new[: settings.top]
+
+
+def run(
+    cfg: config.Config, today: date, settings: Settings | None = None
+) -> tuple[list[str], bool]:
+    """Group the cards, keep the run; the summary lines and whether the top moved."""
     settings = settings or load()
     cards = scan.cards(cfg)
     found = stats(cards, settings)
     before = record(cfg, found, len(cards), today)
-    return lines(found, settings, len(cards), before)
+    return lines(found, settings, len(cards), before), moved(found, settings, before)

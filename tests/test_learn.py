@@ -199,3 +199,12 @@ def test_the_market_part_is_in_the_summary_in_and_after_the_month() -> None:
     for when in (NOW, datetime(2027, 1, 5, tzinfo=UTC)):
         text, _ = learn.message(learn.Summary(market=market), month, when)
         assert "• затишні: 2 каналів" in text
+
+
+def test_he_hears_of_a_daily_run_only_on_mondays_or_when_something_changed() -> None:
+    tuesday, monday = datetime(2026, 12, 15, tzinfo=UTC), datetime(2026, 12, 14, tzinfo=UTC)
+    quiet = learn.Summary(waiting=["x"])
+    assert not learn.worth_sending(quiet, False, tuesday)
+    assert learn.worth_sending(quiet, False, monday)
+    assert learn.worth_sending(quiet, True, tuesday)
+    assert learn.worth_sending(learn.Summary(dropped=[{"id": "l"}]), False, tuesday)
