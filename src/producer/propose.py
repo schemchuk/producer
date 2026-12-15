@@ -11,6 +11,7 @@ refuses a real send in `bot.send_proposal`).
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -18,7 +19,7 @@ from typing import Any
 
 from brain.claude import Job
 
-from producer import bot, gate, learning, proposals, scan
+from producer import bot, gate, learning, patterns, proposals, scan, value
 from producer.config import Config
 from producer.findings import Asker
 
@@ -39,8 +40,18 @@ class Result:
     proposal_id: str = ""
 
 
+def worth(doc: dict[str, Any], settings: patterns.Settings, prices: value.Prices) -> float:
+    """Estimated money a day of a card (T41): its country and length, and the cheapest niche
+    among the formats it falls into (an estimate from below, never a hope)."""
+    text = f"{doc.get('shows') or ''} {doc.get('made') or ''}".lower()
+    ids = [f.id for f in settings.formats if re.search(f.match, text)]
+    factor = min((prices.factor(i) for i in ids), default=1.0)
+    return value.per_day(doc, patterns.length(doc, settings), prices) * factor
+
+
 def _brief(doc: dict[str, Any]) -> dict[str, Any]:
     numbers = {k: v["value"] for k, v in doc["numbers"].items()}
+    settings, prices = patterns.load(), value.load()
     return {
         "id": doc["channel"]["id"],
         "title": doc["channel"]["title"],
@@ -48,13 +59,21 @@ def _brief(doc: dict[str, Any]) -> dict[str, Any]:
         "country": doc["channel"].get("country", ""),
         "age_days": doc["rule"]["age_days"],
         "numbers": numbers,
+        "length": patterns.length(doc, settings),
+        "usd_per_day_estimate": round(worth(doc, settings, prices), 1),
         **{k: doc[k] for k in ("shows", "made", "tools", "why")},
     }
 
 
 def pick(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The cards the model sees: the fastest by views per day."""
-    ranked = sorted(docs, key=lambda d: d["numbers"]["views_per_day"]["value"], reverse=True)
+    """The cards the model sees: those that earn most a day by estimate (T41), not the most
+    viewed: a cheap audience's views must not crowd out the ones that pay."""
+    settings, prices = patterns.load(), value.load()
+
+    def key(doc: dict[str, Any]) -> tuple[float, float]:
+        return worth(doc, settings, prices), doc["numbers"]["views_per_day"]["value"]
+
+    ranked = sorted(docs, key=key, reverse=True)
     return ranked[:MAX_CARDS]
 
 

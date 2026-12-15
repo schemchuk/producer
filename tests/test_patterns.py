@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from producer import config, patterns
+from producer import config, patterns, value
 
 SETTINGS = patterns.Settings(
     formats=(
@@ -14,6 +14,11 @@ SETTINGS = patterns.Settings(
     ),
     min_channels=2,
     top=3,
+)
+PRICES = value.Prices(
+    long={"default": 1.0, "US": 5.0, "IN": 0.15},
+    shorts={"default": 0.05, "US": 0.33, "IN": 0.009},
+    niche={},
 )
 
 
@@ -32,27 +37,27 @@ CARDS = [
 
 
 def test_formats_rank_by_median_views() -> None:
-    found = patterns.stats(CARDS, SETTINGS)
+    found = patterns.stats(CARDS, SETTINGS, PRICES)
     cozy = next(s for s in found if s.id == "cozy")
     assert (cozy.channels, cozy.views_per_day, cozy.shorts) == (2, 150_000, 1)
     assert [s.id for s in patterns.ranked(found, SETTINGS)] == ["cozy"]  # facts: 1 channel
 
 
 def test_a_format_against_the_law_is_never_ranked() -> None:
-    found = patterns.stats(CARDS, SETTINGS)
+    found = patterns.stats(CARDS, SETTINGS, PRICES)
     assert found[0].id == "clips" and "clips" not in {
         s.id for s in patterns.ranked(found, SETTINGS)
     }
     text = "\n".join(patterns.lines(found, SETTINGS, len(CARDS), {}))
-    assert "чужі кліпи" not in text and "затишні: 2 каналів, 150 тис." in text
+    assert "чужі кліпи" not in text and "затишні: 2 каналів, ≈ $55 на день (150 тис." in text
 
 
 def test_the_log_keeps_each_run_and_names_the_move(tmp_path: Path) -> None:
     cfg = config.Config(data=tmp_path, projects=())
-    found = patterns.stats(CARDS[:1], SETTINGS)
+    found = patterns.stats(CARDS[:1], SETTINGS, PRICES)
     assert patterns.record(cfg, found, 1, date(2026, 12, 7)) == {}
-    before = patterns.record(cfg, patterns.stats(CARDS, SETTINGS), 5, date(2026, 12, 14))
-    lines = patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, before)
+    before = patterns.record(cfg, patterns.stats(CARDS, SETTINGS, PRICES), 5, date(2026, 12, 14))
+    lines = patterns.lines(patterns.stats(CARDS, SETTINGS, PRICES), SETTINGS, 5, before)
     assert "(каналів було 1)" in "\n".join(lines)
     assert [w["date"] for w in patterns.read_log(cfg)] == ["2026-12-07", "2026-12-14"]
 
@@ -80,7 +85,7 @@ def test_lessons_may_change_the_formats() -> None:
 
 
 def test_moved_when_the_top_changes(tmp_path: Path) -> None:
-    found = patterns.stats(CARDS, SETTINGS)
+    found = patterns.stats(CARDS, SETTINGS, PRICES)
     assert patterns.moved(found, SETTINGS, {})
     cfg = config.Config(data=tmp_path, projects=())
     patterns.record(cfg, found, 5, date(2026, 12, 14))
@@ -91,7 +96,9 @@ def test_cards_no_format_catches_are_counted_and_named(tmp_path: Path) -> None:
     cards = [*CARDS, _card("Bird nests", 80_000), _card("Moral tales", 120_000)]
     loose = patterns.unmatched(cards, SETTINGS)
     assert [c["shows"] for c in loose] == ["Bird nests", "Moral tales"]
-    text = "\n".join(patterns.lines(patterns.stats(cards, SETTINGS), SETTINGS, 7, {}, loose))
+    text = "\n".join(
+        patterns.lines(patterns.stats(cards, SETTINGS, PRICES), SETTINGS, 7, {}, loose)
+    )
     assert "Без формату: 2 з 7 каналів, 100 тис. переглядів на день" in text
     cfg = config.Config(data=tmp_path, projects=())
     patterns.record(cfg, [], 7, date(2026, 12, 14), len(loose))
@@ -101,7 +108,9 @@ def test_cards_no_format_catches_are_counted_and_named(tmp_path: Path) -> None:
 def test_every_card_caught_says_nothing_of_loose_ones() -> None:
     loose = patterns.unmatched(CARDS, SETTINGS)
     assert loose == []
-    text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}, loose))
+    text = "\n".join(
+        patterns.lines(patterns.stats(CARDS, SETTINGS, PRICES), SETTINGS, 5, {}, loose)
+    )
     assert "Без формату" not in text
 
 
@@ -136,7 +145,7 @@ def test_the_live_formats_do_not_mix_neighbours(shows: str, fmt: str) -> None:
 
 
 def test_a_format_names_its_tools_whatever_the_studio_has() -> None:
-    text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}))
+    text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS, PRICES), SETTINGS, 5, {}))
     assert "Роблять: 3d animation." in text
 
 
@@ -168,7 +177,7 @@ LENGTHS = [
 
 
 def test_a_format_counts_shorts_and_long_videos_apart() -> None:
-    found = patterns.stats(LENGTHS, SETTINGS)
+    found = patterns.stats(LENGTHS, SETTINGS, PRICES)
     cozy = next(s for s in found if s.id == "cozy")
     assert (cozy.channels, cozy.shorts, cozy.long, cozy.long_views_per_day) == (4, 2, 1, 20_000)
     facts = next(s for s in found if s.id == "facts")
@@ -176,16 +185,17 @@ def test_a_format_counts_shorts_and_long_videos_apart() -> None:
 
 
 def test_the_summary_names_the_split_and_the_best_long_format() -> None:
-    found = patterns.stats(LENGTHS, SETTINGS)
+    found = patterns.stats(LENGTHS, SETTINGS, PRICES)
     text = "\n".join(patterns.lines(found, SETTINGS, len(LENGTHS), {}))
-    assert "затишні: 4 каналів, 175 тис." in text
+    assert "затишні: 4 каналів, ≈ $18 на день (175 тис. переглядів)" in text
     assert "Shorts: 2, довгі: 1 (20 тис. на день)." in text
-    assert "Найкраще в довгих відео (перегляд Shorts коштує менше): факти: 2 каналів" in text
-    assert "факти: 2 каналів, 80 тис. переглядів на день." in text
+    assert "Найкраще в довгих відео (перегляд Shorts коштує в 10-30 разів менше): факти: 2" in text
+    assert "факти: 2 каналів, ≈ $80 на день (80 тис. переглядів)." in text
+    assert text.index("факти: 2 каналів, ≈") < text.index("затишні: 4")  # fewer views, more money
 
 
 def test_no_best_long_format_without_enough_long_channels() -> None:
-    found = patterns.stats(CARDS, SETTINGS)  # one long channel only
+    found = patterns.stats(CARDS, SETTINGS, PRICES)  # one long channel only
     assert patterns.best_long(found, SETTINGS) is None
     text = "\n".join(patterns.lines(found, SETTINGS, len(CARDS), {}))
     assert "Найкраще в довгих" not in text
@@ -194,7 +204,7 @@ def test_no_best_long_format_without_enough_long_channels() -> None:
 
 def test_the_log_keeps_the_long_videos(tmp_path: Path) -> None:
     cfg = config.Config(data=tmp_path, projects=())
-    patterns.record(cfg, patterns.stats(LENGTHS, SETTINGS), 6, date(2026, 12, 15))
+    patterns.record(cfg, patterns.stats(LENGTHS, SETTINGS, PRICES), 6, date(2026, 12, 15))
     facts = next(f for f in patterns.read_log(cfg)[-1]["formats"] if f["id"] == "facts")
     assert (facts["long"], facts["long_views_per_day"]) == (2, 80_000)
 
@@ -204,3 +214,66 @@ def test_a_bad_length_regex_is_refused(tmp_path: Path) -> None:
     path.write_text("formats: []\nlength: {shorts: '('}\n")
     with pytest.raises(patterns.PatternsError):
         patterns.load(path)
+
+
+def _priced(shows: str, views: float, country: str | None, made: str) -> dict[str, Any]:
+    card = _card(shows, views, made=made)
+    card["channel"] = {"country": country} if country else {}
+    return card
+
+
+def test_fewer_views_that_pay_outrank_many_cheap_ones() -> None:
+    """His word 2026-12-15: the audience has its price (T41)."""
+    cards = [
+        _priced("Cozy village", 900_000, "IN", "Vertical Shorts"),  # 8 USD a day
+        _priced("Cozy village", 800_000, "IN", "Vertical Shorts"),
+        _priced("Space facts", 30_000, "US", "Long-form videos"),  # 150 USD a day
+        _priced("Space facts", 20_000, "US", "Long-form videos"),
+    ]
+    found = patterns.ranked(patterns.stats(cards, SETTINGS, PRICES), SETTINGS)
+    assert [s.id for s in found] == ["facts", "cozy"]
+    facts, cozy = found
+    assert (facts.value_per_day, cozy.cheap, facts.cheap) == (125.0, 2, 0)
+    assert cozy.views_per_day > facts.views_per_day
+
+
+def test_the_niche_prices_a_format() -> None:
+    prices = value.Prices(PRICES.long, PRICES.shorts, {"cozy": 0.15})
+    card = _priced("Cozy village", 100_000, "US", "Long-form videos")
+    assert value.per_day(card, "long", prices, "cozy") == pytest.approx(75.0)
+    assert value.per_day(card, "long", prices, "facts") == pytest.approx(500.0)
+    assert value.per_day(card, "unclear", prices) == pytest.approx(33.0)  # priced as Shorts
+
+
+def test_the_summary_names_the_cheap_audience() -> None:
+    cards = [_priced("a", 1, "IN", "Shorts"), _priced("b", 1, "IN", "Shorts"),
+             _priced("c", 1, "US", "Shorts"), _priced("d", 1, None, "Shorts")]  # fmt: skip
+    line = patterns.audience(cards, PRICES)
+    assert line is not None and line.startswith("• Дешева аудиторія: 2 з 4 каналів")
+    assert "(IN)" in line
+    assert patterns.audience(cards[2:], PRICES) is None
+
+
+def test_the_live_value_file_reads_and_prices_every_format() -> None:
+    prices = value.load()
+    assert prices.rpm("US", "long") > prices.rpm("DE", "shorts") > prices.rpm("IN", "shorts")
+    assert prices.rpm("XX", "long") == prices.long["default"]
+    for f in patterns.load().formats:
+        assert f.id in prices.niche, f"value.yaml has no niche price for {f.id}"
+    assert prices.factor("kids") < 0.5 < prices.factor("science")
+
+
+def test_a_bad_value_file_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "v.yaml"
+    path.write_text("long: {US: 5}\nshorts: {default: 0.05}\nniche: {}\n")  # no default
+    with pytest.raises(value.ValueFileError):
+        value.load(path)
+    path.write_text("long: {default: -1}\nshorts: {default: 0.05}\nniche: {}\n")
+    with pytest.raises(value.ValueFileError):
+        value.load(path)
+
+
+def test_lessons_may_change_the_prices() -> None:
+    from producer import learn
+
+    assert learn.allowed("market/value.yaml", learn.load_settings())

@@ -451,6 +451,29 @@ needs, his word 2026-12-03):
 - **Accept:** the full suite passes on the new brain; the next job that meets Claude's limit goes on (trace in `~/.local/state/brain/fallback.jsonl`, `"path": "claude"`).
 - **Tests:** the suite itself (no network).
 
+### T41 — Money per view, not views: the audience has its price (his word 2026-12-15)
+- **Why:** "ютуб має різні ціни за перегляд різного контенту ... як ми маємо заробити
+  побільше, а не морочити людям пейси величезною кількістю переглядів. Отже аудиторія також
+  має свою ціну." The market was ranked by views per day alone, and the proposal read the
+  most viewed cards. On the live cards 93 of 228 channels are from India, Pakistan, Nepal or
+  Bangladesh, where 1 000 views pay 10-50 times less than in the US or Germany; Shorts pay
+  3-14 % of long videos; kids' content a tenth of the average.
+- **Change:** `knowledge/market/value.yaml` (creator RPM by country for long videos and for
+  Shorts, a niche factor per format, sources and date; lessons and the daily improvement may
+  change it); `producer.value` prices a card: views per day x RPM(country, length) x niche,
+  an unclear length priced as Shorts, a missing country as a world mix. `patterns` ranks
+  formats by median money a day, names views beside it, finds the best long-video format by
+  money and adds a line on the cheap audience; `propose.pick` gives the model the cards that
+  earn most, each with its length and estimate, and the prompt's monetization part names the
+  audience, length, niche and money a month. `prompts/improve-learning.md` judges by money.
+  The research with every gradation: `docs/learning/03-value-of-a-view.md`. Spec F1, F4
+  amended.
+- **Accept:** the live dry run of 2026-12-15 ranks the formats by money and names the cheap
+  audience; a US long-video science card outranks an Indian Shorts card with 30x its views.
+- **Tests:** `tests/test_patterns.py` (money outranks views, niche factor, unclear as Shorts,
+  the cheap-audience line, every live format priced, a bad file refused, lessons may change
+  it), `tests/test_propose.py` (the pick and the task's estimate).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

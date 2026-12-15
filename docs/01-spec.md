@@ -36,6 +36,9 @@ now on new studio projects come only from the producer.
   rate, why it works. Cards are kept and grow into statistics over time.
 - Data on other channels comes only from lawful sources: the official YouTube Data API
   within its free quota, never scraping against platform rules.
+- A channel is judged by the money it can make, not by its views (his word 2026-12-15:
+  "аудиторія також має свою ціну"): views are priced by niche, the audience's country and
+  Shorts or long, by `knowledge/market/value.yaml` (T41).
 
 ### F2. The learning month
 
@@ -55,7 +58,8 @@ now on new studio projects come only from the producer.
 
 - A proposal is one page: niche and language; 3-5 channels grown from zero with their
   numbers; the format and how we make it with our own tools; the path to monetization and
-  its timeline; a legal check (rights, AI label, platform rules); risks and how we differ;
+  its timeline, with what a view will be worth (audience, length, niche) and the money a
+  month it may bring, as an estimate; a legal check (rights, AI label, platform rules); risks and how we differ;
   cost (0 EUR for now).
 - Nothing starts without his "так". A "ні" or no answer means nothing starts.
 - A new proposal may be sent only when the gate in F7 is open.
