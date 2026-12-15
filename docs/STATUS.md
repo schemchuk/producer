@@ -2,6 +2,15 @@
 
 Handoff for the next session (updated 2026-12-15).
 
+- **2026-12-15, T36 done (#63): findings reach the director before it learns.**
+  `producer-findings.timer` daily 08:30 (`producer daily-findings`: numbers -> findings ->
+  pushed, no message), enabled; live run 11:32: 7 findings in `findings/2026-12-15.json`, data
+  commit 4fce5d1 pushed. The weekly report gains the block "Режисер" from the director's live
+  clone (`[director] clone`): live today 5 lessons kept, lively-comedy 1 of 1 first answers,
+  2 new wanted checks. All five wanted checks now have director tasks T24-T25 (director#40).
+  To check: the director's run Wed 2026-12-16 09:15 reads the 08:30 findings; the block in the
+  weekly report Mon 2026-12-21.
+
 - **2026-12-15, the factory's first drawn release went out (his word "успішно пройшла
   публікація"):** 008 built drawn in DE and UA with no fallback, published on the German and
   the Ukrainian channels. Closed: factory T55 and T57 (#98), postpilot's "not verified live"
