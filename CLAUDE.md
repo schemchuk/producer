@@ -25,6 +25,12 @@ its work there (his word 2026-12-11): its branches (local and remote), worktrees
 refs, scratch copies and temp files, and the neighbour's main brought up to date. A branch
 or worktree an agent in that project is working in is not the producer's to touch: it says so.
 
+Every neighbour's local `main` is level with `origin/main`, without his reminder (his word
+2026-12-15, T37). `scripts/sync-mains.sh` runs at every session start (`.claude/settings.json`)
+and again before the producer ends work in a neighbour: it fast-forwards, pushes the service's
+`content:` commits, and names what it may not touch (other local commits, a dirty main, the
+brain's own). Each line it names the session resolves the same day, or says why it cannot.
+
 ## Neighbours
 - **Write access (his word, 2026-12-03):** the producer may change every studio project
   except the brain, each only by its own rules and gates, via branches and PRs, one agent
