@@ -376,21 +376,6 @@ needs, his word 2026-12-03):
 - **Tests:** `tests/test_patterns.py` (loose cards counted, logged and named; none named when
   all are caught; the live file catches each new cluster and does not mix the neighbours).
 
-## His steps
-
-One at a time, each when its task starts, one direct link each.
-
-- **H1:** a new bot in BotFather (name "продюсер"), token into `.env` (T07).
-- **H2:** OK to create the private repo `schemchuk/producer-data` (T02).
-- **H3:** read-only YouTube Analytics for the beekeeper factory's channel, like Hivewood's
-  H7 (T08).
-- **H4:** a YouTube Data API key into `.env` (T10).
-- **H5:** "так" on each channel proposal, then its accounts (T14).
-- **H6:** OK in chat to merge T01 (it adds `.github/workflows/`).
-- **H7:** consent for the `youtube.force-ssl` scope for @plitkivtsi and "shemchuk" in
-  postpilot (T25).
-- **H8:** OK to post comment replies in his name after his approval of each (T27).
-
 ### T36 — Findings reach the director before it learns, and the producer watches it learn (his word 2026-12-15)
 - **Why:** "режисер ... робить вигляд роботи, нічого не вчиться". The producer is one of its
   learning sources and fed it nothing: findings are made by the weekly run at 09:30, the
@@ -405,3 +390,18 @@ One at a time, each when its task starts, one direct link each.
 - **Accept:** the timer runs before 09:15; a week with no kept lesson says so in the block.
 - **Tests:** the block from a fake director clone (lessons, none, a wanted check); the timer
   unit's time.
+
+## His steps
+
+One at a time, each when its task starts, one direct link each.
+
+- **H1:** a new bot in BotFather (name "продюсер"), token into `.env` (T07).
+- **H2:** OK to create the private repo `schemchuk/producer-data` (T02).
+- **H3:** read-only YouTube Analytics for the beekeeper factory's channel, like Hivewood's
+  H7 (T08).
+- **H4:** a YouTube Data API key into `.env` (T10).
+- **H5:** "так" on each channel proposal, then its accounts (T14).
+- **H6:** OK in chat to merge T01 (it adds `.github/workflows/`).
+- **H7:** consent for the `youtube.force-ssl` scope for @plitkivtsi and "shemchuk" in
+  postpilot (T25).
+- **H8:** OK to post comment replies in his name after his approval of each (T27).
