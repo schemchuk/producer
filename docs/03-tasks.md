@@ -445,6 +445,12 @@ needs, his word 2026-12-03):
   the non-breaking hyphen; counts and median apart; the summary's split and best long line;
   none without enough long channels; kept in the log; a bad regex refused).
 
+### T40 — The brain's free fallback takes jobs with tools too (his word 2026-12-15)
+- **Why:** the brain's T21 (brain PR #32): FreeLLMAPI now takes over jobs with tools too (write, WebSearch, WebFetch), when Claude is at its limit or logged out; his word 2026-12-15 «впровадити для всіх неуків в суміжних проектах».
+- **Change:** the pinned brain moves from d27a319 to b6da77d (`pyproject.toml`, `uv.lock`).
+- **Accept:** the full suite passes on the new brain; the next job that meets Claude's limit goes on (trace in `~/.local/state/brain/fallback.jsonl`, `"path": "claude"`).
+- **Tests:** the suite itself (no network).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
