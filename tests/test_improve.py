@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from producer import config, improve
+from producer.his import ApplyError
 
 TODAY = date(2026, 12, 15)
 TASKS = "# Tasks\n\n### T33 — old\n\n## His steps\n"
@@ -144,3 +145,56 @@ def test_the_clone_is_tested_against_its_own_code(tmp_path: Path) -> None:
     )
     passed, output = improve.clone_tests(root)
     assert passed, output
+
+
+LIMIT = "You've hit your 5-hour limit · resets 12:30pm (Europe/Kyiv)"
+
+
+class _Runner:
+    """Fake `subprocess.run`: Claude's own answer first, then the free router's."""
+
+    def __init__(self, *answers: tuple[int, str]) -> None:
+        self.answers = list(answers)
+        self.envs: list[dict[str, str] | None] = []
+
+    def __call__(self, args: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+        self.envs.append(kw["env"])  # type: ignore[arg-type]
+        code, text = self.answers.pop(0)
+        return subprocess.CompletedProcess(args, code, text if code == 0 else "", text)
+
+
+def _env(tmp_path: Path, **more: str) -> dict[str, str]:
+    return {"XDG_CONFIG_HOME": str(tmp_path), "ANTHROPIC_API_KEY": "paid", **more}
+
+
+def test_a_limit_goes_to_the_free_router_with_the_same_tools(tmp_path: Path) -> None:
+    runner = _Runner((1, LIMIT), (0, "SUMMARY: done"))
+    env = _env(tmp_path, FREELLMAPI_API_KEY="k")
+    answer = improve.claude("p", tmp_path, runner, env)
+    assert "SUMMARY: done" in answer and improve.FREE_MARK in answer
+    free = runner.envs[1]
+    assert free is not None
+    assert free["ANTHROPIC_BASE_URL"] == improve.FREE_URL
+    assert free["ANTHROPIC_AUTH_TOKEN"] == "k" and "ANTHROPIC_API_KEY" not in free
+    assert improve._via(improve.Outcome("nothing", "x"), True).line.endswith("на ліміті)")
+
+
+@pytest.mark.parametrize("more", [{"BRAIN_FREE_FALLBACK": "0", "FREELLMAPI_API_KEY": "k"}, {}])
+def test_switched_off_or_no_key_gives_claudes_error(tmp_path: Path, more: dict[str, str]) -> None:
+    runner = _Runner((1, LIMIT))
+    with pytest.raises(ApplyError, match="5-hour limit"):
+        improve.claude("p", tmp_path, runner, _env(tmp_path, **more))
+    assert len(runner.envs) == 1
+
+
+def test_another_error_does_not_fall_back(tmp_path: Path) -> None:
+    runner = _Runner((1, "boom"))
+    with pytest.raises(ApplyError, match="boom"):
+        improve.claude("p", tmp_path, runner, _env(tmp_path, FREELLMAPI_API_KEY="k"))
+    assert len(runner.envs) == 1
+
+
+def test_the_free_router_failing_names_both(tmp_path: Path) -> None:
+    runner = _Runner((1, LIMIT), (1, "router down"))
+    with pytest.raises(ApplyError, match="FreeLLMAPI: router down"):
+        improve.claude("p", tmp_path, runner, _env(tmp_path, FREELLMAPI_API_KEY="k"))

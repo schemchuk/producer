@@ -15,12 +15,14 @@ import os
 import re
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
+
+from brain import free as free_llm
 
 from producer import config
 from producer.his import ApplyError, Hub
@@ -58,17 +60,62 @@ class Outcome:
     pr: str | None = None
 
 
-def claude(prompt: str, root: Path) -> str:
-    """The agent of a real run: Claude Code, headless, only the tools of `TOOLS`."""
+FREE_URL = "http://127.0.0.1:3001/"  # the local FreeLLMAPI, Anthropic Messages API too (T38)
+FREE_MODEL = "auto"
+FALLBACK_HINTS = ("hit your", "usage limit", "weekly limit", "rate limit", "out of usage",
+                  "not logged in", "please run /login", "invalid api key")  # fmt: skip
+
+Runner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def free_env(environ: Mapping[str, str] | None = None) -> dict[str, str] | None:
+    """Claude Code's environment against the free router, or None when it is switched off
+    or has no key (the brain's switch and key, T20)."""
+    env = dict(os.environ if environ is None else environ)
+    if free_llm.switched_off(env):
+        return None
+    key = free_llm.load_key(env)
+    if not key:
+        return None
+    env.pop("ANTHROPIC_API_KEY", None)
+    model = {"ANTHROPIC_MODEL": FREE_MODEL, "ANTHROPIC_SMALL_FAST_MODEL": FREE_MODEL,
+             "CLAUDE_CODE_SUBAGENT_MODEL": FREE_MODEL}  # fmt: skip
+    return env | model | {"ANTHROPIC_BASE_URL": FREE_URL, "ANTHROPIC_AUTH_TOKEN": key}
+
+
+def claude(
+    prompt: str,
+    root: Path,
+    runner: Runner = subprocess.run,
+    environ: Mapping[str, str] | None = None,
+) -> str:
+    """The agent of a real run: Claude Code, headless, only the tools of `TOOLS`. When Claude
+    has reached its limit or is logged out, the same Claude Code on the free router (T38)."""
     args = ["claude", "-p", "--output-format", "text", "--permission-mode", "dontAsk",
             "--strict-mcp-config", "--no-session-persistence",
             "--allowedTools", *TOOLS]  # fmt: skip
-    done = subprocess.run(
-        args, input=prompt, cwd=root, capture_output=True, text=True, timeout=TIMEOUT, check=False
-    )
-    if done.returncode != 0:
-        raise ApplyError(f"claude: {(done.stderr or done.stdout).strip()[-300:]}")
-    return done.stdout
+
+    def once(env: dict[str, str] | None) -> subprocess.CompletedProcess[str]:
+        return runner(
+            args, input=prompt, cwd=root, capture_output=True, text=True, timeout=TIMEOUT,
+            check=False, env=env,
+        )  # fmt: skip
+
+    done = once(None if environ is None else dict(environ))
+    if done.returncode == 0:
+        return done.stdout
+    said = (done.stderr or done.stdout).strip()
+    free = free_env(environ) if any(h in said.lower() for h in FALLBACK_HINTS) else None
+    if free is None:
+        raise ApplyError(f"claude: {said[-300:]}")
+    again = once(free)
+    if again.returncode != 0:
+        tail = (again.stderr or again.stdout).strip()[-200:]
+        raise ApplyError(f"claude: {said[-150:]}; FreeLLMAPI: {tail}")
+    return f"{again.stdout}\n{FREE_MARK}"
+
+
+FREE_MARK = "(via FreeLLMAPI: Claude at its limit)"
 
 
 def clone_tests(root: Path) -> tuple[bool, str]:
@@ -178,18 +225,28 @@ def run(
             outcome = Outcome("failed", f"Удосконалення навчання не вдалось: {str(error)[:200]}")
             _log(cfg, today, outcome)
             return outcome
+        free = FREE_MARK in answer
         stop, task = _judge(root, base, answer, check)
         if stop is not None:
+            stop = _via(stop, free)
             _log(cfg, today, stop)
             return stop
         named = f"feat/{task}-improve-learning"
         _git(root, "branch", "-m", named)
         title = _git(root, "log", "-1", "--format=%s").stdout.strip()
-        outcome = _ship(root, hub, named, title, _last(answer)[1], task)
+        outcome = _via(_ship(root, hub, named, title, _last(answer)[1], task), free)
         _log(cfg, today, outcome)
     if outcome.status == "merged" and live is not None:
         _pull_live(live)
     return outcome
+
+
+def _via(outcome: Outcome, free: bool) -> Outcome:
+    """The line names the free router when it, not Claude, did the run (T38)."""
+    if not free:
+        return outcome
+    line = f"{outcome.line} (зробив замінник FreeLLMAPI: Claude на ліміті)"
+    return Outcome(outcome.status, line, outcome.task, outcome.pr)
 
 
 def _ship(root: Path, hub: Hub, branch: str, title: str, said: str, task: str) -> Outcome:

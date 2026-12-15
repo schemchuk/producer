@@ -409,6 +409,21 @@ needs, his word 2026-12-03):
 - **Tests:** `tests/test_sync_mains.py` (level, behind clean, behind on a task branch, behind
   dirty, content ahead with origin ahead too, other commits ahead, the brain).
 
+### T38 — The daily improvement goes on through the free router when Claude hits its limit (his word 2026-12-15)
+- **Why:** "я ж підключив глобально якийсь замінник, коли ліміт падає." The 12:00 run of
+  2026-12-15 failed with "claude: You've hit your 5-hour limit": `improve.claude` called
+  `claude -p` directly, and the brain's global fallback (T20, ADR 014) takes only tool-less
+  jobs, while this one edits code.
+- **Change:** on a reached limit or a logged-out Claude Code, `improve.claude` runs the same
+  Claude Code again against the local FreeLLMAPI, which speaks the Anthropic Messages API
+  (`ANTHROPIC_BASE_URL`, its key, model `auto`): same tools, same prompt. The guards stay as
+  they are (allowed files, full tests, green CI). The key and the switch are the brain's
+  (`FREELLMAPI_API_KEY`, `BRAIN_FREE_FALLBACK=0` turns it off). The line for him names the
+  free router; the input is this public repo only.
+- **Accept:** the rerun of 2026-12-15 ends with a line, not "не вдалось: claude: ...limit".
+- **Tests:** `tests/test_improve.py` (limit goes to the router with its env; switched off or
+  no key: Claude's error; another error does not fall back).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

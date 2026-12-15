@@ -41,9 +41,12 @@ sources:
     what: >-
       The local FreeLLMAPI router on this machine: free model tiers that write the words of
       jobs listed in `knowledge/models.yaml` as public input (ADR 012). It sends nothing of
-      ours but public YouTube data; it returns words, never data.
+      ours but public YouTube data; it returns words, never data. Since T38 it also runs the
+      daily learning improvement when Claude is at its limit: Claude Code against its
+      Anthropic Messages API, on this public repo only.
     urls:
       - http://127.0.0.1:3001/v1/
+      - http://127.0.0.1:3001/
     basis: >-
       Runs on his PC (user service `freellmapi`) with his own provider keys, on each
       provider's free tier and its terms; only public data is sent (rules as code).
