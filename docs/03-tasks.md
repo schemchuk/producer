@@ -376,6 +376,21 @@ needs, his word 2026-12-03):
 - **Tests:** `tests/test_patterns.py` (loose cards counted, logged and named; none named when
   all are caught; the live file catches each new cluster and does not mix the neighbours).
 
+### T36 — Findings reach the director before it learns, and the producer watches it learn (his word 2026-12-15)
+- **Why:** "режисер ... робить вигляд роботи, нічого не вчиться". The producer is one of its
+  learning sources and fed it nothing: findings are made by the weekly run at 09:30, the
+  director learned at 09:00 (on 2026-12-14 it read 0 findings, the producer wrote 5 at 09:34).
+  Director T21-T23 make it learn daily; Hivewood T65 gives its numbers the plan id.
+- **Change:** new `producer-findings.timer`, daily 08:30: `producer numbers` then `producer
+  findings`, data clone committed and pushed, no message (the weekly run keeps its own). The
+  weekly report gets a block "Режисер": lessons kept, dropped and rolled back in the week (from
+  the director's live clone, `git log` trailers `Lesson-Id`), its first-answer pass rate when
+  T22 writes it, new entries of its `knowledge/wanted-checks.yaml`, each one written as a
+  director task by the session that reads it (T28).
+- **Accept:** the timer runs before 09:15; a week with no kept lesson says so in the block.
+- **Tests:** the block from a fake director clone (lessons, none, a wanted check); the timer
+  unit's time.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
