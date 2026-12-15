@@ -8,6 +8,7 @@ may_change:
   - market/queries.yaml
   - market/fast-from-zero.yaml
   - market/formats.yaml
+  - market/value.yaml  # a view's price (T41), when a better source is found
   - quality/*.yaml
   - his/levers.yaml  # only a lever's `now`, after a change that helped (T26)
 

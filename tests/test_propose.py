@@ -168,3 +168,19 @@ def test_prompt_and_schema_load() -> None:
     assert "Ukrainian" in runner.prompt(propose.JOB)
     schema = runner.schema(propose.JOB)
     assert schema["required"] == ["slug", "name"]  # the parts are checked by code, not schema
+
+
+def test_the_model_sees_the_cards_that_earn_first_not_the_most_viewed() -> None:
+    """T41: an Indian Shorts channel with 30x the views ranks below a US long-video one."""
+    doc = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    cheap = copy.deepcopy(doc)
+    cheap["channel"].update(id="UCcheap", country="IN")
+    cheap.update(shows="Daily life tips", made="Vertical Shorts under a minute")
+    cheap["numbers"]["views_per_day"]["value"] = 300_000.0
+    paying = copy.deepcopy(doc)
+    paying["channel"].update(id="UCpaying", country="US")
+    paying.update(shows="Science explained", made="Long-form videos of twenty minutes")
+    paying["numbers"]["views_per_day"]["value"] = 10_000.0
+    assert [d["channel"]["id"] for d in propose.pick([cheap, paying])] == ["UCpaying", "UCcheap"]
+    task = propose.task([paying], "2027-01-05")
+    assert '"length": "long"' in task and '"usd_per_day_estimate": 200.0' in task

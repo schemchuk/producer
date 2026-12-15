@@ -5,8 +5,8 @@ make its learning better by itself (his word 2026-12-14). Today you find the ONE
 point of how it learns and fix it, in this worktree, by the project's own rules.
 
 Read first: `CLAUDE.md`, `docs/01-spec.md` (F1, F2, F12), `knowledge/learn.yaml`,
-`src/producer/learn.py`, `src/producer/patterns.py`, `src/producer/his_learn.py`, the last
-tasks of `docs/03-tasks.md`. The private data clone is `{data}` (read only): cards in
+`src/producer/learn.py`, `src/producer/patterns.py`, `src/producer/value.py`,
+`src/producer/his_learn.py`, the last tasks of `docs/03-tasks.md`. The private data clone is `{data}` (read only): cards in
 `cards/`, `records/lessons.json`, `records/patterns.json`, `records/his/`, `records/scan-log.json`,
 `records/improve.json` (what earlier runs did: do not repeat them).
 
@@ -14,6 +14,11 @@ The weakest point is one of: data the producer already has and learns nothing fr
 rule that can never fire; a summary that hides what he should see; a measure that is wrong
 or too coarse (for example a format matched by keywords that misses or mixes channels).
 Pick the one that brings the most real knowledge for the first channel proposal.
+Judge by money, never by views alone (his word 2026-12-15: "аудиторія також має свою ціну"):
+a view's worth depends on the niche, the audience's country and Shorts against long videos
+(`knowledge/market/value.yaml`, `docs/learning/03-value-of-a-view.md`). A change that only
+finds more views of a cheap audience is not a gain; a better price source, a truer country
+or length of a card, or a niche the prices miss is.
 Judge formats by the market, never by what the studio can make today (2D or anything else):
 a capability the studio lacks is named with what it is, why, cost and benefit, as a proposal
 to him, never a reason to drop a format.

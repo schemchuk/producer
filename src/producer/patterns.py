@@ -2,11 +2,13 @@
 
 The market scan keeps one card per channel with what it shows and how it is made. This
 module groups the cards into the formats of `knowledge/market/formats.yaml` and ranks them by
-views per day, so the producer learns what grows from the cards it already has, every day,
-not only which query to drop. A format is ranked by the market, never by what the studio can
-make today: its tools are named, so a missing one becomes a proposal to him (his word
-2026-12-14). Each run is kept in `records/patterns.json` of the data clone,
-so the summary can say how a format moved since the week before.
+estimated money per day (T41: a view's price by niche, audience country and length, from
+`knowledge/market/value.yaml`; views are named beside it), so the producer learns what
+grows from the cards it already has, every day, not only which query to drop. A format is
+ranked by the market, never by what the studio can make today: its tools are named, so a
+missing one becomes a proposal to him (his word 2026-12-14). Each run is kept in
+`records/patterns.json` of the data clone, so the summary can say how a format moved since
+the week before.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from typing import Any
 
 import yaml
 
-from producer import config, scan
+from producer import config, scan, value
 
 FORMATS = config.REPO_ROOT / "knowledge" / "market" / "formats.yaml"
 LOG = Path("records") / "patterns.json"
@@ -65,6 +67,9 @@ class Stat:
     tools: tuple[str, ...] = ()  # the most common tools of its channels, from the cards
     long: int = 0  # channels of long videos only (T39)
     long_views_per_day: float | None = None  # their median; None without one (T39)
+    value_per_day: float = 0.0  # median estimated money a day, USD (T41)
+    long_value_per_day: float | None = None  # the long ones' median money a day (T41)
+    cheap: int = 0  # channels from a country whose views sell cheap (T41)
 
 
 def load(path: Path = FORMATS) -> Settings:
@@ -100,12 +105,17 @@ def _views(card: dict[str, Any]) -> float:
     return float(card["numbers"]["views_per_day"]["value"])
 
 
-def stats(cards: list[dict[str, Any]], settings: Settings) -> list[Stat]:
-    """One line per format with at least one channel, the best (by median views) first.
+def stats(
+    cards: list[dict[str, Any]], settings: Settings, prices: value.Prices | None = None
+) -> list[Stat]:
+    """One line per format with at least one channel, the best (by median money) first.
 
     Shorts and long videos are counted apart, and the long ones get their own median: a
     format whose views come from Shorts alone must not look like one that grows long videos.
+    Money is views priced by the channel's country, its length and the format's niche (T41):
+    many cheap views must not outrank fewer views that pay.
     """
+    prices = prices or value.load()
     out = []
     for f in settings.formats:
         found = [c for c in cards if re.search(f.match, _text(c))]
@@ -115,18 +125,22 @@ def stats(cards: list[dict[str, Any]], settings: Settings) -> list[Stat]:
         kinds = [length(c, settings) for c in found]
         long = [_views(c) for c, kind in zip(found, kinds, strict=True) if kind == "long"]
         tools = Counter(str(x).lower() for c in found for x in c.get("tools") or [])
+        money = [value.per_day(c, kind, prices, f.id) for c, kind in zip(found, kinds, strict=True)]
+        long_money = [m for m, kind in zip(money, kinds, strict=True) if kind == "long"]
         out.append(Stat(f.id, f.name, len(found), statistics.median(_views(c) for c in found),
                         statistics.median(ages), kinds.count("shorts"), f.risk,
                         tuple(name for name, _ in tools.most_common(3)), len(long),
-                        statistics.median(long) if long else None))  # fmt: skip
-    return sorted(out, key=lambda s: -s.views_per_day)
+                        statistics.median(long) if long else None, statistics.median(money),
+                        statistics.median(long_money) if long_money else None,
+                        sum(prices.cheap(value.country(c)) for c in found)))  # fmt: skip
+    return sorted(out, key=lambda s: (-s.value_per_day, -s.views_per_day))
 
 
 def best_long(found: list[Stat], settings: Settings) -> Stat | None:
-    """The format with the highest median views of its long videos, among those that have at
+    """The format whose long videos earn most (median money, T41), among those that have at
     least `min_channels` long-video channels and may be proposed; None if none has."""
     fit = [s for s in found if s.risk is None and s.long >= settings.min_channels]
-    return max(fit, key=lambda s: s.long_views_per_day or 0.0, default=None)
+    return max(fit, key=lambda s: s.long_value_per_day or 0.0, default=None)
 
 
 def unmatched(cards: list[dict[str, Any]], settings: Settings) -> list[dict[str, Any]]:
@@ -137,6 +151,17 @@ def unmatched(cards: list[dict[str, Any]], settings: Settings) -> list[dict[str,
 def ranked(found: list[Stat], settings: Settings) -> list[Stat]:
     """Formats the producer may propose and has enough channels to judge, best first."""
     return [s for s in found if s.risk is None and s.channels >= settings.min_channels]
+
+
+def audience(cards: list[dict[str, Any]], prices: value.Prices) -> str | None:
+    """One line on how many cards come from countries whose views sell cheap (T41)."""
+    cheap = [value.country(c) or "" for c in cards if prices.cheap(value.country(c))]
+    if not cards or not cheap:
+        return None
+    top = ", ".join(name for name, _ in Counter(cheap).most_common(4))
+    return (f"• Дешева аудиторія: {len(cheap)} з {len(cards)} каналів з країн, де 1000 "
+            f"довгих переглядів дають менше ${value.CHEAP} ({top}); їхні перегляди не наша "
+            f"мета.")  # fmt: skip
 
 
 def read_log(cfg: config.Config) -> list[dict[str, Any]]:
@@ -184,11 +209,13 @@ def lines(
     if not cards:
         return ["Ринок: ще нема жодної картки каналу."]
     old = {f["id"]: f for f in before.get("formats", [])}
-    out = [f"Ринок: що росте з нуля ({cards} каналів у картках), найкраще за медіаною "
-           f"переглядів на день:"]  # fmt: skip
+    out = [f"Ринок: що росте з нуля ({cards} каналів у картках), найкраще за грошима на "
+           f"день (оцінка: ніша, країна, Shorts чи довгі):"]  # fmt: skip
     for s in ranked(found, settings)[: settings.top]:
-        text = (f"• {s.name}: {s.channels} каналів, {_thousands(s.views_per_day)} переглядів "
-                f"на день, вік {s.age_days:.0f} дн.")  # fmt: skip
+        money = value.money(s.value_per_day)
+        text = (f"• {s.name}: {s.channels} каналів, ≈ {money} на день "
+                f"({_thousands(s.views_per_day)} переглядів), "
+                f"вік {s.age_days:.0f} дн.")  # fmt: skip
         if s.id in old and old[s.id]["channels"] != s.channels:
             text += f" (каналів було {old[s.id]['channels']})"
         text += f" Shorts: {s.shorts}, довгі: {s.long}"
@@ -199,9 +226,10 @@ def lines(
             text += f" Роблять: {', '.join(s.tools)}."
         out.append(text)
     if best := best_long(found, settings):
-        out.append(f"• Найкраще в довгих відео (перегляд Shorts коштує менше): {best.name}: "
-                   f"{best.long} каналів, {_thousands(best.long_views_per_day or 0.0)} "
-                   f"переглядів на день.")  # fmt: skip
+        out.append(f"• Найкраще в довгих відео (перегляд Shorts коштує в 10-30 разів менше): "
+                   f"{best.name}: {best.long} каналів, ≈ "
+                   f"{value.money(best.long_value_per_day or 0.0)} на день "
+                   f"({_thousands(best.long_views_per_day or 0.0)} переглядів).")  # fmt: skip
     if loose:
         views = statistics.median(float(c["numbers"]["views_per_day"]["value"]) for c in loose)
         out.append(f"• Без формату: {len(loose)} з {cards} каналів, {_thousands(views)} "
@@ -222,8 +250,12 @@ def run(
 ) -> tuple[list[str], bool]:
     """Group the cards, keep the run; the summary lines and whether the top moved."""
     settings = settings or load()
+    prices = value.load()
     cards = scan.cards(cfg)
-    found = stats(cards, settings)
+    found = stats(cards, settings, prices)
     loose = unmatched(cards, settings)
     before = record(cfg, found, len(cards), today, len(loose))
-    return lines(found, settings, len(cards), before, loose), moved(found, settings, before)
+    out = lines(found, settings, len(cards), before, loose)
+    if line := audience(cards, prices):
+        out.append(line)
+    return out, moved(found, settings, before)

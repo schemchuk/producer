@@ -41,6 +41,8 @@ ALLOWED = (
     "src/producer/quality.py",
     "src/producer/cli.py",
     "knowledge/market/formats.yaml",
+    "knowledge/market/value.yaml",
+    "src/producer/value.py",
     "knowledge/market/queries.yaml",
     "knowledge/quality/*.yaml",
     "tests/test_*.py",
