@@ -391,6 +391,19 @@ needs, his word 2026-12-03):
 - **Tests:** the block from a fake director clone (lessons, none, a wanted check); the timer
   unit's time.
 
+### T37 — Every neighbour's main is level with its origin, unprompted (his word 2026-12-15)
+- **Why:** "синхронізувати локальну гілку майн і орігін майн у всіх суміжних проектах. зробити
+  це правилом, щоб агент виконував без нагадування." On 2026-12-15 Hivewood's main held 32
+  unpushed `content:` commits and was one behind; the brain's checkout was 55 behind.
+- **Change:** `scripts/sync-mains.sh` (fetches in parallel; behind: fast-forward, also when main
+  is not checked out; ahead by `content:` commits only: merge origin and push; other commits,
+  a dirty main, an operation in progress, the brain's own commits: named, not touched; the
+  brain is never pushed). A SessionStart hook in `.claude/settings.json` runs it; CLAUDE.md
+  makes resolving what it names part of the session.
+- **Accept:** the live run after the manual sync of 2026-12-15 prints "mains: all level".
+- **Tests:** `tests/test_sync_mains.py` (level, behind clean, behind on a task branch, behind
+  dirty, content ahead with origin ahead too, other commits ahead, the brain).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
