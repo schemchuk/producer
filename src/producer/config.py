@@ -52,6 +52,8 @@ class Project:
 class Config:
     data: Path
     projects: tuple[Project, ...]
+    # The director's live clone, read by the weekly block "Режисер" (T36). Unset: no block.
+    director: Path | None = None
 
     def project(self, name: str) -> Project:
         for project in self.projects:
@@ -143,7 +145,13 @@ def parse(text: str, repo_root: Path = REPO_ROOT) -> Config:
                 drawn_since=drawn_since,
             )  # fmt: skip
         )
-    return Config(data=data, projects=tuple(projects))
+    director_table = raw.get("director", {})
+    if not isinstance(director_table, dict):
+        raise ConfigError("[director] must be a table")
+    director = (
+        _path(director_table["clone"], "[director] clone") if "clone" in director_table else None
+    )
+    return Config(data=data, projects=tuple(projects), director=director)
 
 
 def load(path: Path | None = None) -> Config:

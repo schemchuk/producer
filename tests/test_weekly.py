@@ -126,3 +126,35 @@ def test_a_failed_run_in_the_month_is_a_request(
     cfg, _ = _setup(tmp_path)
     outcome = weekly.run(cfg, LoggedOut(), now=NOW)
     assert (outcome.ok, outcome.kind) == (False, "request")
+
+
+def test_the_report_carries_the_director_block(tmp_path: Path) -> None:
+    cfg, _ = _setup(tmp_path)
+    clone = tmp_path / "director"
+    subprocess.run(["git", "init", "-q", str(clone)], check=True)
+    _git(clone, "-c", "user.email=t@example.com", "-c", "user.name=test", "commit", "-q",
+         "--allow-empty", "-m", "init")  # fmt: skip
+    cfg = config.Config(data=cfg.data, projects=cfg.projects, director=clone)
+    outcome = weekly.run(cfg, Recorded(), now=NOW)
+    assert "Режисер за тиждень: уроків збережено 0, відкинуто 0, відкочено 0." in outcome.text
+    assert "Збережених уроків за тиждень нема." in outcome.text
+
+
+def test_the_daily_run_pushes_findings_and_sends_nothing(tmp_path: Path) -> None:
+    cfg, remote = _setup(tmp_path)
+    assert weekly.daily(cfg, Recorded(), now=NOW) is None
+    assert "findings/2026-12-07.json" in _git(remote, "ls-tree", "-r", "--name-only", "HEAD")
+    assert "daily findings" in _git(remote, "log", "-1", "--format=%s")
+    assert _git(cfg.data, "status", "--short") == ""
+
+
+def test_the_daily_run_names_a_failure(tmp_path: Path) -> None:
+    cfg, _ = _setup(tmp_path)
+
+    class Broken(Recorded):
+        def ask(self, job: Job, task: str) -> dict[str, object]:
+            raise ClaudeAuthError()
+
+    problem = weekly.daily(cfg, Broken(), now=NOW)
+    assert problem == (str(ClaudeAuthError()) or "ClaudeAuthError")
+    assert not (cfg.data / "findings").exists()

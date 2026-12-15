@@ -152,6 +152,9 @@ def build_parser() -> argparse.ArgumentParser:
     comments_cmd.add_argument(
         "--dry-run", action="store_true", help="read and sort; ask nothing, keep nothing"
     )
+    commands.add_parser(
+        "daily-findings", help="numbers -> findings, pushed, no message (the 08:30 timer's job)"
+    )
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
     commands.add_parser(
@@ -1174,6 +1177,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.his_command == "comments":
             return _his_comments(args.project, args.dry_run)
         parser.parse_args(["his", "--help"])
+    if args.command == "daily-findings":
+        from producer import weekly
+
+        return weekly.daily_main()
     if args.command == "weekly":
         from producer import weekly
 

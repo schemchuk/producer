@@ -179,3 +179,16 @@ def test_units_run_from_the_live_clone_and_the_timer_catches_up() -> None:
     assert timer["Timer"]["Persistent"] == "true"
     assert timer["Timer"]["OnCalendar"].startswith("Mon ")
     assert timer["Install"]["WantedBy"] == "timers.target"
+
+
+def test_daily_findings_run_before_the_director_learns() -> None:
+    live = "%h/.local/share/producer"
+    service, timer = _unit("producer-findings.service"), _unit("producer-findings.timer")
+    assert service["Service"]["ExecStart"] == f"{live}/.venv/bin/producer daily-findings"
+    assert service["Service"]["Type"] == "oneshot"
+    when = timer["Timer"]["OnCalendar"]
+    assert when == "*-*-* 08:30:00"
+    delay = int(timer["Timer"]["RandomizedDelaySec"].removesuffix("min"))
+    assert 30 + delay < 45  # the director learns at 09:15 (its T21)
+    assert timer["Timer"]["Persistent"] == "true"
+    assert timer["Install"]["WantedBy"] == "timers.target"
