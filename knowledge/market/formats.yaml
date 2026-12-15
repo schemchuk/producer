@@ -7,6 +7,13 @@
 # falls into none is counted in the summary (T35): a big count means a format is missing here.
 min_channels: 5  # fewer channels: the format is listed, not ranked
 top: 3           # formats named in the weekly summary
+# Shorts or long videos (T39): regexes on the card's `made`, lower case. A card that matches
+# one only is of that kind; both or neither: unclear, counted in neither. A Shorts view and a
+# long-form view are not the same thing, so each format names its long videos' median apart.
+# Shorts can run up to three minutes, so "a few minutes" alone decides nothing.
+length:
+  shorts: '\bshorts\b|\bshort[-‑ ]form|vertical|very short|(?:about|around|under|just over|a little over|only) a minute|\bseconds?\b'
+  long: 'long[-‑ ]?(?:form|duration)|longer|extended videos|(?:feature|full|medium)[-‑ ]length|in[-‑ ]depth|\blong (?:\w+ )?(?:videos?|uploads?|episodes?|documentar\w*|compilations?|narratives?|stor\w*|songs?|mixes?)|\b(?:ten|twenty|thirty|forty|fifty|fifteen|several|\d{2,})[-‑ ](?:to [\w-]+ )?minutes?|\bhours?\b|feature film|compilations?'
 formats:
   - id: cozy-village
     name: затишні мальовані історії села й кухні

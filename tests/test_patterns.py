@@ -138,3 +138,69 @@ def test_the_live_formats_do_not_mix_neighbours(shows: str, fmt: str) -> None:
 def test_a_format_names_its_tools_whatever_the_studio_has() -> None:
     text = "\n".join(patterns.lines(patterns.stats(CARDS, SETTINGS), SETTINGS, 5, {}))
     assert "Роблять: 3d animation." in text
+
+
+@pytest.mark.parametrize(
+    ("made", "kind"),
+    [
+        ("Vertical Shorts under a minute, posted daily.", "shorts"),
+        ("Very short Shorts, only seconds long, AI-generated.", "shorts"),
+        ("Short story clips of a couple of minutes, in Hindi.", "unclear"),
+        ("Short explainers of two to three minutes with emoji titles.", "unclear"),
+        ("Regularly uploaded long‑form narrative videos with twists.", "long"),
+        ("Long videos of roughly twenty to thirty minutes.", "long"),
+        ("A long video of about a dozen minutes, in 3D animation.", "long"),
+        ("Daily Shorts released as parts, then collected into long compilations.", "unclear"),
+    ],
+)
+def test_the_live_file_tells_shorts_from_long_videos(made: str, kind: str) -> None:
+    assert patterns.length({"made": made}, patterns.load()) == kind
+
+
+LENGTHS = [
+    _card("Cozy village tales", 400_000, made="Vertical Shorts under a minute"),
+    _card("Cozy village tales", 300_000, made="Vertical Shorts under a minute"),
+    _card("Cozy village tales", 20_000, made="Long videos of twenty minutes"),
+    _card("Village stories", 50_000, made="Short story clips of a few minutes"),
+    _card("Space facts", 90_000, made="Long-form videos"),
+    _card("Space facts", 70_000, made="Long-form videos"),
+]
+
+
+def test_a_format_counts_shorts_and_long_videos_apart() -> None:
+    found = patterns.stats(LENGTHS, SETTINGS)
+    cozy = next(s for s in found if s.id == "cozy")
+    assert (cozy.channels, cozy.shorts, cozy.long, cozy.long_views_per_day) == (4, 2, 1, 20_000)
+    facts = next(s for s in found if s.id == "facts")
+    assert (facts.shorts, facts.long, facts.long_views_per_day) == (0, 2, 80_000)
+
+
+def test_the_summary_names_the_split_and_the_best_long_format() -> None:
+    found = patterns.stats(LENGTHS, SETTINGS)
+    text = "\n".join(patterns.lines(found, SETTINGS, len(LENGTHS), {}))
+    assert "затишні: 4 каналів, 175 тис." in text
+    assert "Shorts: 2, довгі: 1 (20 тис. на день)." in text
+    assert "Найкраще в довгих відео (перегляд Shorts коштує менше): факти: 2 каналів" in text
+    assert "факти: 2 каналів, 80 тис. переглядів на день." in text
+
+
+def test_no_best_long_format_without_enough_long_channels() -> None:
+    found = patterns.stats(CARDS, SETTINGS)  # one long channel only
+    assert patterns.best_long(found, SETTINGS) is None
+    text = "\n".join(patterns.lines(found, SETTINGS, len(CARDS), {}))
+    assert "Найкраще в довгих" not in text
+    assert "Shorts: 1, довгі: 1 (100 тис. на день)." in text
+
+
+def test_the_log_keeps_the_long_videos(tmp_path: Path) -> None:
+    cfg = config.Config(data=tmp_path, projects=())
+    patterns.record(cfg, patterns.stats(LENGTHS, SETTINGS), 6, date(2026, 12, 15))
+    facts = next(f for f in patterns.read_log(cfg)[-1]["formats"] if f["id"] == "facts")
+    assert (facts["long"], facts["long_views_per_day"]) == (2, 80_000)
+
+
+def test_a_bad_length_regex_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "f.yaml"
+    path.write_text("formats: []\nlength: {shorts: '('}\n")
+    with pytest.raises(patterns.PatternsError):
+        patterns.load(path)
