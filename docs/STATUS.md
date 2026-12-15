@@ -2,6 +2,14 @@
 
 Handoff for the next session (updated 2026-12-15).
 
+- **2026-12-15, T41 done (#68): money per view, not views (his word "аудиторія також має свою
+  ціну").** Formats are ranked by estimated money a day (`knowledge/market/value.yaml`: RPM by
+  country, Shorts or long, niche factor; research in `docs/learning/03-value-of-a-view.md`).
+  Live dry run on 228 cards: science, sleep music, money lead; kids fall to 13th of 14; 106 of
+  228 channels come from cheap-view countries (IN, PK, UA, NG). Live clone on 5f6189f; the
+  next daily `producer learn` summary carries it. Open with him: a long monthly compilation for
+  Hivewood (its Ukrainian Shorts are the cheapest views there are, ~0.02 USD per 1 000).
+
 - **2026-12-15, T36 done (#63): findings reach the director before it learns.**
   `producer-findings.timer` daily 08:30 (`producer daily-findings`: numbers -> findings ->
   pushed, no message), enabled; live run 11:32: 7 findings in `findings/2026-12-15.json`, data
