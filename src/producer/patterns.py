@@ -40,11 +40,17 @@ class Format:
     risk: str | None = None
 
 
+SHORTS = r"\bshorts\b|vertical|under a minute|\bseconds?\b"
+LONG = r"long[- ]?form|\blong videos?\b|\b\d{2,}[- ]minutes?|\bhours?\b"
+
+
 @dataclass(frozen=True)
 class Settings:
     formats: tuple[Format, ...]
     min_channels: int
     top: int
+    shorts: str = SHORTS  # regex on `made`: a channel of Shorts (T39)
+    long: str = LONG  # regex on `made`: a channel of long videos (T39)
 
 
 @dataclass(frozen=True)
@@ -54,9 +60,11 @@ class Stat:
     channels: int
     views_per_day: float  # median
     age_days: float  # median
-    shorts: int
+    shorts: int  # channels of Shorts only (T39: was any "short" in `made`)
     risk: str | None
     tools: tuple[str, ...] = ()  # the most common tools of its channels, from the cards
+    long: int = 0  # channels of long videos only (T39)
+    long_views_per_day: float | None = None  # their median; None without one (T39)
 
 
 def load(path: Path = FORMATS) -> Settings:
@@ -65,8 +73,13 @@ def load(path: Path = FORMATS) -> Settings:
         formats = tuple(Format(**f) for f in doc["formats"])
         for f in formats:
             re.compile(f.match)
-        return Settings(formats, int(doc.get("min_channels", 5)), int(doc.get("top", 3)))
-    except (OSError, yaml.YAMLError, KeyError, TypeError, re.error) as error:
+        length = doc.get("length") or {}
+        shorts, long = str(length.get("shorts", SHORTS)), str(length.get("long", LONG))
+        for pattern in (shorts, long):
+            re.compile(pattern)
+        return Settings(formats, int(doc.get("min_channels", 5)), int(doc.get("top", 3)),
+                        shorts, long)  # fmt: skip
+    except (OSError, yaml.YAMLError, KeyError, TypeError, AttributeError, re.error) as error:
         raise PatternsError(f"{path}: {error}") from error
 
 
@@ -74,21 +87,46 @@ def _text(card: dict[str, Any]) -> str:
     return f"{card.get('shows') or ''} {card.get('made') or ''}".lower()
 
 
+def length(card: dict[str, Any], settings: Settings) -> str:
+    """ "shorts", "long" or "unclear" (both kinds named, or neither), from the card's `made`."""
+    made = str(card.get("made") or "").lower()
+    shorts, long = re.search(settings.shorts, made), re.search(settings.long, made)
+    if shorts and not long:
+        return "shorts"
+    return "long" if long and not shorts else "unclear"
+
+
+def _views(card: dict[str, Any]) -> float:
+    return float(card["numbers"]["views_per_day"]["value"])
+
+
 def stats(cards: list[dict[str, Any]], settings: Settings) -> list[Stat]:
-    """One line per format with at least one channel, the best (by median views) first."""
+    """One line per format with at least one channel, the best (by median views) first.
+
+    Shorts and long videos are counted apart, and the long ones get their own median: a
+    format whose views come from Shorts alone must not look like one that grows long videos.
+    """
     out = []
     for f in settings.formats:
         found = [c for c in cards if re.search(f.match, _text(c))]
         if not found:
             continue
-        views = [float(c["numbers"]["views_per_day"]["value"]) for c in found]
         ages = [float(c["rule"]["age_days"]) for c in found]
-        shorts = sum("short" in str(c.get("made") or "").lower() for c in found)
+        kinds = [length(c, settings) for c in found]
+        long = [_views(c) for c, kind in zip(found, kinds, strict=True) if kind == "long"]
         tools = Counter(str(x).lower() for c in found for x in c.get("tools") or [])
-        out.append(Stat(f.id, f.name, len(found), statistics.median(views),
-                        statistics.median(ages), shorts, f.risk,
-                        tuple(name for name, _ in tools.most_common(3))))  # fmt: skip
+        out.append(Stat(f.id, f.name, len(found), statistics.median(_views(c) for c in found),
+                        statistics.median(ages), kinds.count("shorts"), f.risk,
+                        tuple(name for name, _ in tools.most_common(3)), len(long),
+                        statistics.median(long) if long else None))  # fmt: skip
     return sorted(out, key=lambda s: -s.views_per_day)
+
+
+def best_long(found: list[Stat], settings: Settings) -> Stat | None:
+    """The format with the highest median views of its long videos, among those that have at
+    least `min_channels` long-video channels and may be proposed; None if none has."""
+    fit = [s for s in found if s.risk is None and s.long >= settings.min_channels]
+    return max(fit, key=lambda s: s.long_views_per_day or 0.0, default=None)
 
 
 def unmatched(cards: list[dict[str, Any]], settings: Settings) -> list[dict[str, Any]]:
@@ -153,9 +191,17 @@ def lines(
                 f"на день, вік {s.age_days:.0f} дн.")  # fmt: skip
         if s.id in old and old[s.id]["channels"] != s.channels:
             text += f" (каналів було {old[s.id]['channels']})"
+        text += f" Shorts: {s.shorts}, довгі: {s.long}"
+        if s.long_views_per_day is not None:
+            text += f" ({_thousands(s.long_views_per_day)} на день)"
+        text += "."
         if s.tools:
             text += f" Роблять: {', '.join(s.tools)}."
         out.append(text)
+    if best := best_long(found, settings):
+        out.append(f"• Найкраще в довгих відео (перегляд Shorts коштує менше): {best.name}: "
+                   f"{best.long} каналів, {_thousands(best.long_views_per_day or 0.0)} "
+                   f"переглядів на день.")  # fmt: skip
     if loose:
         views = statistics.median(float(c["numbers"]["views_per_day"]["value"]) for c in loose)
         out.append(f"• Без формату: {len(loose)} з {cards} каналів, {_thousands(views)} "

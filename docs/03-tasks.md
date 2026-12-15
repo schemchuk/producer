@@ -424,6 +424,27 @@ needs, his word 2026-12-03):
 - **Tests:** `tests/test_improve.py` (limit goes to the router with its env; switched off or
   no key: Claude's error; another error does not fall back).
 
+### T39 — Shorts and long videos are counted apart, and long videos get their own median (learning run 2026-12-15)
+- **Why:** a format was ranked by one median of views per day over Shorts and long-video
+  channels together, and its `shorts` count was any "short" in the card's `made`: "short story
+  clips of a couple of minutes" counted as Shorts (139 of 228 cards, the real Shorts are 99).
+  The summary showed neither. A Shorts view is worth far less than a long-form one, and the
+  first channel proposal must say which of the two it grows: on the live cards the long
+  videos of the top formats grow 24-83k views a day against 167-205k for the whole format,
+  and the best format in long videos is not in the top three at all.
+- **Change:** `knowledge/market/formats.yaml` gets `length` (regexes on `made` for Shorts and
+  for long videos, lessons may change them; both or neither: unclear, counted in neither,
+  since Shorts run up to three minutes). `patterns.length` classifies a card; each `Stat` keeps
+  Shorts, long videos and the long ones' median (also in `records/patterns.json`). Each top
+  format's line names "Shorts: n, довгі: m (x на день)", and one more line names the format
+  best in long videos among those with at least `min_channels` long-video channels.
+- **Accept:** the live dry run of 2026-12-15 counts 99 Shorts and 71 long-video channels of
+  228; the kids' format shows 11 long-video channels at 27k a day against 169k for all; twist
+  mini-stories are named best in long videos (135k a day).
+- **Tests:** `tests/test_patterns.py` (the live file on Shorts, long and unclear `made`, also
+  the non-breaking hyphen; counts and median apart; the summary's split and best long line;
+  none without enough long channels; kept in the log; a bad regex refused).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.
