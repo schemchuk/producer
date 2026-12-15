@@ -1,6 +1,17 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-12).
+Handoff for the next session (updated 2026-12-15).
+
+- **2026-12-15, the factory's first drawn release went out (his word "успішно пройшла
+  публікація"):** 008 built drawn in DE and UA with no fallback, published on the German and
+  the Ukrainian channels. Closed: factory T55 and T57 (#98), postpilot's "not verified live"
+  of the Ukrainian files (#113). `beekeeper stats` run by hand 09:48: `producer numbers
+  --project beekeeper` counts 008 `drawn` (public counters until Analytics answers), so T30's
+  factory side is live. **His word on Колючка** (brain, two notes): no winter sleep; almost
+  always in the open places (apiary, veranda, fair), in the background with no line, rarely
+  indoors, a light snort and rustle when he comes near. Factory T59 (#98, merged, factory
+  restarted): `beekeeper.hedgehog` stages him on the director's plan, new sound `hedgehog`.
+  First seen in the next drawn release (009).
 
 - **2026-12-14, T31 done: a change the project's checks refuse is blocked, not closed.** The
   item keeps its own `his-` action with status `blocked` (reason in `records/actions.json`), he
