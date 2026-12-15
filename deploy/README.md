@@ -6,6 +6,12 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 - `producer-bot.service`: the bot "продюсер", long polling, owner only (ADR 008).
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.
+- `producer-findings.timer` + `.service`: daily 08:30 (T36), `producer daily-findings` =
+  numbers -> findings -> `findings/<date>.json` committed and pushed to the data repo, so the
+  director reads them when it learns at 09:15. No message; a failure goes to the journal.
+  The weekly report ends with the block "Режисер" read from the director's live clone
+  (`[director] clone` in `config/projects.toml`): lessons kept, dropped and rolled back, the
+  first-answer pass rate, new wanted checks (each becomes a director task, T28).
 - `producer-scan.timer` + `.service`: daily 10:30 (just after midnight Pacific, when the
   YouTube quota day starts), `producer scan` = today's slice of the queries -> channels ->
   the fast-from-zero rule -> `cards/` in the data clone, committed and pushed. No message.
@@ -49,12 +55,14 @@ cd ~/.local/share/producer && GIT_CONFIG_COUNT=1 \
   GIT_CONFIG_KEY_0=url.git@github.com:schemchuk/brain.insteadOf \
   GIT_CONFIG_VALUE_0=https://github.com/schemchuk/brain uv sync --locked
 for u in producer-bot.service producer-weekly.service producer-weekly.timer \
+         producer-findings.service producer-findings.timer \
          producer-scan.service producer-scan.timer producer-learn.service producer-learn.timer \
          producer-his-apply.service producer-his-apply.timer \
          producer-his-comments.service producer-his-comments.timer; do
   ln -sf ~/.local/share/producer/deploy/$u ~/.config/systemd/user/$u; done
 systemctl --user daemon-reload
 systemctl --user enable --now producer-bot.service producer-weekly.timer producer-scan.timer \
+  producer-findings.timer \
   producer-learn.timer producer-his-apply.timer producer-his-comments.timer
 systemctl --user restart producer-bot.service                              # after an update
 ```

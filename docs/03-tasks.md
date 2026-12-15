@@ -390,6 +390,11 @@ needs, his word 2026-12-03):
 - **Accept:** the timer runs before 09:15; a week with no kept lesson says so in the block.
 - **Tests:** the block from a fake director clone (lessons, none, a wanted check); the timer
   unit's time.
+- **Done (2026-12-15):** `producer daily-findings`, `deploy/producer-findings.timer` (08:30,
+  at most 2 min late), `producer.directing` and `[director] clone` in `config/projects.toml`;
+  tests `tests/test_directing.py`, `tests/test_weekly.py`, `tests/test_bot.py`. The live block
+  on 2026-12-15: 5 lessons kept, lively-comedy 1 of 1 first answers, 2 new wanted checks
+  (`loop-first-last-alike`, `payoff-near-end`), written as director T24.
 
 ### T37 — Every neighbour's main is level with its origin, unprompted (his word 2026-12-15)
 - **Why:** "синхронізувати локальну гілку майн і орігін майн у всіх суміжних проектах. зробити

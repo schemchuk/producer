@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer daily findings (08:30, before the director learns at 09:15; T36)
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

@@ -4,6 +4,11 @@
 # Private clone of schemchuk/producer-data. Never inside this public repo.
 path = "~/.local/share/producer-data"
 
+[director]
+# The director's live clone: its kept and rolled-back lessons (git trailers), dropped ones and
+# first-answer pass rates (`.git/director/`), its wanted checks. Read by the weekly report (T36).
+clone = "~/.local/share/director"
+
 [[project]]
 name = "hivewood"
 # "his": his own project, training ground for video quality (spec F9).

@@ -11,6 +11,9 @@ Since T21 the report ends with the growth plan of his projects (`producer.plan`)
 lever per project, kept in `records/his/<date>.json`. A plan that fails is named in the report
 and does not stop the run.
 
+Since T36 the findings are also made every morning at 08:30 by `daily` (no message), before
+the director learns at 09:15, and the report gets the block "Режисер" (`producer.directing`).
+
 Run by the systemd user timer from the live clone. The data clone's new files are committed
 and pushed to the private data repo, so the director reads them and a run rolls back with
 `git revert`. A run that fails still reports, with the reason.
@@ -29,6 +32,7 @@ from producer import (
     bot,
     config,
     contracts,
+    directing,
     findings,
     freellm,
     learning,
@@ -210,11 +214,43 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
         text += "\n" + "\n".join(looked)
     if grown:
         text += "\n" + "\n".join(grown)
+    watched = directing.block(cfg.director, now)
+    if watched:
+        text += "\n" + "\n".join(watched)
     problem = commit_data(cfg, now)
     if problem:
         text += f"\nНе зміг зберегти дані в репо: {problem}"
         kind = "request"
     return Outcome(text, ok=problem is None, kind=kind)
+
+
+def daily(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) -> str | None:
+    """The morning run (T36): numbers -> findings -> pushed; the reason when it failed."""
+    now = now or datetime.now(UTC)
+    try:
+        numbers.refresh(cfg)
+        found = findings.run(cfg, asker, now=now)
+    except (
+        ClaudeError,
+        config.ConfigError,
+        quality.RulesError,
+        contracts.ContractError,
+    ) as error:
+        return str(error) or type(error).__name__
+    print(f"{len(found.findings)} finding(s) in {found.path}")
+    return commit_data(cfg, now, ("findings",), "daily findings")
+
+
+def daily_main(asker: findings.Asker | None = None) -> int:
+    """The timer's job: no message to him; a failure goes to the journal and exits 1."""
+    try:
+        problem = daily(config.load(), asker or findings.claude())
+    except config.ConfigError as error:
+        problem = str(error)
+    if problem:
+        print(f"daily findings failed: {problem}")
+        return 1
+    return 0
 
 
 def _review(chat: bot.Chat, asker: findings.Asker | None) -> None:
