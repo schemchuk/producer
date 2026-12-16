@@ -114,6 +114,27 @@ shorts:
   NP: 0.008
   NG: 0.01
   EG: 0.01
+# Audience (T42): a channel without a country of its own is priced by the country its card
+# names: the language it is told in or the nation it is made for (regex on `shows`, `made`,
+# `why`, lower case). Several named: the dearest. None named: `default`. Languages spoken in
+# many dear and cheap countries (English, Spanish, Arabic, French) name none.
+audience:
+  IN: '\b(hindi|bhojpuri|marathi|telugu|tamil|kannada|malayalam|gujarati|punjabi|bengali|odia|assamese)\b|\bindian\b[\w\s-]{0,25}\b(audiences?|viewers|families)\b|\bindian cartoon'
+  PK: '\burdu\b|\bpakistani\b[\w\s-]{0,25}\b(audiences?|viewers|families|dramas?)\b'
+  NP: '\bnepali\b'
+  BD: '\bbangladeshi\b[\w\s-]{0,25}\b(audiences?|viewers|families)\b'
+  NG: '\bnigerian\b[\w\s-]{0,25}\b(audiences?|viewers|channels?)\b|\b(yoruba|igbo|hausa|nollywood)\b'
+  # Words that are often a topic ("Japanese food") count only beside speech or viewers.
+  ID: '\bindonesian\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  VN: '\bvietnamese\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  TH: '\bthai\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  PH: '\b(tagalog|filipino)\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  TR: '\bturkish\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  BR: '\b(portuguese|brazilian)\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  UA: '\bukrainian\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  DE: '\bgerman\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  JP: '\bjapanese\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
+  KR: '\bkorean\b[\w\s-]{0,25}\b(speak\w*|language|audiences?|viewers|narrat\w*|voice\w*|families)\b'
 # Niche: what advertisers pay for this audience against the all-niche median (1.0).
 # Keyed by the format id of formats.yaml; a format missing here counts 1.0.
 # Datasets: education & science ~4.4x, cars ~2.5x, lifestyle ~1.3x, entertainment ~1.05x,

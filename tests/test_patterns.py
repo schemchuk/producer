@@ -273,6 +273,66 @@ def test_a_bad_value_file_is_refused(tmp_path: Path) -> None:
         value.load(path)
 
 
+def _told(shows: str, own: str | None = None, language: str | None = None) -> dict[str, Any]:
+    card = _priced(shows, 100_000, own, "Long-form videos")
+    if language:
+        card["channel"]["language"] = language
+    return card
+
+
+def test_a_card_without_a_country_is_priced_by_the_audience_it_names() -> None:
+    """T42: a Hindi channel with no country is not priced as a world mix."""
+    prices = value.load()
+    hindi = _told("Cartoon stories for Hindi-speaking families")
+    assert value.country(hindi) is None and value.country(hindi, prices) == "IN"
+    assert value.per_day(hindi, "long", prices) == pytest.approx(15.0)  # was 100 as the world
+    assert value.country(_told("Hindi stories", own="US"), prices) == "US"  # its own wins
+    assert value.country(_told("Space facts"), prices) is None  # nothing named: world mix
+    assert value.country(_told("Space facts", language="en-IN"), prices) == "IN"
+
+
+def test_a_topic_word_is_not_an_audience() -> None:
+    prices = value.load()
+    for shows in ("Japanese food made at home", "German shepherd puppies", "Korean skincare"):
+        assert prices.guess(_told(shows)) is None, shows
+    assert prices.guess(_told("Space facts for Japanese-speaking viewers")) == "JP"
+    assert prices.guess(_told("Legends for Ukrainian viewers")) == "UA"
+
+
+def test_several_named_countries_take_the_dearest() -> None:
+    prices = value.load()
+    card = _told("Drama clips for a Hindi and Urdu-speaking audience")
+    assert prices.guess(card) == "IN"  # IN 0.15 > PK 0.1
+    assert prices.guess(_told("Nepali songs for a Hindi audience")) == "IN"
+
+
+def test_the_summary_names_the_guessed_countries() -> None:
+    prices = value.load()
+    cards = [_told("Hindi cartoon stories"), _told("Space facts"), _told("Facts", own="US"),
+             _told("Facts", own="IN")]  # fmt: skip
+    line = patterns.audience(cards, prices)
+    assert line is not None and line.startswith("• Дешева аудиторія: 2 з 4 каналів")
+    assert "з мови аудиторії в картці: 1; невідома, ціна як для світу: 1." in line
+    found = patterns.stats(cards[:2], SETTINGS, prices)
+    assert next(s for s in found if s.id == "facts").cheap == 0
+    assert (
+        patterns.stats(
+            [cards[0]],
+            patterns.Settings((patterns.Format("cartoon", "c", "cartoon"),), 1, 1),
+            prices,
+        )[0].cheap
+        == 1
+    )
+
+
+def test_a_bad_audience_regex_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "v.yaml"
+    path.write_text("long: {default: 1}\nshorts: {default: 0.05}\nniche: {}\n"
+                    "audience: {IN: '(hindi'}\n")  # fmt: skip
+    with pytest.raises(value.ValueFileError):
+        value.load(path)
+
+
 def test_lessons_may_change_the_prices() -> None:
     from producer import learn
 
