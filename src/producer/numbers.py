@@ -2,6 +2,7 @@
 
 Files in `stats/v1.1` (T20) add likes, comments, shares, subscribers gained, views by
 traffic source and the title and cover version; a v1 file leaves those empty (NULL).
+`stats/v1.3` (T43) adds the format (`short`, `long`) and the minutes watched.
 
 Each project's export folder holds one file per video. Every file is checked against its
 contract; a file that fails is skipped and named, never half read. The cache is rebuilt
@@ -31,7 +32,7 @@ from producer.config import Config, ConfigError, Project
 CACHE = Path("cache") / "numbers.sqlite"
 
 # Bumped when the tables change; an older cache is dropped and rebuilt from the files.
-_CACHE_VERSION = 4
+_CACHE_VERSION = 5
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS videos (
@@ -57,7 +58,9 @@ CREATE TABLE IF NOT EXISTS videos (
     title_version TEXT,
     cover_version TEXT,
     totals_source TEXT NOT NULL DEFAULT 'analytics',
-    look TEXT NOT NULL DEFAULT 'classic'
+    look TEXT NOT NULL DEFAULT 'classic',
+    format TEXT NOT NULL DEFAULT 'short',
+    watch_minutes REAL
 );
 CREATE TABLE IF NOT EXISTS retention (
     video_id TEXT NOT NULL REFERENCES videos(video_id) ON DELETE CASCADE,
@@ -118,6 +121,8 @@ class Video:
     totals_source: str = "analytics"
     engaged_views: int | None = None
     look: Look = "classic"
+    format: str = "short"  # stats/v1.3 (T43): `long` is a regular video, not a Short
+    watch_minutes: float | None = None
 
 
 def cache_path(cfg: Config) -> Path:
@@ -166,7 +171,7 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any], look: Look) -> None:
     totals, retention = doc["totals"], doc["retention"]
     packaging = doc.get("packaging", {})
     conn.execute(
-        f"INSERT INTO videos VALUES ({', '.join('?' * 23)})",
+        f"INSERT INTO videos VALUES ({', '.join('?' * 25)})",
         (
             doc["project"],
             doc["video_id"],
@@ -191,6 +196,8 @@ def _insert(conn: sqlite3.Connection, doc: dict[str, Any], look: Look) -> None:
             packaging.get("cover_version"),
             totals.get("source", "analytics"),
             look,
+            doc.get("format", "short"),
+            totals.get("watch_minutes"),
         ),
     )
     conn.executemany(
@@ -265,7 +272,8 @@ def videos(cfg: Config, project: str | None = None) -> list[Video]:
     try:
         rows = conn.execute(
             "SELECT project, video_id, episode_id, plan_id, published_at, views,"
-            " average_view_percentage, retention_status, totals_source, engaged_views, look"
+            " average_view_percentage, retention_status, totals_source, engaged_views, look,"
+            " format, watch_minutes"
             " FROM videos"
             " WHERE ? IS NULL OR project = ?"
             " ORDER BY project, episode_id, published_at, video_id",
