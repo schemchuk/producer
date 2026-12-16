@@ -5,6 +5,7 @@
 | `stats.v1.json` | the producer (ADR 011) | (this repo) |
 | `stats.v1.1.json` | the producer (T20, ADR 013) | (this repo) |
 | `stats.v1.2.json` | the producer (T29) | (this repo) |
+| `stats.v1.3.json` | the producer (T43) | (this repo) |
 | `card.v1.json` | the producer (spec F1, private cards in `producer-data`) | (this repo) |
 | `findings.v1.json` | the director (`schemchuk/director`, ADR 010) | `schema/findings.v1.json` at `4703e1bd4e89a230e3c412127ff3363f2d81f2e1` |
 
@@ -23,3 +24,5 @@ title and cover; the producer reads both v1 and v1.1.
 `stats/v1.2` adds `totals.source` (`analytics` or `public`) and lets `engaged_views` be null: a file
 made from the public counters of the Data API (views, likes, comments) says so, and never
 writes 0 for what the public counters do not have. A file with no `source` is Analytics.
+`stats/v1.3` adds `format` (`short` or `long`: a regular video, Hivewood's Sunday episode) and
+`totals.watch_minutes` (YouTube `estimatedMinutesWatched`). A file with no `format` is a Short.

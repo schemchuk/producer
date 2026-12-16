@@ -497,6 +497,17 @@ needs, his word 2026-12-03):
   audience; several named take the dearest; the summary names the guessed and the unknown;
   a bad regex refused).
 
+### T43 — `stats/v1.3`: a long video and its watch time (Hivewood T68, his "так" 2026-12-15)
+- **Why:** Hivewood's Sunday episode (its T68) is a regular YouTube video of 4-6 minutes; its
+  numbers must not be read as a Short's, and a long video earns by the minutes watched (T41).
+  `stats/v1.2` has room for neither.
+- **Change:** minor `stats/v1.3` (`schema/stats.v1.3.json`): optional `format` (`short`,
+  `long`; absent is `short`) and `totals.watch_minutes`. `producer numbers` caches both
+  (cache version 5). The director's copy follows, then Hivewood's export moves to the minor.
+- **Accept:** a long file with its watch minutes passes and is cached with its format; a v1.2
+  file cannot carry either.
+- **Tests:** `tests/test_stats_v1_3.py`, `tests/test_numbers.py`.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

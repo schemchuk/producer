@@ -357,3 +357,18 @@ def test_no_drawn_video_yet() -> None:
     lines = weekly.looks_block([_video("vid0000000A", "classic", 3, 10)], ["sample-project"])
     assert lines[2] == "• мальований: ще нема."
     assert lines[3] == "Порівняння: замало даних (мальованих 0, треба 3)."
+
+
+def test_a_long_video_is_cached_with_its_format_and_watch_minutes(
+    setup: tuple[config.Config, Path],
+) -> None:
+    cfg, stats = setup
+    doc = json.loads((SAMPLE_V1_1.parent / "stats.v1.3.json").read_text(encoding="utf-8"))
+    doc.update(project="sample-project", video_id="vid0000000L", episode_id="ep009")
+    _write(stats, doc)
+    report = numbers.refresh(cfg)
+    assert not report.skipped
+    found = {v.video_id: v for v in numbers.videos(cfg, "sample-project")}
+    assert found["vid0000000L"].format == "long"
+    assert found["vid0000000L"].watch_minutes == 2415.5
+    assert found["vid0000000A"].format == "short" and found["vid0000000A"].watch_minutes is None
