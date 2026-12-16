@@ -10,6 +10,7 @@ own Analytics replaces them once it has one.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,22 @@ class Prices:
     niche: dict[str, float]  # format id -> factor against the all-niche median
     read: str = ""
     currency: str = "USD"
+    # country -> regex on the card's text (`shows`, `made`, `why`): the audience's language or
+    # nation named there, for a channel that has no country of its own (T42)
+    audience: tuple[tuple[str, str], ...] = ()
+
+    def guess(self, card: dict[str, Any]) -> str | None:
+        """The audience's country a card's own words name, when its channel has none (T42).
+
+        Several countries named: the dearest of them, so a guess never prices a card below
+        what its words allow. None when no word names one: the world mix stays.
+        """
+        text = " ".join(str(card.get(k) or "") for k in ("shows", "made", "why")).lower()
+        found = [c for c, pattern in self.audience if re.search(pattern, text)]
+        region = str((card.get("channel") or {}).get("language") or "").split("-")[1:]
+        if region and len(region[-1]) == 2 and region[-1].isalpha():
+            found.append(region[-1].upper())  # "en-IN": the language's region
+        return max(found, key=lambda c: self.rpm(c, "long"), default=None)
 
     def rpm(self, country: str | None, kind: str) -> float:
         """RPM for a channel's country and length; `unclear` is priced as Shorts."""
@@ -59,21 +76,33 @@ def load(path: Path = VALUE) -> Prices:
         for key in ("long", "shorts"):
             if "default" not in tables[key]:
                 raise KeyError(f"'{key}' needs a 'default'")
+        audience = tuple((str(k).upper(), str(v)) for k, v in (doc.get("audience") or {}).items())
+        for _, pattern in audience:
+            re.compile(pattern)
         return Prices(tables["long"], tables["shorts"], tables["niche"],
-                      str(doc.get("read", "")), str(doc.get("currency", "USD")))  # fmt: skip
-    except (OSError, yaml.YAMLError, KeyError, TypeError, AttributeError, ValueError) as error:
+                      str(doc.get("read", "")), str(doc.get("currency", "USD")),
+                      audience)  # fmt: skip
+    except (
+        OSError, yaml.YAMLError, KeyError, TypeError, AttributeError, ValueError, re.error
+    ) as error:  # fmt: skip
         raise ValueFileError(f"{path}: {error}") from error
 
 
-def country(card: dict[str, Any]) -> str | None:
+def own(card: dict[str, Any]) -> str | None:
+    """The channel's own country, as YouTube gives it."""
     found = (card.get("channel") or {}).get("country")
     return str(found) if found else None
+
+
+def country(card: dict[str, Any], prices: Prices | None = None) -> str | None:
+    """The channel's country; without one, the audience's country its card names (T42)."""
+    return own(card) or (prices.guess(card) if prices else None)
 
 
 def per_day(card: dict[str, Any], kind: str, prices: Prices, fmt: str | None = None) -> float:
     """Estimated money a day of one channel: views per day x RPM x the niche's factor."""
     views = float(card["numbers"]["views_per_day"]["value"])
-    return views / 1000 * prices.rpm(country(card), kind) * prices.factor(fmt)
+    return views / 1000 * prices.rpm(country(card, prices), kind) * prices.factor(fmt)
 
 
 def money(value: float, currency: str = "USD") -> str:

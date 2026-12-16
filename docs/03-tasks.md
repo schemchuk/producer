@@ -474,6 +474,29 @@ needs, his word 2026-12-03):
   the cheap-audience line, every live format priced, a bad file refused, lessons may change
   it), `tests/test_propose.py` (the pick and the task's estimate).
 
+### T42 — A card without a country is priced by the audience it names (learning run 2026-12-16)
+- **Why:** T41 prices a view by the channel's country, but 64 of 236 live cards have none
+  and were priced as a world mix ($1.00 per 1 000 long views, $0.05 for Shorts). About a
+  third of them say outright that their audience speaks Hindi, Telugu, Tamil, Bengali,
+  Ukrainian or Portuguese: their views were counted 3-7 times dearer than they sell. That
+  inflated exactly the formats that grow on such audiences: on the live cards science was
+  first at ≈ $58 a day, and with its audiences priced truly it is ≈ $34 and second.
+- **Change:** `knowledge/market/value.yaml` gets `audience` (country -> regex on the card's
+  `shows`, `made`, `why`: a language or a nation made for; words that are often a topic count
+  only beside speech or viewers; languages of many dear and cheap countries name none; lessons
+  may change it). `value.country(card, prices)` keeps the channel's own country and, without
+  one, takes the country its card names (also the region of `channel.language`, "en-IN");
+  several named: the dearest, so a guess never prices below what the words allow; none: the
+  world mix as before. Money, the cheap count and the proposal's pick use it; the cheap-audience
+  line says how many countries were so taken and how many stay unknown.
+- **Accept:** on the live cards the guess agrees with YouTube's own country on 64 of the 71
+  cards that have both (the rest mostly another cheap country); 22 of the 64 cards without a
+  country get one (18 IN); the dry run names them in the cheap-audience line.
+- **Tests:** `tests/test_patterns.py` (a Hindi card without a country priced as IN, its own
+  country wins, nothing named stays the world, the language's region; a topic word is no
+  audience; several named take the dearest; the summary names the guessed and the unknown;
+  a bad regex refused).
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

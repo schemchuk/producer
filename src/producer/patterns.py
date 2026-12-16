@@ -132,7 +132,7 @@ def stats(
                         tuple(name for name, _ in tools.most_common(3)), len(long),
                         statistics.median(long) if long else None, statistics.median(money),
                         statistics.median(long_money) if long_money else None,
-                        sum(prices.cheap(value.country(c)) for c in found)))  # fmt: skip
+                        sum(prices.cheap(value.country(c, prices)) for c in found)))  # fmt: skip
     return sorted(out, key=lambda s: (-s.value_per_day, -s.views_per_day))
 
 
@@ -154,14 +154,26 @@ def ranked(found: list[Stat], settings: Settings) -> list[Stat]:
 
 
 def audience(cards: list[dict[str, Any]], prices: value.Prices) -> str | None:
-    """One line on how many cards come from countries whose views sell cheap (T41)."""
-    cheap = [value.country(c) or "" for c in cards if prices.cheap(value.country(c))]
+    """One line on how many cards come from countries whose views sell cheap (T41).
+
+    A channel without a country of its own counts by the audience its card names (T42); how
+    many were so guessed, and how many stay priced as a world mix, is said, so a guess is seen.
+    """
+    countries = [value.country(c, prices) for c in cards]
+    cheap = [c or "" for c in countries if prices.cheap(c)]
     if not cards or not cheap:
         return None
     top = ", ".join(name for name, _ in Counter(cheap).most_common(4))
-    return (f"• Дешева аудиторія: {len(cheap)} з {len(cards)} каналів з країн, де 1000 "
+    text = (f"• Дешева аудиторія: {len(cheap)} з {len(cards)} каналів з країн, де 1000 "
             f"довгих переглядів дають менше ${value.CHEAP} ({top}); їхні перегляди не наша "
             f"мета.")  # fmt: skip
+    guessed = sum(1 for c, found in zip(cards, countries, strict=True)
+                  if found and not value.own(c))  # fmt: skip
+    unknown = countries.count(None)
+    if guessed or unknown:
+        text += (f" Країну без своєї взято з мови аудиторії в картці: {guessed}; "
+                 f"невідома, ціна як для світу: {unknown}.")  # fmt: skip
+    return text
 
 
 def read_log(cfg: config.Config) -> list[dict[str, Any]]:
