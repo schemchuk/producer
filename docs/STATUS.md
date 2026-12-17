@@ -3,8 +3,9 @@
 Handoff for the next session (updated 2026-12-17).
 
 - **2026-12-17, T46: history in English (his button), networks asked.** His `t46-niche`:
-  history EN. `t46-networks` sent (recommended YouTube shemchuk + TikTok
-  `@volodymyr.shemchuk`; FB/IG carry Плітківці UA, Threads/LinkedIn are his). Plan (weekly
+  history EN. His `t46-networks`: **YouTube shemchuk + TikTok `@volodymyr.shemchuk`** (FB/IG
+  carry Плітківці UA, Threads/LinkedIn are his: not taken). `t46-repo` asked (new repo or a
+  folder here). Plan (weekly
   10-15 min, 3-4 Shorts from each) and paper comparison (lemo-opuscar expected winner; Wan needs
   a GPU we lack; assembly has no assets for explainers) in
   `docs/learning/05-shemchuk-plan-and-pipelines.md`. Next: T47 (one 90 s piece on lemo-opuscar
