@@ -9,8 +9,9 @@ Handoff for the next session (updated 2026-12-17).
   stills, no music; assembly's 16:9 stills path is still "after v1", the director has no explainer
   style. Asked `t47-pick` (recommended lemo-opuscar); his pick (button 13:59 UTC): **lemo-opuscar**; on his word the first frame now shows the subject and captions are large, centred, whole (history-en 3e85664).
   **T46 repo:** private `schemchuk/history-en` at `~/VS_Code_projects/studio/history-en`, connected
-  to the brain, gate 1 open. His `h1-name`: **a new brand channel** for history (not shemchuk);
-  `h2-approve` (who publishes) asked. **His words 2026-12-17:** Rust for the own code of new
+  to the brain. **Gate 1 closed by his "так" (2026-12-17):** channel **Hearsay & Stone** (new
+  brand channel, not shemchuk), Kokoro George, his button for the first 8. Next there: gate 2
+  (spec); his codex connection pending (he says when). **His words 2026-12-17:** Rust for the own code of new
   projects; search for a ready solution (GitHub first) before building one. Both are studio-wide:
   they belong in the brain's rules (a brain-window prompt handed over).
 
