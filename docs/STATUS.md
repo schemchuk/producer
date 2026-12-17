@@ -2,6 +2,14 @@
 
 Handoff for the next session (updated 2026-12-17).
 
+- **2026-12-17, T46: history in English (his button), networks asked.** His `t46-niche`:
+  history EN. `t46-networks` sent (recommended YouTube shemchuk + TikTok
+  `@volodymyr.shemchuk`; FB/IG carry Плітківці UA, Threads/LinkedIn are his). Plan (weekly
+  10-15 min, 3-4 Shorts from each) and paper comparison (lemo-opuscar expected winner; Wan needs
+  a GPU we lack; assembly has no assets for explainers) in
+  `docs/learning/05-shemchuk-plan-and-pipelines.md`. Next: T47 (one 90 s piece on lemo-opuscar
+  and assembly), the new project's gate 0 interview.
+
 - **2026-12-17, T46 begun: the niche by outliers.** `/watch` installed (plugin watch@claude-video, local engine, captions only; yt-dlp and Deno added). 160 young channels, 3 941 videos (`docs/learning/04-niche-by-outliers.md`): history EN 24 of 29 channels with outliers, science EN/DE 28 of 41. Recommended history EN in 2D; asked him `producer ask t46-niche`. Open: his answer, the report of networks from postpilot, the production path on one piece.
 
 - **2026-12-17, T45: analytics mode (his "так", ADR 015).** His word: the learning gives

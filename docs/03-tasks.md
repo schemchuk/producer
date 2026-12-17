@@ -543,6 +543,17 @@ needs, his word 2026-12-03):
   a plan of long videos first with Shorts as the way in; the production path compared on one
   piece (lemo-opuscar, Wan on Comfy, our assembly); then the project by its own gates.
 - **Accept:** his "так" to the plan; the first long video out on shemchuk.
+- **Progress 2026-12-17:** niche: history in English (his button, `t46-niche`); networks asked
+  (`t46-networks`); plan and paper comparison in `docs/learning/05-shemchuk-plan-and-pipelines.md`.
+
+### T47 — One piece, two real pipelines (T46)
+- **Why:** the paper says lemo-opuscar; a video decides. Nothing bought.
+- **Change:** a researched 90 s opening of episode 1 (`yt-research`, `yt-script`), made by
+  lemo-opuscar (flat 2D, Kokoro voice) and by assembly from a director plan; Wan only if he
+  signs up for Comfy Cloud's 5 free runs. Measured: agent time, render time, money, `/watch`
+  of both; he picks by buttons.
+- **Accept:** both files (or the reason one failed) and his pick; the pick goes into the new
+  project's gate 2 (architecture), the interview (gate 0) runs in parallel.
 
 ## His steps
 
