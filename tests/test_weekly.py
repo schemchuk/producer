@@ -44,7 +44,8 @@ def test_a_run_reports_findings_and_pushes_the_file(tmp_path: Path) -> None:
     cfg, remote = _setup(tmp_path)
     outcome = weekly.run(cfg, Recorded(), now=NOW)
     assert outcome.ok
-    assert outcome.text.startswith("Якість відео за тиждень.")
+    assert outcome.text.startswith("Відстань до грошей:\nsample-project: до монетизації")
+    assert "\n\nЯкість відео за тиждень." in outcome.text
     assert "sample-project: прочитав 5 відео." in outcome.text
     assert "Знахідок: 4, усі передано режисеру." in outcome.text
     assert "Перегляди за виглядом, sample-project: класичний 5, мальований 0." in outcome.text
@@ -90,7 +91,8 @@ def test_main_sends_the_report_to_telegram(
     chat = FakeChat()
     assert weekly.main(chat, Recorded()) == 0
     [(text, buttons)] = chat.sent
-    assert text.startswith("Якість відео за тиждень.") and buttons is None
+    assert text.startswith("Відстань до грошей:") and buttons is None
+    assert "Якість відео за тиждень." in text
 
 
 def _in_the_month(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -109,11 +111,11 @@ def test_in_the_learning_month_the_report_is_only_working(
     cfg, remote = _setup(tmp_path)
     outcome = weekly.run(cfg, Recorded(), now=NOW)
     assert outcome.ok and outcome.kind == "working"
-    assert outcome.text.startswith(
-        "Працюю, вчуся: день 5 з 31.\n"
+    assert (
+        "\n\nПрацюю, вчуся: день 5 з 31.\n"
         "Якість відео: прочитав 5 відео, знахідок 4, усі в режисера.\n"
         "Ринок: карток 0, нових за тиждень 0.\n"
-    )
+    ) in outcome.text
     # The views by look are numbers, not a finding: they ride in the month's message too.
     assert "Перегляди за виглядом, sample-project: класичний 5, мальований 0." in outcome.text
     assert "findings/2026-12-07.json" in _git(remote, "ls-tree", "-r", "--name-only", "HEAD")

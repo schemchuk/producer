@@ -37,6 +37,7 @@ from producer import (
     freellm,
     learning,
     levers,
+    money,
     numbers,
     plan,
     quality,
@@ -209,6 +210,9 @@ def run(cfg: config.Config, asker: findings.Asker, now: datetime | None = None) 
         text, kind = working(found, numbers_report, cfg, period, now.date()), "working"
     else:
         text, kind = report(found, numbers_report), "report"
+    distance = money.block(numbers.videos(cfg), sorted(numbers_report.read), now.date())
+    if distance:
+        text = "\n".join(distance) + "\n\n" + text
     looked = looks_block(numbers.videos(cfg), sorted(numbers_report.read))
     if looked:
         text += "\n" + "\n".join(looked)

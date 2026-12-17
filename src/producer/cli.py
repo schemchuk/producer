@@ -26,6 +26,12 @@ def build_parser() -> argparse.ArgumentParser:
     numbers_cmd.add_argument(
         "--project", action="append", default=[], help="read only this project (repeatable)"
     )
+    money_cmd = commands.add_parser(
+        "money", help="each project's distance to YouTube paying it (T45): watch hours, Shorts"
+    )
+    money_cmd.add_argument(
+        "--project", action="append", default=[], help="only this project (repeatable)"
+    )
     findings_cmd = commands.add_parser(
         "findings", help="find quality moments in the cached curves, write findings/<date>.json"
     )
@@ -223,6 +229,27 @@ def _projects() -> int:
 
 def _percent(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f}%"
+
+
+def _money(names: list[str]) -> int:
+    from datetime import date
+
+    from producer import money
+
+    try:
+        cfg = config.load()
+        report = numbers.refresh(cfg, names)
+        rules = money.load()
+    except (config.ConfigError, money.YppFileError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    today = date.today()
+    cached = numbers.videos(cfg)
+    for project in sorted(report.read):
+        print("\n".join(money.lines(money.distance(project, cached, today, rules), rules, today)))
+    for name in report.no_export:
+        print(f"{name}: no stats export yet")
+    return 0
 
 
 def _numbers(names: list[str]) -> int:
@@ -1182,6 +1209,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _improve()
     if args.command == "numbers":
         return _numbers(args.project)
+    if args.command == "money":
+        return _money(args.project)
     if args.command == "findings":
         return _findings(args.project)
     if args.command == "scan":

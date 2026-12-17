@@ -3,6 +3,13 @@
 The producer runs from its live clone `~/.local/share/producer` (ADR 002), never from the
 working checkout. Units are linked from here into `~/.config/systemd/user/`.
 
+**Frozen 2026-12-17 (T45, ADR 015, his "так"):** `producer-learn`, `producer-improve`,
+`producer-findings`, `producer-his-apply` and `producer-scan` timers are disabled, and the
+director's `director-learn.timer` with them. They produced no kept lesson in two weeks. Do not
+link or enable them again without his word; the units stay here so the change is one command.
+Running: `producer-bot`, `producer-weekly` (now opens with "Відстань до грошей", `producer
+money`), `producer-his-comments`.
+
 - `producer-bot.service`: the bot "продюсер", long polling, owner only (ADR 008).
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.

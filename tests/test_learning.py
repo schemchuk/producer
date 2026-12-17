@@ -84,3 +84,17 @@ def test_help_in_the_month_says_what_he_will_get() -> None:
     assert text.startswith(bot.HELP)
     assert "до 03.01.2027" in text
     assert bot.help_text(AFTER, MONTH) == bot.HELP
+
+
+def test_his_word_closes_the_month_early(tmp_path: Path) -> None:
+    period = learning.Period(date(2026, 12, 3), date(2027, 1, 3), closed=date(2026, 12, 17))
+    assert period.active(date(2026, 12, 16))
+    assert not period.active(date(2026, 12, 17))
+
+
+@pytest.mark.real_learning_month
+def test_closing_needs_his_word(tmp_path: Path) -> None:
+    bad = tmp_path / "learning.yaml"
+    bad.write_text("start: 2026-12-03\nend: 2027-01-03\nclosed: 2026-12-17\n", encoding="utf-8")
+    with pytest.raises(learning.LearningError, match="closed_by"):
+        learning.load(bad)

@@ -1,0 +1,27 @@
+# What a channel needs before YouTube pays it (T45, ADR 015). The producer's analytics measure
+# every channel by its distance to these lines first, before anything else.
+#
+# Source: YouTube's announcement of 2026-08-10, "New opportunities to earn and changes to the
+# YouTube Partner Program" (blog.youtube/news-and-events/youtube-partner-program-updates-2027-
+# new-opportunities-earn/), read 2026-12-17. The thresholds for new applicants change on
+# 2027-02-01; channels already in YPP keep their entry. Separately, from the same day, Shorts
+# revenue is paid only to a channel with at least `shorts_revenue_views_90d` qualified Shorts
+# views in the last 90 days (below it, only long videos earn).
+# A change here is a reviewed change.
+read: '2026-12-17'
+source: https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/
+# Entry to ads and Premium revenue for a new applicant, newest first: the first rule whose
+# `from` is on or before the day applies. Both need `subscribers` too.
+entry:
+  - from: 2027-02-01
+    subscribers: 1000
+    watch_hours_365d: 8000
+    shorts_views_90d: 20000000
+  - from: 2023-06-13
+    subscribers: 1000
+    watch_hours_365d: 4000
+    shorts_views_90d: 10000000
+# From 2027-02-01 a channel in YPP earns on Shorts only above this many Shorts views in 90 days.
+shorts_revenue:
+  from: 2027-02-01
+  views_90d: 10000000
