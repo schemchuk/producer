@@ -13,7 +13,7 @@ Handoff for the next session (updated 2026-12-17).
   brand channel, not shemchuk), Kokoro George, his button for the first 8. Next there: gate 2
   (spec); his codex connection pending (he says when). **His words 2026-12-17:** Rust for the own code of new
   projects; search for a ready solution (GitHub first) before building one. Both are studio-wide:
-  they belong in the brain's rules (a brain-window prompt handed over).
+  both are now in the brain's `rules/process.md`.
 
 - **2026-12-17, T46: history in English (his button), networks asked.** His `t46-niche`:
   history EN. His `t46-networks`: **YouTube shemchuk + TikTok `@volodymyr.shemchuk`** (FB/IG
