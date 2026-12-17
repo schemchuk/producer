@@ -2,6 +2,18 @@
 
 Handoff for the next session (updated 2026-12-17).
 
+- **2026-12-17, T47: one piece, two pipelines (`docs/learning/06-one-piece-two-pipelines.md`).**
+  Episode 1 opening (clockwise staircase myth) researched, written, fact-checked twice (0
+  contradicted). lemo-opuscar: 93.6 s, 61 min agent, 0 money, music and captions, much the better
+  picture; the first try hit Claude's 5-hour limit. Director + assembly: 100.8 s, ~15 min, static
+  stills, no music; assembly's 16:9 stills path is still "after v1", the director has no explainer
+  style. Asked `t47-pick` (recommended lemo-opuscar); his answer pending.
+  **T46 repo:** private `schemchuk/history-en` at `~/VS_Code_projects/studio/history-en`, connected
+  to the brain, gate 1 open. His `h1-name`: **a new brand channel** for history (not shemchuk);
+  `h2-approve` (who publishes) asked. **His words 2026-12-17:** Rust for the own code of new
+  projects; search for a ready solution (GitHub first) before building one. Both are studio-wide:
+  they belong in the brain's rules (a brain-window prompt handed over).
+
 - **2026-12-17, T46: history in English (his button), networks asked.** His `t46-niche`:
   history EN. His `t46-networks`: **YouTube shemchuk + TikTok `@volodymyr.shemchuk`** (FB/IG
   carry Плітківці UA, Threads/LinkedIn are his: not taken). `t46-repo` asked (new repo or a

@@ -60,7 +60,9 @@ brain's own). Each line it names the session resolves the same day, or says why 
 - **shemchuk is the producer's channel (his word 2026-12-17, ADR 015):** the beekeeper factory
   is frozen (bot stopped, no release); the producer may rebuild it or start a new project on
   the channel and publish to the other networks through the factory's postpilot accounts,
-  after reporting which. His own videos there stay his: never touched or counted. Analytics
+  after reporting which. His own videos there stay his: never touched or counted.
+  History in English (`../../history-en`, private, his buttons 2026-12-17) goes to a new brand
+  channel of the same account, not to shemchuk (`h1-name`). Analytics
   first: `producer money` (distance to YPP) before any new machinery; the self-learning timers
   (producer learn/improve/findings/his-apply/scan, director learn) stay frozen without his word.
 - `../postpilot`: publishing and platform numbers. A likely data source for monitoring.

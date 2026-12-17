@@ -546,7 +546,7 @@ needs, his word 2026-12-03):
 - **Progress 2026-12-17:** niche: history in English (his button, `t46-niche`); networks asked
   (`t46-networks`); plan and paper comparison in `docs/learning/05-shemchuk-plan-and-pipelines.md`.
 
-### T47 — One piece, two real pipelines (T46)
+### T47 — One piece, two real pipelines (T46) — done 2026-12-17, his pick `t47-pick` pending
 - **Why:** the paper says lemo-opuscar; a video decides. Nothing bought.
 - **Change:** a researched 90 s opening of episode 1 (`yt-research`, `yt-script`), made by
   lemo-opuscar (flat 2D, Kokoro voice) and by assembly from a director plan; Wan only if he
