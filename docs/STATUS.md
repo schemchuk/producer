@@ -7,7 +7,7 @@ Handoff for the next session (updated 2026-12-17).
   contradicted). lemo-opuscar: 93.6 s, 61 min agent, 0 money, music and captions, much the better
   picture; the first try hit Claude's 5-hour limit. Director + assembly: 100.8 s, ~15 min, static
   stills, no music; assembly's 16:9 stills path is still "after v1", the director has no explainer
-  style. Asked `t47-pick` (recommended lemo-opuscar); his answer pending.
+  style. Asked `t47-pick` (recommended lemo-opuscar); his pick (button 13:59 UTC): **lemo-opuscar**.
   **T46 repo:** private `schemchuk/history-en` at `~/VS_Code_projects/studio/history-en`, connected
   to the brain, gate 1 open. His `h1-name`: **a new brand channel** for history (not shemchuk);
   `h2-approve` (who publishes) asked. **His words 2026-12-17:** Rust for the own code of new
