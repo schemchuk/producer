@@ -157,6 +157,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands.add_parser("weekly", help="numbers, findings and a Telegram report (the timer's job)")
     commands.add_parser("bot", help="run the Telegram bot (long polling, owner only)")
+    ask_cmd = commands.add_parser(
+        "ask", help="ask him in the bot: one question and the answers that work, as buttons (T44)"
+    )
+    ask_cmd.add_argument("id", help="question id: a-z, 0-9, '-', up to 40 characters")
+    ask_cmd.add_argument("question", help="context lines, then the question ending with '?'")
+    ask_cmd.add_argument("options", nargs="+", help="2-4 answers, each up to 40 characters")
+    ask_cmd.add_argument("--silence", help="the answer 7 days of silence mean (one of them)")
+    asked_cmd = commands.add_parser(
+        "asked", help="the questions asked in the bot and his answers (no network)"
+    )
+    asked_cmd.add_argument("id", nargs="?", help="one question; default all")
     commands.add_parser(
         "replies", help="his free-text answers sent to the bot, unread ones (marks them read)"
     )
@@ -328,6 +339,50 @@ def _propose(dry_run: bool) -> int:
         print(f"data not saved to the repo: {problem}", file=sys.stderr)
         return 1
     return 1 if result.refused else 0
+
+
+def _ask(ask_id: str, question: str, options: list[str], silence: str | None) -> int:
+    from brain.telegram import Telegram, TelegramError
+
+    from producer import bot, learning, weekly
+
+    now = datetime.now(UTC)
+    try:
+        cfg = config.load()
+        bot.check_question(question, options, silence)
+        with Telegram(bot.load_config()) as telegram:
+            bot.ask(telegram, bot.Store(cfg.data), ask_id, question, options, now, silence)
+    except (config.ConfigError, ValueError, learning.LearningError, TelegramError) as error:
+        print(f"not asked: {error}", file=sys.stderr)
+        return 1
+    print(f"asked {ask_id}: {len(options)} answers; `producer asked {ask_id}` shows his")
+    problem = weekly.commit_data(cfg, now, ("records",), f"question {ask_id}")
+    if problem:
+        print(f"data not saved to the repo: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _asked(ask_id: str | None) -> int:
+    from producer import bot
+
+    try:
+        items = bot.Store(config.load().data).all()
+    except config.ConfigError as error:
+        print(f"config error: {error}", file=sys.stderr)
+        return 2
+    questions = [p for p in items.values() if p.options is not None]
+    if ask_id:
+        questions = [p for p in questions if p.id == ask_id]
+        if not questions:
+            print(f"no question {ask_id!r}", file=sys.stderr)
+            return 1
+    for p in questions:
+        when = f" {p.decided_at} ({p.how})" if p.decided_at else ""
+        print(f"{p.id}: {p.status}{when}  [{' | '.join(p.options or [])}]")
+    if not questions:
+        print("no questions asked")
+    return 0
 
 
 def _launch(proposal_id: str, dry_run: bool, step: str | None) -> int:
@@ -1187,6 +1242,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return weekly.main()
     if args.command == "bot":
         return _bot()
+    if args.command == "ask":
+        return _ask(args.id, args.question, args.options, args.silence)
+    if args.command == "asked":
+        return _asked(args.id)
     if args.command == "replies":
         from producer import bot
 

@@ -3,6 +3,9 @@
 Built on the brain's Telegram client: it serves one chat, his (`PRODUCER_OWNER_CHAT_ID`);
 updates from any other chat are dropped by the client. The bot sends reports and proposals
 with "так / ні" buttons. A proposal stays open 7 days; silence means "ні".
+Whenever the producer or a session needs something from him, it asks a question with the
+answers it can work with as buttons (`ask`, T44, his word 2026-12-17); he may still answer in
+his own words, kept in `records/replies.jsonl`.
 
 Proposals live in `records/proposals.json` of the data clone (private, in git); the polling
 offset in `cache/bot-state.json` (not in git). Every change of the proposals file is made
@@ -37,6 +40,10 @@ OPEN_FOR = timedelta(days=7)
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
 YES, NO = "так", "ні"
+NO_ANSWER = "без відповіді"
+OPTIONS = (2, 4)  # fewest and most answers a question offers
+OPTION_LEN = 40
+FREE_WORDS = "Можна відповісти й своїми словами."
 HELP = (
     "Я продюсер студії. Пишу сюди звіти про якість відео і пропозиції з кнопками "
     "«так / ні». Пропозиція чекає 7 днів, мовчання означає «ні»."
@@ -82,9 +89,16 @@ class Proposal:
     text: str
     message_id: int
     sent_at: str  # UTC, ISO 8601
-    status: str = "open"  # open, так, ні
+    status: str = "open"  # open, так, ні, or one of `options`
     decided_at: str | None = None
     how: str | None = None  # "button" or "silence"
+    options: list[str] | None = None  # a question (T44); None is a "так / ні" proposal
+    silence: str | None = None  # what 7 days of silence mean for a question
+
+    def on_silence(self) -> str:
+        if self.options is None:
+            return NO
+        return self.silence or NO_ANSWER
 
 
 def _stamp(at: datetime) -> str:
@@ -99,9 +113,39 @@ def buttons(proposal_id: str) -> Buttons:
     return [[(YES, f"p:{proposal_id}:y"), (NO, f"p:{proposal_id}:n")]]
 
 
+def option_buttons(ask_id: str, options: Sequence[str]) -> Buttons:
+    """One answer a row: long labels stay readable on a phone."""
+    return [[(label, f"p:{ask_id}:{i}")] for i, label in enumerate(options)]
+
+
+def check_question(question: str, options: Sequence[str], silence: str | None = None) -> None:
+    """A question he can answer at a glance: one clear question and the answers that work.
+
+    The last line is the question itself and ends with "?"; 2-4 different answers, each short
+    enough for a button; what silence means, when given, is one of them."""
+    lines = [x for x in question.strip().splitlines() if x.strip()]
+    if not lines or not lines[-1].rstrip().endswith("?"):
+        raise ValueError("the question's last line must be the question, ending with '?'")
+    low, high = OPTIONS
+    if not low <= len(options) <= high:
+        raise ValueError(f"a question offers {low}-{high} answers, got {len(options)}")
+    for label in options:
+        if not label.strip() or len(label) > OPTION_LEN:
+            raise ValueError(f"an answer is 1-{OPTION_LEN} characters: {label!r}")
+    if len({x.strip().lower() for x in options}) != len(options):
+        raise ValueError("the answers must differ")
+    if silence is not None and silence not in options:
+        raise ValueError(f"silence must mean one of the answers: {silence!r}")
+
+
+def question_text(question: str, silence: str | None = None) -> str:
+    wait = f"Чекаю 7 днів; мовчання означає «{silence}»." if silence else "Чекаю 7 днів."
+    return f"{question.strip()}\n\n{FREE_WORDS} {wait}"
+
+
 def _closed_text(p: Proposal) -> str:
     if p.how == "silence":
-        return f"{p.text}\n\nМинуло 7 днів без відповіді: {NO}."
+        return f"{p.text}\n\nМинуло 7 днів без відповіді: {p.on_silence()}."
     return f"{p.text}\n\nТвоя відповідь: {p.status}."
 
 
@@ -167,13 +211,41 @@ def send_proposal(
     return proposal
 
 
+def ask(
+    chat: Chat,
+    store: Store,
+    ask_id: str,
+    question: str,
+    options: Sequence[str],
+    now: datetime,
+    silence: str | None = None,
+    period: learning.Period | None = None,
+) -> Proposal:
+    """Ask him for an action: the question and the answers that work, as buttons (T44).
+
+    A question is a "request": it passes in the learning month. An id is asked once."""
+    if not _ID.match(ask_id):
+        raise ValueError(f"question id must match {_ID.pattern}: {ask_id!r}")
+    options = [x.strip() for x in options]
+    check_question(question, options, silence)
+    learning.allow("request", now.date(), period)
+    text = question_text(question, silence)
+    with store.edit() as items:
+        if ask_id in items:
+            raise ValueError(f"question {ask_id!r} was already asked")
+        message_id = chat.send_message(text, option_buttons(ask_id, options))
+        asked = Proposal(ask_id, text, message_id, _stamp(now), options=options, silence=silence)
+        items[ask_id] = asked
+    return asked
+
+
 def expire(chat: Chat, store: Store, now: datetime) -> list[Proposal]:
-    """Close every proposal open 7 days or longer as "ні" (silence)."""
+    """Close every proposal or question open 7 days or longer by what silence means."""
     closed = []
     with store.edit() as items:
         for p in items.values():
             if p.status == "open" and now - _parse(p.sent_at) >= OPEN_FOR:
-                p.status, p.decided_at, p.how = NO, _stamp(now), "silence"
+                p.status, p.decided_at, p.how = p.on_silence(), _stamp(now), "silence"
                 chat.edit_message(p.message_id, _closed_text(p))
                 closed.append(p)
     return closed
@@ -232,20 +304,24 @@ def handle(
     if update.kind != "button":
         chat.send_message(help_text(now, period))
         return
-    match = re.fullmatch(r"p:([a-z0-9-]+):([yn])", update.data)
+    match = re.fullmatch(r"p:([a-z0-9-]+):([yn]|\d)", update.data)
     if match is None:
         chat.answer_button(update.callback_id, "Не знаю такої кнопки.")
         return
-    proposal_id, answer = match[1], YES if match[2] == "y" else NO
+    proposal_id, key = match[1], match[2]
     with store.edit() as items:
         p = items.get(proposal_id)
         if p is None:
             chat.answer_button(update.callback_id, "Такої пропозиції нема.")
             return
+        answer = _answer(p, key)
+        if answer is None:
+            chat.answer_button(update.callback_id, "Не знаю такої кнопки.")
+            return
         if p.status == "open" and now - _parse(p.sent_at) >= OPEN_FOR:
-            p.status, p.decided_at, p.how = NO, _stamp(now), "silence"
+            p.status, p.decided_at, p.how = p.on_silence(), _stamp(now), "silence"
             chat.edit_message(p.message_id, _closed_text(p))
-            chat.answer_button(update.callback_id, "Минуло 7 днів: це вже «ні».")
+            chat.answer_button(update.callback_id, f"Минуло 7 днів: це вже «{p.status}».")
             return
         if p.status != "open":
             chat.answer_button(update.callback_id, f"Уже вирішено: {p.status}.")
@@ -253,6 +329,15 @@ def handle(
         p.status, p.decided_at, p.how = answer, _stamp(now), "button"
         chat.edit_message(p.message_id, _closed_text(p))
         chat.answer_button(update.callback_id, f"Записав: {answer}.")
+
+
+def _answer(p: Proposal, key: str) -> str | None:
+    """The answer a button names: y/n for a proposal, an index for a question."""
+    if p.options is None:
+        return {"y": YES, "n": NO}.get(key)
+    if key.isdigit() and int(key) < len(p.options):
+        return p.options[int(key)]
+    return None
 
 
 def _offset(path: Path) -> int | None:

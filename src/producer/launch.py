@@ -9,6 +9,7 @@ clone.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -254,12 +255,27 @@ def run(
                 continue
             if step.id not in state.sent:
                 text = f"Запуск каналу, крок «{step.id}»: {step.text}\n{step.link or ''}".strip()
-                bot.send_report(chat, text, "request", now)
+                bot.ask(
+                    chat,
+                    bot.Store(data),
+                    step_question_id(proposal_id, step.id),
+                    f"{text}\nЗробив цей крок?",
+                    STEP_ANSWERS,
+                    now,
+                )
                 state.sent[step.id] = now.isoformat(timespec="seconds")
             break
     finally:
         state.save()
     return p, state
+
+
+STEP_ANSWERS = ("Зробив", "Не виходить, допоможи")
+
+
+def step_question_id(proposal_id: str, step_id: str) -> str:
+    """The id of the question that sends one of his steps (T44): short, one per launch."""
+    return f"launch-{step_id}-{hashlib.sha1(proposal_id.encode()).hexdigest()[:8]}"
 
 
 def done(data: Path, proposal_id: str, step_id: str, now: datetime) -> State:
