@@ -29,6 +29,10 @@ size never earns.
    money per view and proven outliers of small channels.
 5. Paid data or generation (1of10, NexLev, Higgsfield) only after a talk with him.
 
+6. **The factory is retired, not rebuilt** (his word 2026-12-17 10:01: "реанімовувати фабрику
+   я вважаю невартим, мабуть починай свій проект"). The producer's own project starts on
+   shemchuk by its own gates (T46).
+
 ## Why
 The numbers and the YPP change, not the amount of machinery, decide whether the studio earns.
 
