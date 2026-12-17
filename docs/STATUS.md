@@ -2,6 +2,8 @@
 
 Handoff for the next session (updated 2026-12-17).
 
+- **2026-12-17, T46 begun: the niche by outliers.** `/watch` installed (plugin watch@claude-video, local engine, captions only; yt-dlp and Deno added). 160 young channels, 3 941 videos (`docs/learning/04-niche-by-outliers.md`): history EN 24 of 29 channels with outliers, science EN/DE 28 of 41. Recommended history EN in 2D; asked him `producer ask t46-niche`. Open: his answer, the report of networks from postpilot, the production path on one piece.
+
 - **2026-12-17, T45: analytics mode (his "так", ADR 015).** His word: the learning gives
   mostly zeros. Live: the producer's learn, improve, findings, his-apply, scan timers and
   `director-learn.timer` disabled; the factory's bot (`beekeeper-factory.service`) stopped and
