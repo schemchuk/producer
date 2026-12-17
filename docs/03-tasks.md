@@ -522,6 +522,28 @@ needs, his word 2026-12-03):
   answers) is refused before it is sent; his button is recorded as his answer.
 - **Tests:** `tests/test_ask.py`, `tests/test_launch.py`.
 
+### T45 — Analytics first: distance to money, the self-learning frozen (his "так" 2026-12-17, ADR 015)
+- **Why:** "потрібно перейти в максимально спрямований на аналітику режим ... ти далі видаєш
+  більшість нулів". Two weeks of learning kept no lesson; the scan missed the YPP change of
+  2027-02-01 (8 000 h / 20 M Shorts, Shorts revenue only at 10 M+ in 90 days).
+- **Change:** `knowledge/market/ypp.yaml` (the rules by date, sourced); `producer money` and
+  the weekly report's first block "Відстань до грошей": per project Shorts views in 90 days and
+  long-video watch hours in 365 days against the rule that holds when it could apply, the pace
+  of 28 days and when it gets there, or "ніколи". The learning month may be closed by his word
+  (`closed`, `closed_by`), closed 2026-12-17. Timers frozen: learn, improve, findings,
+  his-apply, scan, and the director's learn.
+- **Accept:** live `producer money` shows Hivewood and the factory against 8 000 h / 20 M.
+- **Tests:** `tests/test_money.py`, `tests/test_learning.py`, `tests/test_weekly.py`.
+
+### T46 — The shemchuk channel: the producer's first project (his word 2026-12-17, ADR 015)
+- **Why:** "можеш брати під управління канал shemchuk ... можеш заморожувати фабрику ... або
+  запускати новий проект. можеш публікувати в решту соцмереж ... (даш звіт які плануєш взяти)".
+- **Change:** a report to him of the networks taken from postpilot's factory accounts; the
+  niche picked by outliers (`yt-viral`, `/watch` on the videos themselves) and money per view;
+  a plan of long videos first with Shorts as the way in; the production path compared on one
+  piece (lemo-opuscar, Wan on Comfy, our assembly); then the project by its own gates.
+- **Accept:** his "так" to the plan; the first long video out on shemchuk.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

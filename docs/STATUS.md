@@ -2,6 +2,16 @@
 
 Handoff for the next session (updated 2026-12-17).
 
+- **2026-12-17, T45: analytics mode (his "так", ADR 015).** His word: the learning gives
+  mostly zeros. Live: the producer's learn, improve, findings, his-apply, scan timers and
+  `director-learn.timer` disabled; the factory's bot (`beekeeper-factory.service`) stopped and
+  disabled, no release pending (last tag `reel/008`). `knowledge/market/ypp.yaml`: from
+  2027-02-01 a new channel needs 8 000 h in 365 days or 20 M Shorts in 90 days, and Shorts pay
+  only at 10 M+ in 90 days. `producer money` live: Hivewood 12 029 of 20 M Shorts (0.06 %),
+  430 a day, "ніколи"; 0 long hours (its Sunday episode, Hivewood T68, first on 2026-12-27);
+  the factory 105. The learning month closed early. Next: **T46**, shemchuk is the
+  producer's channel; the report of networks to him; the niche by outliers.
+
 - **2026-12-17, T44 done (#72): every request to him is a question with the answers that work
   (his word "нехай він чітко визначає питання і дає варіанти відповідей").** `bot.ask` /
   `producer ask ID "context\nquestion?" "answer" "answer" [--silence answer]`: 2-4 buttons,

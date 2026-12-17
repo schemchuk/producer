@@ -39,6 +39,8 @@ def add_month(day: date) -> date:
 class Period:
     start: date
     end: date  # first day after the month
+    # His word may close the month early (T45, his "так" 2026-12-17); nothing else can.
+    closed: date | None = None
 
     def __post_init__(self) -> None:
         if self.end < add_month(self.start):
@@ -49,7 +51,8 @@ class Period:
             )
 
     def active(self, today: date) -> bool:
-        return self.start <= today < self.end
+        stop = min(self.end, self.closed) if self.closed else self.end
+        return self.start <= today < stop
 
     def day(self, today: date) -> int:
         """Day of the month, counted from 1."""
@@ -71,7 +74,10 @@ def load(path: Path = PERIOD_FILE) -> Period:
     start, end = doc.get("start"), doc.get("end")
     if not isinstance(start, date) or not isinstance(end, date):
         raise LearningError(f"{path}: 'start' and 'end' must be dates (YYYY-MM-DD)")
-    return Period(start, end)
+    closed = doc.get("closed")
+    if closed is not None and (not isinstance(closed, date) or not doc.get("closed_by")):
+        raise LearningError(f"{path}: 'closed' must be a date and name his word in 'closed_by'")
+    return Period(start, end, closed)
 
 
 def allow(kind: Kind, today: date, period: Period | None = None) -> None:

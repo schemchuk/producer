@@ -8,3 +8,8 @@
 # a detailed report and the first channel proposal (T13), then a discussion with him.
 start: 2026-12-03
 end: 2027-01-03
+# Closed early by his word (T45, ADR 015): "1.так" to "заморожую самонавчання ... і переходжу
+# на тижневий звіт «відстань до грошей»" and "можеш брати під управління канал shemchuk",
+# 2026-12-17. The first proposal comes now, from outliers, not at the month's end.
+closed: 2026-12-17
+closed_by: his "так" 2026-12-17 (analytics mode, ADR 015)
