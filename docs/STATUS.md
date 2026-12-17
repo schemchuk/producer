@@ -1,6 +1,15 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-15).
+Handoff for the next session (updated 2026-12-17).
+
+- **2026-12-17, T44 done (#72): every request to him is a question with the answers that work
+  (his word "нехай він чітко визначає питання і дає варіанти відповідей").** `bot.ask` /
+  `producer ask ID "context\nquestion?" "answer" "answer" [--silence answer]`: 2-4 buttons,
+  vague questions refused before sending; `producer asked` shows his answers. Launch steps go
+  out as questions. Live clone on 77123cb, bot restarted; live check question `t44-check` sent
+  08:5x, his answer pending (`producer asked t44-check`). Sessions ask him only with
+  `producer ask` now. Neighbours' bots (Hivewood, factory, director, postpilot; brain via him)
+  get the same rule by prompts handed over on 2026-12-17.
 
 - **2026-12-15, T41 done (#68): money per view, not views (his word "аудиторія також має свою
   ціну").** Formats are ranked by estimated money a day (`knowledge/market/value.yaml`: RPM by
