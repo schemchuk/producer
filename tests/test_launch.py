@@ -120,6 +120,7 @@ def test_after_yes_repos_are_made_and_his_first_step_goes_out(tmp_path: Path) ->
     assert set(state.done) == {"code-repo", "release-repo"}
     assert list(state.sent) == ["brain"]
     assert len(chat.sent) == 1 and "https://" in chat.sent[0][0]
+    assert [row[0][0] for row in chat.sent[0][1] or []] == list(launch.STEP_ANSWERS)  # T44
 
 
 def test_a_rerun_creates_nothing_twice_and_sends_his_step_once(tmp_path: Path) -> None:

@@ -508,6 +508,20 @@ needs, his word 2026-12-03):
   file cannot carry either.
 - **Tests:** `tests/test_stats_v1_3.py`, `tests/test_numbers.py`.
 
+### T44 — Every request to him is a question with the answers that work (his word 2026-12-17)
+- **Why:** "коли боту будь-якому з суміжних проектів потребується дія від мене, нехай він
+  чітко визначає питання і дає варіанти відповідей, які його влаштують". Only proposals had
+  buttons ("так / ні"); a session's question and his launch steps came as plain text.
+- **Change:** `bot.ask`: one question (context lines, the last line the question with "?"),
+  2-4 different answers of up to 40 characters as buttons, one a row; what 7 days of silence
+  mean is one of them or "без відповіді"; his own words still go to `replies.jsonl`. A
+  question is a "request", so it passes in the learning month. `producer ask` for sessions,
+  `producer asked` for his answers. Launch steps go out as questions ("Зробив", "Не виходить,
+  допоможи"). Each neighbour with a bot gets its own task for the same rule (T28).
+- **Accept:** a vague question (no "?", one answer, five, two alike, silence outside the
+  answers) is refused before it is sent; his button is recorded as his answer.
+- **Tests:** `tests/test_ask.py`, `tests/test_launch.py`.
+
 ## His steps
 
 One at a time, each when its task starts, one direct link each.

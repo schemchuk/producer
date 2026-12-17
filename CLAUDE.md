@@ -63,4 +63,8 @@ brain's own). Each line it names the session resolves the same day, or says why 
 - The whole team is built to be directed by the producer, in the order the producer needs it
   (his word, 2026-12-03). The producer names what it needs next; each project still goes
   through its own gates.
+- **Asking him (his word 2026-12-17, T44):** any bot of any studio project that needs an
+  action from him asks one clear question with the answers that work for it as buttons (his
+  own words still welcome). The producer's own: `bot.ask` / `producer ask`. Each neighbour's
+  bot does it by its own task.
 - Public repository: craft only. Nothing personal and nothing from the private brain.
