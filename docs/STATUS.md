@@ -2,8 +2,11 @@
 
 Handoff for the next session (updated 2026-12-18).
 
-- **2026-12-18, history-en: gate 2 closed (`h6-spec` так), gate 3 drafted** (architecture +
-  ADRs 001-004, asked `h7-arch`). Next: his answer; on "так" gate 4 there. His word: captions never cover the picture.
+- **2026-12-18, history-en: gate 3 closed (`h7-arch` так), gate 4 drafted** (T01-T12; N1
+  postpilot: Hearsay & Stone accounts in English + project `history-en`; N2 producer: count it
+  in `producer money`; H1 him: open the channel). Fact found: postpilot reads only public
+  releases, so releases go to a public repo `schemchuk/hearsay-and-stone` (ADR 004 there).
+  Asked `h8-tasks`. Next: his answer; on "так" T01 there, N1/N2 handed over.
 
 - **2026-12-17, T47: one piece, two pipelines (`docs/learning/06-one-piece-two-pipelines.md`).**
   Episode 1 opening (clockwise staircase myth) researched, written, fact-checked twice (0
