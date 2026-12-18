@@ -257,7 +257,10 @@ def refresh(cfg: Config, names: Iterable[str] = ()) -> Report:
     conn = connect(cfg)
     try:
         for project in projects:
-            if project.stats is None and not wanted:
+            # A project not yet publishing (no folder yet, history-en before its T11) waits
+            # quietly in the full read; named on purpose, it still fails clearly.
+            not_yet = project.stats is None or not project.stats.is_dir()
+            if not_yet and not wanted:
                 report.no_export.append(project.name)
                 continue
             read_project(conn, project, report)
