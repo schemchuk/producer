@@ -32,6 +32,12 @@ def build_parser() -> argparse.ArgumentParser:
     money_cmd.add_argument(
         "--project", action="append", default=[], help="only this project (repeatable)"
     )
+    eleven_cmd = commands.add_parser(
+        "eleven", help="ElevenLabs credits: the month, each project's quota and spend (T49)"
+    )
+    eleven_cmd.add_argument(
+        "--no-write", action="store_true", help="print only, keep the quota file as it is"
+    )
     findings_cmd = commands.add_parser(
         "findings", help="find quality moments in the cached curves, write findings/<date>.json"
     )
@@ -249,6 +255,24 @@ def _money(names: list[str]) -> int:
         print("\n".join(money.lines(money.distance(project, cached, today, rules), rules, today)))
     for name in report.no_export:
         print(f"{name}: no stats export yet")
+    return 0
+
+
+def _eleven(write: bool, fetch: object = None) -> int:
+    from producer import eleven
+
+    try:
+        settings = eleven.load()
+        get = fetch or eleven.fetcher(eleven.read_key(settings.key))
+        rep = eleven.report(settings, eleven.account(get))  # type: ignore[arg-type]
+    except eleven.ElevenError as error:
+        # The old quota file stays: assembly goes on by it, nothing downstream breaks.
+        print(f"eleven: {error}; the quota file is kept as it was", file=sys.stderr)
+        return 1
+    print("\n".join(eleven.text(rep)))
+    if write:
+        eleven.write(settings.ledger, eleven.ledger(rep, settings, datetime.now(UTC)))
+        print(f"quota file: {settings.ledger}")
     return 0
 
 
@@ -1213,6 +1237,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _money(args.project)
     if args.command == "findings":
         return _findings(args.project)
+    if args.command == "eleven":
+        return _eleven(not args.no_write)
     if args.command == "scan":
         return _scan()
     if args.command == "cards":

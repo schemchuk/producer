@@ -1,0 +1,23 @@
+# ElevenLabs credits split between the projects (T49, his word 2026-12-18: Hivewood and
+# history-en use ElevenLabs, history-en first). Read by `producer eleven`.
+
+# The `.env` holding ELEVENLABS_API_KEY (Sound Effects, Music, User read). Read, never printed.
+key = "~/VS_Code_projects/studio/team/assembly/.env"
+# Where the counter writes the quota file assembly checks before a call (`eleven-quota/v1`).
+ledger = "~/.local/share/producer/elevenlabs-quota.json"
+# Percent of the month's credits nobody gets by quota: the first project may take it.
+reserve = 10
+
+# Each project: its share in percent of the month's credits and the folder its generated
+# sounds live in (`*.gen.json` sidecars of assembly, ADR 012, are counted under it).
+# `first = true`: may spend the reserve when its own share runs out (history-en).
+[[project]]
+name = "history-en"
+share = 60
+root = "~/VS_Code_projects/studio/history-en"
+first = true
+
+[[project]]
+name = "hivewood"
+share = 30
+root = "~/VS_Code_projects/hivewood"

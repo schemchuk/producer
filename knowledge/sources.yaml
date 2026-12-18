@@ -20,6 +20,16 @@ sources:
       every answer cached, nothing resold or shown publicly.
     terms: https://developers.google.com/youtube/terms/api-services-terms-of-service
 
+  - id: elevenlabs-api
+    kind: api
+    what: Our own ElevenLabs account's credits, its plan and its spend by product (T49).
+    urls:
+      - https://api.elevenlabs.io/v1/
+    basis: >-
+      Our own account read with our own key (User read); only counts, nothing resold or shown
+      publicly.
+    terms: https://elevenlabs.io/terms-of-use
+
   - id: stats-v1-exports
     kind: files
     what: Numbers of his projects' own videos (views, retention) as `stats/v1` files.
