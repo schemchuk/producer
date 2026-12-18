@@ -432,6 +432,13 @@ Handoff for the next session (updated 2026-12-18).
   `producer-his-comments.service` retries hourly (a DNS failure on 9 and 10 December lost its
   daily run); the factory's `beekeeper-stats` lost its run of 11 December the same way and
   needs the same retry in its own repo.
+- **Done (2026-12-18, his word, T49, PR #86):** Hivewood and history-en use ElevenLabs,
+  history-en first; nothing may fail from a quota. `producer eleven` (timer every 6 h, live)
+  splits the month 60/30/10 (reserve for history-en) into
+  `~/.local/share/producer/elevenlabs-quota.json`. At the start: 68 of 39 867 credits, all
+  from assembly's test fixtures. Tasks written and merged: assembly T23 (honest credits,
+  quota check, fallback instead of failure, assembly#44), Hivewood T73 (#127), history-en T13
+  (#3); both consumers need assembly T23 first.
 - **Done (2026-12-11, evening, his word):** ElevenLabs Starter recorded: `producer record studio
   2026-12 --cost elevenlabs=6` (6 EUR a month, monthly billing). The factory's stats export no
   longer relies on `After=network-online.target` (it does nothing in a user unit): it waits up to
