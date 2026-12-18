@@ -2,8 +2,8 @@
 
 Handoff for the next session (updated 2026-12-18).
 
-- **2026-12-18, history-en gate 2 drafted:** `history-en/docs/01-spec.md` (b375a79), asked
-  `h6-spec`. Next: his answer (`producer asked h6-spec`); on "так" gate 3 there.
+- **2026-12-18, history-en: gate 2 closed (`h6-spec` так), gate 3 drafted** (architecture +
+  ADRs 001-004, asked `h7-arch`). Next: his answer; on "так" gate 4 there. His word: captions never cover the picture.
 
 - **2026-12-17, T47: one piece, two pipelines (`docs/learning/06-one-piece-two-pipelines.md`).**
   Episode 1 opening (clockwise staircase myth) researched, written, fact-checked twice (0
