@@ -41,3 +41,10 @@ checks = ["uv run --extra dev beekeeper growth", "uv run --extra dev pytest -q"]
 edit = ".venv/bin/beekeeper repack"
 # Asks for his reply to a viewer's comment from the factory's own job (T27, its T42).
 reply = ".venv/bin/beekeeper reply"
+
+[[project]]
+name = "history-en"
+# The producer's own channel Hearsay & Stone (ADR 015, T46): long videos for YPP watch hours.
+kind = "own"
+# Written by history-en's `hs stats` (its T11), one `stats/v1.3` file per video.
+stats = "~/VS_Code_projects/studio/history-en/stats"

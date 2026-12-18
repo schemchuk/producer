@@ -137,6 +137,24 @@ def test_named_project_without_export_fails_clearly(setup: tuple[config.Config, 
         numbers.refresh(cfg, ["nope"])
 
 
+def test_a_stats_folder_not_there_yet_waits_in_the_full_read(tmp_path: Path) -> None:
+    """history-en (T48) is configured before its first video: the full read goes on."""
+    data, stats = tmp_path / "data", tmp_path / "stats"
+    data.mkdir()
+    stats.mkdir()
+    _write(stats, _doc("vid0000000A", "ep001"))
+    text = CONFIG.format(data=data, stats=stats).replace(
+        'name = "later"\nkind = "his"',
+        f'name = "later"\nkind = "own"\nstats = "{tmp_path / "not-yet"}"',
+    )
+    cfg = config.parse(text, repo_root=tmp_path / "repo")
+    report = numbers.refresh(cfg)
+    assert report.read["sample-project"] == ["vid0000000A"]
+    assert report.no_export == ["later"]
+    with pytest.raises(config.ConfigError, match="does not exist"):
+        numbers.refresh(cfg, ["later"])
+
+
 def test_missing_data_clone_fails_clearly(tmp_path: Path) -> None:
     text = CONFIG.format(data=tmp_path / "absent", stats=tmp_path)
     cfg = config.parse(text, repo_root=tmp_path / "repo")
@@ -372,3 +390,31 @@ def test_a_long_video_is_cached_with_its_format_and_watch_minutes(
     assert found["vid0000000L"].format == "long"
     assert found["vid0000000L"].watch_minutes == 2415.5
     assert found["vid0000000A"].format == "short" and found["vid0000000A"].watch_minutes is None
+
+
+def test_an_own_channel_long_video_reaches_money(tmp_path: Path) -> None:
+    """T48: history-en's long video in `stats/v1.3` -> its hours against 8 000; others intact."""
+    from datetime import date
+
+    from producer import money
+
+    data, stats, own = tmp_path / "data", tmp_path / "stats", tmp_path / "history"
+    for folder in (data, stats, own):
+        folder.mkdir()
+    _write(stats, _doc("vid0000000A", "ep001"))
+    doc = json.loads((SAMPLE_V1_1.parent / "stats.v1.3.json").read_text(encoding="utf-8"))
+    doc.update(project="history-en", video_id="vid0000000H", episode_id="ep001")
+    doc["published_at"] = "2026-12-10T18:00:00Z"
+    _write(own, doc)
+    text = CONFIG.format(data=data, stats=stats).replace(
+        'name = "later"\nkind = "his"',
+        f'name = "history-en"\nkind = "own"\nstats = "{own}"',
+    )
+    cfg = config.parse(text, repo_root=tmp_path / "repo")
+    report = numbers.refresh(cfg)
+    assert report.read == {"sample-project": ["vid0000000A"], "history-en": ["vid0000000H"]}
+    cached = numbers.videos(cfg)
+    d = money.distance("history-en", cached, date(2026, 12, 17))
+    assert round(d.watch_hours_365d, 2) == round(2415.5 / 60, 2)
+    assert any("з 8 000" in line for line in money.lines(d))
+    assert money.distance("sample-project", cached, date(2026, 12, 17)).watch_hours_365d == 0

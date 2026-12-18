@@ -569,3 +569,11 @@ One at a time, each when its task starts, one direct link each.
 - **H7:** consent for the `youtube.force-ssl` scope for @plitkivtsi and "shemchuk" in
   postpilot (T25).
 - **H8:** OK to post comment replies in his name after his approval of each (T27).
+
+### T48 — history-en counted in the distance to money (history-en gate 4, N2)
+- `config/projects.toml`: `history-en`, `kind = "own"`, `stats` = its `stats/` (written by its
+  `hs stats`, its T11). Until that folder exists the full read lists it as "no stats export
+  yet" and goes on; named on purpose, it fails clearly as before.
+- **Tests:** a fixture `stats/v1.3` long video of history-en: watch hours summed against
+  8 000, the line shown; the other project's numbers unchanged; a folder not there yet does
+  not stop the full read.
