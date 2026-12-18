@@ -1,0 +1,12 @@
+[Unit]
+Description=Producer ElevenLabs counter: the month's credits, each project's quota (T49)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+# A failed read keeps the old quota file; assembly goes on by it until the next run.
+ExecStart=%h/.local/share/producer/.venv/bin/producer eleven
+UMask=0077
+TimeoutStartSec=5min

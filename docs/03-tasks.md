@@ -577,3 +577,22 @@ One at a time, each when its task starts, one direct link each.
 - **Tests:** a fixture `stats/v1.3` long video of history-en: watch hours summed against
   8 000, the line shown; the other project's numbers unchanged; a folder not there yet does
   not stop the full read.
+
+### T49 — ElevenLabs credits split, history-en first (his word 2026-12-18)
+His words: Hivewood and history-en start using ElevenLabs; a counter and quotas, history-en
+first; nothing may fail because a quota ran out.
+- `producer eleven [--no-write]`: the account's credits of the period from ElevenLabs
+  (`/v1/user/subscription`, spend by product from `/v1/usage/character-stats`; source
+  `elevenlabs-api` in `knowledge/sources.yaml`), each project's spend from assembly's
+  `*.gen.json` sidecars under its folder dated in the period, the rest "not by a project".
+- `config/elevenlabs.toml`: history-en 60%, Hivewood 30%, reserve 10% that only the `first`
+  project (history-en) may spend. Writes `eleven-quota/v1` to
+  `~/.local/share/producer/elevenlabs-quota.json` (root, quota, used, left per project,
+  `account_left`), the file assembly checks before a call (assembly task).
+- **Never a failure from a quota:** a failed read keeps the old quota file and exits 1; the
+  quota is a limit on generation only: assembly falls back, the render and publishing go on
+  (assembly, Hivewood, history-en tasks).
+- `deploy/producer-eleven.timer`: every 6 hours.
+- **Tests:** `tests/test_eleven.py` (period from the reset date, sidecars by folder and date,
+  history-en eats the reserve and Hivewood never, the quota file, the key, an API failure
+  keeps the old file).

@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer ElevenLabs counter, every 6 hours, so assembly's quota file stays fresh
+
+[Timer]
+OnCalendar=*-*-* 00/6:10:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
