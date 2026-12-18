@@ -2,6 +2,12 @@
 
 Handoff for the next session (updated 2026-12-18).
 
+- **2026-12-18, N1 in postpilot done as its T43, PR postpilot#118 open:** accounts with
+  `lang = "en"` (`youtube-hearsay` without handle/token, `tiktok-hearsay` `@volodymyr.shemchuk`
+  without token), project `history-en` (tap, 1 a day). Contract for history-en T09: English
+  caption `post_en.txt` (YouTube description, chapters kept), title `title_en.txt`, no
+  `post_de.txt` needed. Waits for his `projects-ok` (asked `n1-postpilot`).
+
 - **2026-12-18, history-en: gates 3 and 4 closed (`h7-arch`, `h8-tasks` так).** Fact found:
   postpilot reads only public releases, so releases go to a public repo
   `schemchuk/hearsay-and-stone` (ADR 004 there). **T48 done (#80):** history-en in
