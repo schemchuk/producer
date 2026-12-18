@@ -2,11 +2,14 @@
 
 Handoff for the next session (updated 2026-12-18).
 
-- **2026-12-18, N1 in postpilot done as its T43, PR postpilot#118 open:** accounts with
-  `lang = "en"` (`youtube-hearsay` without handle/token, `tiktok-hearsay` `@volodymyr.shemchuk`
-  without token), project `history-en` (tap, 1 a day). Contract for history-en T09: English
-  caption `post_en.txt` (YouTube description, chapters kept), title `title_en.txt`, no
-  `post_de.txt` needed. Waits for his `projects-ok` (asked `n1-postpilot`).
+- **2026-12-18, H1 done: channel Hearsay & Stone opened** (`@HearsayStone`,
+  `UCcMyG9WpkiXdGwqAjgrqF4Q`; he passed YouTube's face check). Banner, avatar, watermark from
+  Piranesi's Colosseum (1760, public domain) with OFL fonts Cinzel and EB Garamond, in
+  `~/Картинки/hearsay-and-stone/`; description, keywords, upload defaults (Education, English) set.
+  postpilot#118 (N1: `lang = "en"` accounts, project `history-en`) and #119 (handle) merged with
+  his `projects-ok`; `youtube-import-token --account youtube-hearsay` imported (channel checked),
+  `check-tokens` quiet. Open: token of `tiktok-hearsay` (`@volodymyr.shemchuk`), the TikTok link
+  on the channel after it.
 
 - **2026-12-18, history-en: gates 3 and 4 closed (`h7-arch`, `h8-tasks` так).** Fact found:
   postpilot reads only public releases, so releases go to a public repo
