@@ -9,7 +9,10 @@ Handoff for the next session (updated 2026-12-18).
   postpilot#118 (N1: `lang = "en"` accounts, project `history-en`) and #119 (handle) merged with
   his `projects-ok`; `youtube-import-token --account youtube-hearsay` imported (channel checked),
   `check-tokens` quiet. `tiktok-hearsay` token stored too (consent as `@volodymyr.shemchuk`,
-  handle checked, refresh until 2027-12-18). Open: the TikTok link on the channel.
+  handle checked, refresh until 2027-12-18). TikTok rebranded by his choice (button
+  2026-12-18): name Hearsay & Stone, avatar H&S, English bio, handle kept; he deleted the factory
+  reels there. TikTok link added on the YouTube channel. Open: TikTok app still sandbox (posts
+  private/draft only), audit needed before history-en T10.
 
 - **2026-12-18, history-en: gates 3 and 4 closed (`h7-arch`, `h8-tasks` так).** Fact found:
   postpilot reads only public releases, so releases go to a public repo
