@@ -8,8 +8,8 @@ Handoff for the next session (updated 2026-12-18).
   `~/Картинки/hearsay-and-stone/`; description, keywords, upload defaults (Education, English) set.
   postpilot#118 (N1: `lang = "en"` accounts, project `history-en`) and #119 (handle) merged with
   his `projects-ok`; `youtube-import-token --account youtube-hearsay` imported (channel checked),
-  `check-tokens` quiet. Open: token of `tiktok-hearsay` (`@volodymyr.shemchuk`), the TikTok link
-  on the channel after it.
+  `check-tokens` quiet. `tiktok-hearsay` token stored too (consent as `@volodymyr.shemchuk`,
+  handle checked, refresh until 2027-12-18). Open: the TikTok link on the channel.
 
 - **2026-12-18, history-en: gates 3 and 4 closed (`h7-arch`, `h8-tasks` так).** Fact found:
   postpilot reads only public releases, so releases go to a public repo
