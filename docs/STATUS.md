@@ -1,6 +1,17 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-18).
+Handoff for the next session (updated 2026-12-20).
+
+- **2026-12-20, check of the producer (his "перевір свій проект").** main level with origin,
+  no open PRs, 568 tests green, live clone on e09f2fc (only STATUS after it). Live timers:
+  eleven (6 h; Hivewood 297 of 11 960 credits used), his-comments (daily, 0 new), weekly
+  (Monday 09:30), bot running; learn/improve/findings/his-apply/scan stay frozen (ADR 015).
+  **history-en:** ep001 public on Hearsay & Stone (`_siVw3kz7ck`, 778 s, his `h-ep001` 2026-12-19),
+  its T11 (`hs stats`, `stats/v1.3`) and T12 (runbook) merged, three Shorts released for 12-21,
+  12-23, 12-25. `producer money` now reads its stats: 0 hours so far, honestly, because the
+  numbers are still public counters without watch time; Analytics rows come in a day or two.
+  The quota file written into the live clone is now in `.gitignore`. Failed user units
+  (myobsidian-notebooklm-updater, repo-safety-audit, traffic-snapshot) are not the studio's.
 
 - **2026-12-18, H1 done: channel Hearsay & Stone opened** (`@HearsayStone`,
   `UCcMyG9WpkiXdGwqAjgrqF4Q`; he passed YouTube's face check). Banner, avatar, watermark from
@@ -444,7 +455,9 @@ Handoff for the next session (updated 2026-12-18).
   longer relies on `After=network-online.target` (it does nothing in a user unit): it waits up to
   10 minutes for DNS before it starts (schemchuk/beekeeper-ai-integrator#77), the hourly retry
   stays behind it. The unit file is a symlink to the repo, so it is live.
-- **Next step:** the first daily reel in the drawn style (T49): watch for `render.fallback.txt`,
+- **Next step (2026-12-20):** after Analytics rows for ep001 arrive, `producer money` shows
+  Hearsay & Stone's first watch hours; read retention of ep001 before ep002. Older: the first
+  daily reel in the drawn style (Hivewood): watch for `render.fallback.txt`,
   then his look. The trial title edit (his "так") waits for his go on `producer his edit hivewood
   Knp9B_zDwk8` (008, lowest hold with a curve, 44.1%): the auto-mode classifier refused it
   once. Then the producer's own channel proposal after the learning month (2027-01-03).
