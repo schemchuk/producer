@@ -1,6 +1,12 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-20).
+Handoff for the next session (updated 2026-12-21).
+
+- **2026-12-21, Hivewood: narrator, free lines, the factory's cast (his word, his "так").**
+  Spec F32-F36, tasks T77-T81 pushed to Hivewood (efadc21), order T79, T77, T78, T80, T81.
+  Free voices searched: HolosTTS new mixes + `tts_uk` (MIT code; model licence to check);
+  KugelAudio too big (19 GB, 14 GB RAM), VoxCPM2 no Ukrainian. His words on Пилип in the brain.
+  Open: Hivewood builds T79 first (prompt handed over), then his voice audition (T77).
 
 - **2026-12-20, check of the producer (his "перевір свій проект").** main level with origin,
   no open PRs, 568 tests green, live clone on e09f2fc (only STATUS after it). Live timers:
