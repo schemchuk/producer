@@ -2,6 +2,13 @@
 
 Handoff for the next session (updated 2026-12-23).
 
+- **2026-12-23, Hivewood: free cast and places (his word and buttons).** Why the factory's
+  heroes never came: the mix filled all 4 seats (Одарка always, 2 core, чорт/Гнідко 3 of 4,
+  Гриць 4 of 6); 021-025 had only the old seven, 023-025 all in the хата. His word "зняти
+  правила коли і хто появляється, дати режисеру повну свободу"; buttons: places rotate and new
+  places are drawn by need. Hivewood #142 (spec 3.4, F37, F38, tasks T83-T85) merged; T85 asks
+  him to pick the drawing engine first. 025 approved by him on the new preview (181).
+
 - **2026-12-23, T50 done (#89) and 025 rebuilt by hand.** `producer fallbacks` reads the day's
   user journal of the studio's units and sends him one message per day (project, episode,
   first reason; nothing on a clean day); `producer-fallbacks.timer` daily 21:30, live clone on
