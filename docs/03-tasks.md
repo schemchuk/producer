@@ -597,7 +597,7 @@ first; nothing may fail because a quota ran out.
   history-en eats the reserve and Hivewood never, the quota file, the key, an API failure
   keeps the old file).
 
-### T50 — A neighbour's fallback reaches him the same day (2026-12-23)
+### T50 — A neighbour's fallback reaches him the same day (2026-12-23) — done
 - **Why:** Hivewood's assembly render failed on 023, 024 and 025 (2026-12-21..23) and fell back
   to its own render with no music bed: the director wrote `sound` in Ukrainian after Hivewood's
   T76, assembly made the id `''` of it. The log said so every morning; the producer did not read

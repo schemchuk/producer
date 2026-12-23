@@ -38,6 +38,11 @@ def build_parser() -> argparse.ArgumentParser:
     eleven_cmd.add_argument(
         "--no-write", action="store_true", help="print only, keep the quota file as it is"
     )
+    fallbacks_cmd = commands.add_parser(
+        "fallbacks", help="the day's fallbacks and refusals of the studio's units, to him (T50)"
+    )
+    fallbacks_cmd.add_argument("--day", help="YYYY-MM-DD, default today (local)")
+    fallbacks_cmd.add_argument("--dry-run", action="store_true", help="print, send nothing")
     findings_cmd = commands.add_parser(
         "findings", help="find quality moments in the cached curves, write findings/<date>.json"
     )
@@ -273,6 +278,44 @@ def _eleven(write: bool, fetch: object = None) -> int:
     if write:
         eleven.write(settings.ledger, eleven.ledger(rep, settings, datetime.now(UTC)))
         print(f"quota file: {settings.ledger}")
+    return 0
+
+
+def _fallbacks(day: str | None, dry_run: bool, entries: object = None, chat: object = None) -> int:
+    """The day's fallbacks of the neighbours, one message to him; none on a clean day (T50)."""
+    from datetime import date
+
+    from producer import bot, fallbacks, learning
+
+    try:
+        when = date.fromisoformat(day) if day else datetime.now().date()
+    except ValueError:
+        print(f"fallbacks: not a date: {day!r}", file=sys.stderr)
+        return 2
+    try:
+        read = entries if entries is not None else fallbacks.read_journal(when)
+    except fallbacks.FallbacksError as error:
+        print(f"fallbacks: {error}", file=sys.stderr)
+        return 1
+    text = fallbacks.message(fallbacks.scan(read), when)  # type: ignore[arg-type]
+    if not text:
+        print(f"{when.isoformat()}: clean, nothing sent")
+        return 0
+    print(text)
+    if dry_run:
+        return 0
+    kind: learning.Kind = "working" if learning.load().active(when) else "report"
+    try:
+        if chat is None:
+            from brain.telegram import Telegram
+
+            with Telegram(bot.load_config()) as telegram:
+                bot.send_report(telegram, text, kind)
+        else:
+            bot.send_report(chat, text, kind)  # type: ignore[arg-type]
+    except Exception as error:  # noqa: BLE001 - the journal keeps why it was not sent
+        print(f"not sent: {error}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -1239,6 +1282,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _findings(args.project)
     if args.command == "eleven":
         return _eleven(not args.no_write)
+    if args.command == "fallbacks":
+        return _fallbacks(args.day, args.dry_run)
     if args.command == "scan":
         return _scan()
     if args.command == "cards":
