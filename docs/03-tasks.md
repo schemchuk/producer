@@ -596,3 +596,16 @@ first; nothing may fail because a quota ran out.
 - **Tests:** `tests/test_eleven.py` (period from the reset date, sidecars by folder and date,
   history-en eats the reserve and Hivewood never, the quota file, the key, an API failure
   keeps the old file).
+
+### T50 — A neighbour's fallback reaches him the same day (2026-12-23)
+- **Why:** Hivewood's assembly render failed on 023, 024 and 025 (2026-12-21..23) and fell back
+  to its own render with no music bed: the director wrote `sound` in Ukrainian after Hivewood's
+  T76, assembly made the id `''` of it. The log said so every morning; the producer did not read
+  it and he learned it from assembly. Fixed in director T29 (#51).
+- **Change:** a daily timer reads the user journal of the studio's units for the day's
+  fallbacks and refusals (`assembly path failed`, `music bed not made`, `plan sounds that fit
+  none of ours`, a failed unit) and sends him one message naming the project, the episode and
+  the first reason; nothing when the day was clean. Not a guess at the fix.
+- **Accept:** a journal fixture with the three 025 lines gives one message naming 025 and the
+  sound; a clean day gives none.
+- **Tests:** fixtures only, no network.

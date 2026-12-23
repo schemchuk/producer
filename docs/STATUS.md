@@ -1,6 +1,15 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-21).
+Handoff for the next session (updated 2026-12-23).
+
+- **2026-12-23, Hivewood reels 023-025 rendered without assembly (his complaint).** Cause:
+  Hivewood T76 (2026-12-20) dropped `--sounds` and told only its writers "English"; the
+  director wrote shot `sound` in the script's Ukrainian; assembly's `sound_id` keeps
+  `[a-z0-9]`, so the id was `''`, `check` refused and `assembly music` died on `KeyError: ''`.
+  Each day fell back to Hivewood's own render, no music bed. Fixed: director T29 (#51, live
+  clone on 031edde): English `sound` in the prompt and rule `sounds_english`. Open: assembly T24
+  (clear refusal, no traceback; its own task, approved), Hivewood check of plan sounds, producer
+  T50 (fallbacks reach him the same day). 025's video is the fallback one, no music.
 
 - **2026-12-21, Hivewood: narrator, free lines, the factory's cast (his word, his "так").**
   Spec F32-F36, tasks T77-T81 pushed to Hivewood (efadc21), order T79, T77, T78, T80, T81.
