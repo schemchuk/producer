@@ -2,6 +2,16 @@
 
 Handoff for the next session (updated 2026-12-23).
 
+- **2026-12-23, T50 done (#89) and 025 rebuilt by hand.** `producer fallbacks` reads the day's
+  user journal of the studio's units and sends him one message per day (project, episode,
+  first reason; nothing on a clean day); `producer-fallbacks.timer` daily 21:30, live clone on
+  9353826. Neighbours closed theirs: assembly T24 (#46), Hivewood T82 (#141, bot restarted
+  09:41). 025 rebuilt 09:50-09:57 with `hivewood build`: the director's new plan has English
+  sounds, assembly path, 7 ElevenLabs sounds + music bed (277 credits), no failures,
+  `hivewood check` all ok, 22.1 s. The old fallback video is the one in his preview (message
+  180); the new one is in `out/025-20261223/video.mp4` and is what a "так" releases. Tonight's
+  21:30 message will still name 025's morning fallbacks (true for the morning).
+
 - **2026-12-23, Hivewood reels 023-025 rendered without assembly (his complaint).** Cause:
   Hivewood T76 (2026-12-20) dropped `--sounds` and told only its writers "English"; the
   director wrote shot `sound` in the script's Ukrainian; assembly's `sound_id` keeps
