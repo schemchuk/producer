@@ -8,12 +8,17 @@ working checkout. Units are linked from here into `~/.config/systemd/user/`.
 director's `director-learn.timer` with them. They produced no kept lesson in two weeks. Do not
 link or enable them again without his word; the units stay here so the change is one command.
 Running: `producer-bot`, `producer-weekly` (now opens with "Відстань до грошей", `producer
-money`), `producer-his-comments`, `producer-eleven`.
+money`), `producer-his-comments`, `producer-eleven`, `producer-fallbacks`.
 
 - `producer-bot.service`: the bot "продюсер", long polling, owner only (ADR 008).
 - `producer-eleven.timer` + `.service`: every 6 hours (T49), `producer eleven` = ElevenLabs
   credits per project, quota file `~/.local/share/producer/elevenlabs-quota.json` for assembly;
   a failed read keeps the old file.
+- `producer-fallbacks.timer` + `.service`: daily 21:30 (T50), `producer fallbacks` = today's
+  user journal of the studio's units (hivewood, producer, director, assembly, postpilot,
+  beekeeper, history-en) -> fallbacks and refusals (render fallback, no music bed, plan sounds
+  we cannot play, a failed unit) -> one Telegram message per day naming project, episode and
+  the first reason; nothing on a clean day. `--day` and `--dry-run` for a look by hand.
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.
 - `producer-findings.timer` + `.service`: daily 08:30 (T36), `producer daily-findings` =

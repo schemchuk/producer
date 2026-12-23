@@ -1,0 +1,10 @@
+[Unit]
+Description=Producer: the day's fallbacks and refusals of the studio's units, to him (T50)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/producer
+# Reads the user journal of today; one Telegram message only when something fell back.
+ExecStart=%h/.local/share/producer/.venv/bin/producer fallbacks
+UMask=0077
+TimeoutStartSec=5min
