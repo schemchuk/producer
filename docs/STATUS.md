@@ -1,6 +1,10 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-23).
+Handoff for the next session (updated 2026-12-24).
+
+- **2026-12-24, Hearsay & Stone goes to Maestro (his word, ADR 016).** The producer keeps only the
+  service part there: numbers, distance to money, quotas, buttons. history-en's N3 (pace check) is
+  no longer owed. Hivewood is unchanged.
 
 - **2026-12-23, Hivewood: free cast and places (his word and buttons).** Why the factory's
   heroes never came: the mix filled all 4 seats (Одарка always, 2 core, чорт/Гнідко 3 of 4,

@@ -32,6 +32,10 @@ and again before the producer ends work in a neighbour: it fast-forwards, pushes
 brain's own). Each line it names the session resolves the same day, or says why it cannot.
 
 ## Neighbours
+- **`../maestro` runs Hearsay & Stone (his word 2026-12-24, ADR 016):** topics, scripts, dates,
+  releases, whether the channel goes on. For `../../history-en` the producer is a service:
+  numbers, `producer money`, ElevenLabs quotas, Telegram buttons. It makes no plan and no
+  proposal for that channel. Hivewood and @plitkivtsi stay with the producer.
 - **Write access (his word, 2026-12-03):** the producer may change every studio project
   except the brain, each only by its own rules and gates, via branches and PRs, one agent
   per checkout. Anything needed in the brain goes to him; the producer never changes it.
