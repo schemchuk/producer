@@ -3,13 +3,8 @@
 Read BRIEF.md (the channel proposal he said "так" to) and docs/STATUS.md (where we are)
 before anything else.
 
-Uses Volodymyr's brain: his rules for coding agents come into every Claude Code session from
-the brain plugin. Agents without the plugin read `~/.local/share/brain/rules/*.md` at session
-start. This file holds project facts only; where it says more than the brain, this file wins.
-
-## Process
-Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`). No code and
-no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
+Volodymyr's general rules are mandatory here and load by themselves (`~/.claude/CLAUDE.md`,
+`~/.codex/AGENTS.md`). This file holds only project facts and narrower rules.
 
 ## Neighbours
 - `../../team/producer`: proposed this channel and leads it (its spec F5, F6). It may change

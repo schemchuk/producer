@@ -3,18 +3,14 @@
 Read BRIEF.md (Volodymyr's intent), docs/studio-map.md (what the studio has now) and
 docs/STATUS.md (where we are) before anything else.
 
+Volodymyr's general rules are mandatory here and load by themselves (`~/.claude/CLAUDE.md`,
+`~/.codex/AGENTS.md`). This file holds only project facts and narrower rules.
+
 The producer's judgement about its own channels does not depend on the brain: those decisions
 are not shaped by his words, his world or his style, and nobody but Volodymyr may influence
 them. On his own projects the brain is law (authenticity).
-Building the producer follows Volodymyr's rules for coding agents (decided 2026-12-01): they
-come into every Claude Code session from the brain plugin; agents without the plugin read
-`~/.local/share/brain/rules/*.md` at session start. This file holds project facts only; where
-it says more than those rules, this file wins.
 
 ## Process
-Built by the gates of the brain (`docs/00-interview.md` .. `docs/03-tasks.md`). No code and
-no stack choice before gate 3. Task branches: `feat/<task-id>-<slug>`.
-
 Every answer that closes a task or finds work owed by a neighbour ends with the open items,
 what closes each, and a ready prompt for a new window per project that has work now (his word
 2026-12-11, `docs/03-tasks.md` T28). The producer writes the neighbour's task itself, never
@@ -41,7 +37,8 @@ brain's own). Each line it names the session resolves the same day, or says why 
   per checkout. Anything needed in the brain goes to him; the producer never changes it.
 - `../director`: turns a script into a shot plan, directed by the producer. The producer is
   one of its learning sources and may change it (its findings format is agreed there).
-- `assembly` (not started): renders a shot plan into video. Link to the producer is open.
+- `../assembly`: renders a shot plan into video; the order of its work follows the producer's
+  needs.
 - `../../../hivewood`, `../../../beekeeper-ai-integrator`: his own projects. Since
   2026-12-04 (his word) the producer answers for their promotion: video, script, schedule,
   formats, titles, covers, descriptions, platforms (spec F9). Brain is law there: never
@@ -75,8 +72,6 @@ brain's own). Each line it names the session resolves the same day, or says why 
 - The whole team is built to be directed by the producer, in the order the producer needs it
   (his word, 2026-12-03). The producer names what it needs next; each project still goes
   through its own gates.
-- **Asking him (his word 2026-12-17, T44):** any bot of any studio project that needs an
-  action from him asks one clear question with the answers that work for it as buttons (his
-  own words still welcome). The producer's own: `bot.ask` / `producer ask`. Each neighbour's
-  bot does it by its own task.
+- **Asking him (T44):** the producer's bot asks with `bot.ask` / `producer ask`; an answer in
+  his own words is welcome too.
 - Public repository: craft only. Nothing personal and nothing from the private brain.
