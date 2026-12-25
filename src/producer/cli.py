@@ -281,7 +281,13 @@ def _eleven(write: bool, fetch: object = None) -> int:
     return 0
 
 
-def _fallbacks(day: str | None, dry_run: bool, entries: object = None, chat: object = None) -> int:
+def _fallbacks(
+    day: str | None,
+    dry_run: bool,
+    entries: object = None,
+    chat: object = None,
+    rendered: object = None,
+) -> int:
     """The day's fallbacks of the neighbours, one message to him; none on a clean day (T50)."""
     from datetime import date
 
@@ -297,7 +303,16 @@ def _fallbacks(day: str | None, dry_run: bool, entries: object = None, chat: obj
     except fallbacks.FallbacksError as error:
         print(f"fallbacks: {error}", file=sys.stderr)
         return 1
-    text = fallbacks.message(fallbacks.scan(read), when)  # type: ignore[arg-type]
+    if rendered is None:
+        from producer import config
+
+        try:
+            projects = config.load().projects
+        except config.ConfigError as error:
+            print(f"fallbacks: {error}", file=sys.stderr)
+            return 1
+        rendered = fallbacks.rendered_in({p.name: p.checkout for p in projects if p.checkout})
+    text = fallbacks.message(fallbacks.scan(read, rendered), when)  # type: ignore[arg-type]
     if not text:
         print(f"{when.isoformat()}: clean, nothing sent")
         return 0

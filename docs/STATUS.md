@@ -1,6 +1,13 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-24).
+Handoff for the next session (updated 2026-12-25).
+
+- **2026-12-25, T51: a calm evening report.** `producer fallbacks` names only what still stands
+  (planned restarts, later successes and re-rendered reels are left out) and its first line says
+  whether he is needed; an unsent report is retried. On his «розбери вечірні збої»: run
+  `uv run producer fallbacks --dry-run`, read the journal, write the neighbour's task.
+  Seen, not covered: Hivewood's `daily cycle stopped: …` lines (monitor, release) are not in the
+  report's patterns, and nothing logged after 21:30 reaches any report.
 
 - **2026-12-24, Hearsay & Stone goes to Maestro (his word, ADR 016).** The producer keeps only the
   service part there: numbers, distance to money, quotas, buttons. history-en's N3 (pace check) is

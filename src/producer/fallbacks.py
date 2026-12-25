@@ -5,6 +5,10 @@ journal said so every morning and nobody read it. Once a day this reads the user
 the studio's units (`journalctl --user -o json`) for the day's fallbacks and refusals and
 names, per project and episode, the first reason. A clean day gives no message. It does not
 guess at the fix: the session that reads the message writes the neighbour's task.
+
+Only what still stands is named (T51): a planned restart is no failure, a unit that ran again
+and a reel that assembly rendered after its fallback are left out, and the first line says
+whether anything is needed from him.
 """
 
 from __future__ import annotations
@@ -12,15 +16,26 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
+from pathlib import Path
 
 # The studio's units, by name prefix; anything else on the machine is not ours.
 STUDIO_UNITS = (
     "hivewood", "producer", "director", "assembly", "postpilot", "beekeeper", "history-en",
 )  # fmt: skip
 REASON_ROOM = 240  # characters of the first reason in the message
+
+REPEATED = 3  # failures in a day from which a unit is no passing glitch
+OWN_UNIT = "producer-fallbacks.service"  # a run that reports is the proof it works again
+_RENDER = "фолбек рендеру"
+_UNIT_DOWN = "юніт упав"
+# A bot that sees new code exits with this status for systemd to start it again (T51).
+_PLANNED_STATUS = "3"
+_CODE_CHANGED = "code changed, exiting"
+# Written by assembly's render next to the video; Hivewood removes it when it falls back.
+_RENDER_RECORD = "video.mp4.render.json"
 
 # What counts as a fallback or a refusal, in the words the neighbours log them.
 _EPISODE = r"(?:(?P<ep>[0-9]{3}-[0-9]{8}|[a-z0-9][\w.-]*): )?"
@@ -31,10 +46,17 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("звуки плану без id", r"plan sounds with no id \(not English words\): "),
         ("звуки плану не зроблені", r"plan sounds ElevenLabs did not make: "),
         ("без музики", r"(?:music bed not made|no music bed made) "),
-        ("фолбек рендеру", r"assembly path failed, own render instead: "),
+        (_RENDER, r"assembly path failed, own render instead: "),
     )
 )
 _FAILED = re.compile(r"(?P<unit>[\w@.-]+\.service): Failed with result '(?P<why>[^']+)'")
+_EXITED = re.compile(r"(?P<unit>[\w@.-]+\.service): Main process exited, .*status=(?P<status>\d+)")
+_RAN = re.compile(r"(?P<how>Finished|Started) (?P<unit>[\w@.-]+\.service)\b")
+_RETRY = re.compile(r"(?P<unit>[\w@.-]+\.service): Scheduled restart job")
+_GAVE_UP = re.compile(r"(?P<unit>[\w@.-]+\.service): Start request repeated too quickly")
+
+# When assembly last rendered (project, episode); None when it did not.
+Rendered = Callable[[str, str], datetime | None]
 
 
 class FallbacksError(Exception):
@@ -49,6 +71,7 @@ class Event:
     reason: str
     count: int = 1
     more: list[str] = field(default_factory=list)  # other kinds seen for the same episode
+    retrying: bool = False  # a unit systemd is still starting again by itself
 
 
 def _project(unit: str) -> str | None:
@@ -59,37 +82,94 @@ def _project(unit: str) -> str | None:
     return None
 
 
-def scan(entries: Iterable[Mapping[str, object]]) -> list[Event]:
-    """Fallbacks and refusals of the studio's units, one per project and episode, in order.
+def _when(entry: Mapping[str, object]) -> datetime | None:
+    stamp = entry.get("__REALTIME_TIMESTAMP")  # microseconds since the epoch, as text
+    if not isinstance(stamp, str) or not stamp.isdigit():
+        return None
+    return datetime.fromtimestamp(int(stamp) / 1_000_000).astimezone()
+
+
+def rendered_in(checkouts: Mapping[str, Path]) -> Rendered:
+    """Reads the render records in the projects' live checkouts; changes nothing there."""
+
+    def rendered(project: str, episode: str) -> datetime | None:
+        checkout = checkouts.get(project)
+        if checkout is None:
+            return None
+        record = checkout / "out" / episode / _RENDER_RECORD
+        try:
+            return datetime.fromtimestamp(record.stat().st_mtime).astimezone()
+        except OSError:
+            return None
+
+    return rendered
+
+
+def scan(entries: Iterable[Mapping[str, object]], rendered: Rendered | None = None) -> list[Event]:
+    """Fallbacks and refusals that still stand, one per project and episode, in order.
 
     A line that names no episode (Hivewood logs the sounds it cannot play that way) belongs
     to the next line of the same unit that names one."""
     events: dict[tuple[str, str], Event] = {}
     pending: dict[str, list[tuple[str, str]]] = {}
+    last: dict[tuple[str, str], tuple[str, datetime | None]] = {}  # an episode's last line
+    changed: set[str] = set()  # units that said their code changed
+    status: dict[str, str] = {}  # a unit's last exit status
+    fails: dict[str, int] = {}
 
-    def add(project: str, episode: str, what: str, reason: str) -> None:
+    def add(project: str, episode: str, what: str, reason: str) -> Event:
         key = (project, episode)
         event = events.get(key)
         if event is None:
-            events[key] = Event(project, episode, what, reason)
-            return
+            event = events[key] = Event(project, episode, what, reason)
+            return event
         event.count += 1
         if what != event.what and what not in event.more:
             event.more.append(what)
+        return event
+
+    def unit_line(message: str) -> bool:
+        """What systemd says of a unit; True when the line was one of these."""
+        if exited := _EXITED.match(message):
+            status[exited["unit"]] = exited["status"]
+        elif failed := _FAILED.match(message):
+            unit, project = failed["unit"], _project(failed["unit"])
+            planned = unit in changed and status.get(unit) == _PLANNED_STATUS
+            changed.discard(unit)
+            status.pop(unit, None)
+            if project and unit != OWN_UNIT and not planned:
+                fails[unit] = fails.get(unit, 0) + 1
+                event = add(project, unit, _UNIT_DOWN, failed["why"])
+                event.count, event.retrying = fails[unit], False
+        elif ran := _RAN.match(message):
+            unit, project = ran["unit"], _project(ran["unit"])
+            # "Started" only says the process is up: a crash loop says it between crashes.
+            if project and (ran["how"] == "Finished" or fails.get(unit, 0) < REPEATED):
+                events.pop((project, unit), None)
+                if ran["how"] == "Finished":
+                    fails.pop(unit, None)
+        elif retry := _RETRY.match(message):
+            unit = retry["unit"]
+            if down := events.get((_project(unit) or "", unit)):
+                down.retrying = fails[unit] < REPEATED
+        elif gave_up := _GAVE_UP.match(message):
+            unit = gave_up["unit"]
+            if down := events.get((_project(unit) or "", unit)):
+                down.retrying = False
+        else:
+            return False
+        return True
 
     for entry in entries:
         message = entry.get("MESSAGE")
-        if not isinstance(message, str):
-            continue
-        failed = _FAILED.match(message)
-        if failed:
-            project = _project(failed["unit"])
-            if project:
-                add(project, failed["unit"], "юніт упав", failed["why"])
+        if not isinstance(message, str) or unit_line(message):
             continue
         unit = entry.get("_SYSTEMD_USER_UNIT")
         project = _project(unit) if isinstance(unit, str) else None
-        if project is None:
+        if not isinstance(unit, str) or project is None:
+            continue
+        if message.startswith(_CODE_CHANGED):
+            changed.add(unit)
             continue
         for what, pattern in _PATTERNS:
             found = pattern.match(message)
@@ -102,10 +182,19 @@ def scan(entries: Iterable[Mapping[str, object]]) -> list[Event]:
             for early_what, early_why in pending.pop(project, []):
                 add(project, episode, early_what, early_why)
             add(project, episode, what, found["why"])
+            last[(project, episode)] = (what, _when(entry))
             break
     for project, rest in pending.items():
         for what, why in rest:
             add(project, "", what, why)
+    if rendered is not None:
+        for key, (what, at) in last.items():
+            # Only when the fallback is the last word: a later build may have gone through
+            # assembly and still lack its music.
+            if what == _RENDER and at is not None:
+                done = rendered(*key)
+                if done is not None and done > at:
+                    events.pop(key, None)
     return list(events.values())
 
 
@@ -118,14 +207,17 @@ def message(events: list[Event], day: date) -> str:
     """One message for him; empty when the day was clean."""
     if not events:
         return ""
-    lines = [f"Фолбеки й відмови сусідів за {day.isoformat()}:"]
+    if all(event.retrying for event in events):
+        need = "Від тебе нічого: служби ще пробують самі."
+    else:
+        need = "Від тебе: відкрий вікно продюсера й напиши «розбери вечірні збої»."
+    lines = [need, f"Фолбеки й відмови сусідів за {day.isoformat()}:"]
     for event in events:
         where = f"{event.project} {event.episode}".strip()
         times = f" (×{event.count})" if event.count > 1 else ""
         lines.append(f"• {where}: {event.what}{times}: {_short(event.reason)}")
         if event.more:
             lines.append(f"  також: {', '.join(event.more)}")
-    lines.append("Задачу сусідові пише сесія продюсера.")
     return "\n".join(lines)
 
 

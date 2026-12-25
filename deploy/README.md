@@ -18,7 +18,9 @@ money`), `producer-his-comments`, `producer-eleven`, `producer-fallbacks`.
   user journal of the studio's units (hivewood, producer, director, assembly, postpilot,
   beekeeper, history-en) -> fallbacks and refusals (render fallback, no music bed, plan sounds
   we cannot play, a failed unit) -> one Telegram message per day naming project, episode and
-  the first reason; nothing on a clean day. `--day` and `--dry-run` for a look by hand.
+  the first reason; nothing on a clean day. Planned restarts ("code changed", status 3) and
+  what worked later that day are left out, the first line says whether anything is needed from
+  him, and a report not sent is retried every 10 minutes (T51). `--day` and `--dry-run` for a look by hand.
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.
 - `producer-findings.timer` + `.service`: daily 08:30 (T36), `producer daily-findings` =
