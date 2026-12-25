@@ -1,8 +1,13 @@
 [Unit]
 Description=Producer: the day's fallbacks and refusals of the studio's units, to him (T50)
+# A report not sent (network down at 21:30) is tried again, not lost (T51).
+StartLimitIntervalSec=2h
+StartLimitBurst=6
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartSec=10min
 WorkingDirectory=%h/.local/share/producer
 # Reads the user journal of today; one Telegram message only when something fell back.
 ExecStart=%h/.local/share/producer/.venv/bin/producer fallbacks

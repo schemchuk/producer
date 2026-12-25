@@ -609,3 +609,21 @@ first; nothing may fail because a quota ran out.
 - **Accept:** a journal fixture with the three 025 lines gives one message naming 025 and the
   sound; a clean day gives none.
 - **Tests:** fixtures only, no network.
+
+### T51 — A calm evening report: only what still stands, and whether he is needed (2026-12-25) — done
+- **Why:** the report of 2026-12-25 listed six planned restarts of Hivewood's bot (it exits with
+  status 3 after "code changed"), units that had already run fine again and a reel that had been
+  rebuilt; it did not say whether he had to do anything. The one of 2026-12-24 never reached him
+  (`sendMessage: ConnectError`, no retry).
+- **Change:**
+  - a failure with exit status 3 after the unit logged "code changed" is not counted;
+  - what worked later the same day is left out: a unit with a later `Finished` or `Started` (a
+    unit that stays up and failed 3 times or more is still named), and a render fallback
+    with a newer assembly record next to the episode's video;
+  - the first line says what is needed from him: nothing when all that is left are units still
+    retrying on their own (under 3 failures), else to open a producer window;
+  - a report that was not sent is retried (`Restart=on-failure` of the unit), and the report
+    does not list its own unit.
+- **Accept:** a day of planned restarts and recovered failures sends nothing; a message's first
+  line names his action or says there is none.
+- **Tests:** fixtures only, no network, no neighbour's files.
