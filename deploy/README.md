@@ -20,7 +20,10 @@ money`), `producer-his-comments`, `producer-eleven`, `producer-fallbacks`.
   we cannot play, a failed unit) -> one Telegram message per day naming project, episode and
   the first reason; nothing on a clean day. Planned restarts ("code changed", status 3) and
   what worked later that day are left out, the first line says whether anything is needed from
-  him, and a report not sent is retried every 10 minutes (T51). `--day` and `--dry-run` for a look by hand.
+  him, and a report not sent is retried every 10 minutes (T51). A run reads from where the last
+  sent one stopped (`fallbacks-through.txt`, at most 7 days back), so nothing after 21:30 is
+  lost; Hivewood's cycle stops and failed releases are named while they still come (T52).
+  `--day` and `--dry-run` for a look by hand.
 - `producer-weekly.timer` + `.service`: Mondays 09:30, `producer weekly` = numbers ->
   findings -> a short Telegram report; a missed run happens at the next boot.
 - `producer-findings.timer` + `.service`: daily 08:30 (T36), `producer daily-findings` =

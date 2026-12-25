@@ -287,19 +287,36 @@ def _fallbacks(
     entries: object = None,
     chat: object = None,
     rendered: object = None,
+    now: datetime | None = None,
+    through: Path | None = None,
 ) -> int:
-    """The day's fallbacks of the neighbours, one message to him; none on a clean day (T50)."""
+    """The neighbours' fallbacks, one message to him; none when all is clean (T50).
+
+    Without `day` it reads from where the last sent run stopped (T52)."""
     from datetime import date
 
     from producer import bot, fallbacks, learning
 
+    now = (now or datetime.now()).astimezone()
     try:
-        when = date.fromisoformat(day) if day else datetime.now().date()
+        when = date.fromisoformat(day) if day else now.date()
     except ValueError:
         print(f"fallbacks: not a date: {day!r}", file=sys.stderr)
         return 2
+    through = through or fallbacks.THROUGH.expanduser()
+    if day:
+        since = datetime(when.year, when.month, when.day).astimezone()
+        until = min(now, datetime(when.year, when.month, when.day, 23, 59, 59).astimezone())
+    else:
+        since, until = fallbacks.window(through, now), now
+
+    def done() -> int:
+        if not day and not dry_run:
+            fallbacks.mark(through, until)
+        return 0
+
     try:
-        read = entries if entries is not None else fallbacks.read_journal(when)
+        read = entries if entries is not None else fallbacks.read_journal(since, until)
     except fallbacks.FallbacksError as error:
         print(f"fallbacks: {error}", file=sys.stderr)
         return 1
@@ -312,10 +329,11 @@ def _fallbacks(
             print(f"fallbacks: {error}", file=sys.stderr)
             return 1
         rendered = fallbacks.rendered_in({p.name: p.checkout for p in projects if p.checkout})
-    text = fallbacks.message(fallbacks.scan(read, rendered), when)  # type: ignore[arg-type]
+    events = fallbacks.scan(read, rendered, until)  # type: ignore[arg-type]
+    text = fallbacks.message(events, when, None if day else since)
     if not text:
         print(f"{when.isoformat()}: clean, nothing sent")
-        return 0
+        return done()
     print(text)
     if dry_run:
         return 0
@@ -331,7 +349,7 @@ def _fallbacks(
     except Exception as error:  # noqa: BLE001 - the journal keeps why it was not sent
         print(f"not sent: {error}", file=sys.stderr)
         return 1
-    return 0
+    return done()
 
 
 def _numbers(names: list[str]) -> int:

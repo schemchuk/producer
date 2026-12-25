@@ -627,3 +627,19 @@ first; nothing may fail because a quota ran out.
 - **Accept:** a day of planned restarts and recovered failures sends nothing; a message's first
   line names his action or says there is none.
 - **Tests:** fixtures only, no network, no neighbour's files.
+
+### T52 — The evening report sees cycle stops and loses no evening (2026-12-25) — done
+- **Why:** Hivewood's `daily cycle stopped: …` lines were in no pattern of the report, and a
+  failure after 21:30 reached no report: each run read only its own calendar day. Hivewood's
+  T96 also changed assembly's failure line to `assembly path failed, no video`.
+- **Change:**
+  - `daily cycle stopped: …` and `<episode>: release failed: …` are named, unless later ticks
+    went through: the cycle says nothing on success and is tried every 15 minutes, so a stop
+    that did not come back for 45 minutes while the bot kept running is over. A stop that
+    lasted to midnight, or after which the bot was stopped, still stands;
+  - `assembly path failed, no video` is named, and left out once assembly rendered the reel;
+  - a run reads the journal from where the last sent (or clean) run stopped, else from
+    yesterday 21:30, at most 7 days back; `--day` still reads that calendar day.
+- **Accept:** a stop that recovered is not named, one still coming is; a failure logged at
+  22:00 is in the next evening's report, also after a send that failed.
+- **Tests:** fixtures only, no network, no neighbour's files.

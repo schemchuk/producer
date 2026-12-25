@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from producer import cli, fallbacks
@@ -198,3 +198,100 @@ def test_a_reel_rendered_after_its_fallback_is_left_out(tmp_path: Path) -> None:
 
     no_music = _line("027-20261225: music bed not made (boom): no music", 20)
     assert len(fallbacks.scan([fallback, no_music], rendered)) == 1
+
+
+STOP = "daily cycle stopped: monitor failed (MonitorError)"
+RELEASE = "027-20261225: release failed: gh exit 1"
+
+
+def _at(hour: int, minute: int, day: int = 25) -> datetime:
+    return datetime(2026, 12, day, hour, minute).astimezone()
+
+
+def _said(text: str, at: datetime) -> dict[str, object]:
+    entry: dict[str, object] = {"MESSAGE": text, "_SYSTEMD_USER_UNIT": "hivewood.service",
+             "__REALTIME_TIMESTAMP": str(int(at.timestamp() * 1_000_000))}  # fmt: skip
+    if text.startswith(("Started ", "Stopped ")):
+        entry["_SYSTEMD_USER_UNIT"] = "init.scope"
+    return entry
+
+
+def test_a_cycle_stop_that_still_comes_is_named() -> None:
+    entries = [_said(STOP, _at(21, 0)), _said(STOP, _at(21, 15))]
+    events = fallbacks.scan(entries, until=_at(21, 30))
+    assert [(e.project, e.what, e.reason, e.count) for e in events] == [
+        ("hivewood", "цикл зупинився", "monitor failed (MonitorError)", 2)
+    ]
+    assert fallbacks.message(events, DAY).startswith("Від тебе нічого")
+    third = [*entries, _said(STOP, _at(21, 29))]
+    text = fallbacks.message(fallbacks.scan(third, until=_at(21, 30)), DAY)
+    assert text.startswith(NEEDED)
+
+
+def test_a_stop_after_which_the_ticks_went_through_is_left_out() -> None:
+    entries = [_said(STOP, _at(7, 0)), _said(RELEASE, _at(19, 13))]
+    assert fallbacks.scan(entries, until=_at(21, 30)) == []
+
+
+def test_a_release_that_keeps_failing_names_its_episode() -> None:
+    events = fallbacks.scan([_said(RELEASE, _at(21, 13))], until=_at(21, 30))
+    assert [(e.episode, e.what) for e in events] == [("027-20261225", "реліз не вдався")]
+
+
+def test_a_stop_is_not_over_when_the_bot_was_stopped_after_it() -> None:
+    halt = _said("Stopped hivewood.service - bot.", _at(19, 20))
+    entries = [_said(RELEASE, _at(19, 13)), halt]
+    assert len(fallbacks.scan(entries, until=_at(21, 30))) == 1
+    start = _said("Started hivewood.service - bot.", _at(19, 23))
+    assert fallbacks.scan([*entries, start], until=_at(21, 30)) == []
+    later = _said("Stopped hivewood.service - bot.", _at(20, 30))  # long after it went through
+    assert fallbacks.scan([_said(RELEASE, _at(19, 13)), later], until=_at(21, 30)) == []
+
+
+def test_a_stop_that_lasted_to_midnight_is_not_over() -> None:
+    entries = [_said(STOP, _at(23, 50, 24))]
+    assert len(fallbacks.scan(entries, until=_at(21, 30))) == 1
+
+
+def test_assembly_without_a_video_is_named() -> None:
+    entries = [
+        _said("027-20261225: assembly path failed, one more try: boom", _at(9, 0)),
+        _said("027-20261225: assembly path failed, no video: boom", _at(9, 5)),
+    ]
+    events = fallbacks.scan(entries, until=_at(21, 30))
+    assert [(e.episode, e.what, e.count) for e in events] == [
+        ("027-20261225", "assembly не зробила відео", 1)
+    ]
+
+
+def test_the_window_starts_where_the_last_run_stopped(tmp_path: Path) -> None:
+    through = tmp_path / "through.txt"
+    now = _at(21, 30)
+    assert fallbacks.window(through, now) == _at(21, 30, 24)
+    fallbacks.mark(through, _at(8, 0, 23))
+    assert fallbacks.window(through, now) == _at(8, 0, 23)
+    fallbacks.mark(through, now - timedelta(days=30))
+    assert fallbacks.window(through, now) == now - fallbacks.LOOKBACK
+
+
+class Broken:
+    def send_message(self, text: str, buttons: object = None) -> int:
+        raise OSError("network down")
+
+
+def test_a_failure_after_2130_reaches_the_next_report(tmp_path: Path) -> None:
+    through = tmp_path / "through.txt"
+    fallbacks.mark(through, _at(21, 30, 24))
+    entries = [_said("026-20261224: assembly path failed, no video: late", _at(22, 0, 24))]
+
+    def run(chat: object, dry_run: bool = False) -> int:
+        return cli._fallbacks(None, dry_run, entries=entries, chat=chat, rendered=_never,
+                              now=_at(21, 30), through=through)  # fmt: skip
+
+    assert run(Broken()) == 1
+    assert run(Chat(), dry_run=True) == 0
+    assert fallbacks.window(through, _at(21, 30)) == _at(21, 30, 24)  # nothing was sent
+    chat = Chat()
+    assert run(chat) == 0
+    assert "від 2026-12-24 21:30" in chat.sent[0]
+    assert fallbacks.window(through, _at(22, 0)) == _at(21, 30)
