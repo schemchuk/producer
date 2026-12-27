@@ -1,6 +1,14 @@
 # STATUS
 
-Handoff for the next session (updated 2026-12-25).
+Handoff for the next session (updated 2026-12-27).
+
+- **2026-12-27, Hivewood: why views fell, and what follows.** Until 2026-12-23 they did not fall:
+  about 1 000 a reel, 99 % from the Shorts feed, viewers held better (28 -> 39 % do not swipe).
+  026 had a weak start (21 %); 027 and 029 were 83-89 s and got 218 and 249: length is the
+  likely cause, not proven (their curves come about 2026-12-29). Built there: T99 (week plan
+  retried, `YouTube/` and `TikTok/` folders), T101 (the daily report is conclusions). **Owed:
+  T100** (YouTube 20-30 s, TikTok 62-90 s), in a new window in Hivewood, before 2027-01-02.
+  Check on 2026-12-28: `episodes/week-2026-W53.yaml` exists; the first long episode is 2027-01-03.
 
 - **2026-12-25, T52: the evening report sees cycle stops and loses no evening.** Stops and
   failed releases that no longer come are left out; a run reads from where the last one
