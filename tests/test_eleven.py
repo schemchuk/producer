@@ -41,7 +41,7 @@ def test_the_real_config_puts_history_first() -> None:
     first = [p.name for p in s.projects if p.first]
     assert first == ["history-en"]
     shares = {p.name: p.share for p in s.projects}
-    assert shares == {"history-en": 40, "hivewood": 50}  # T53, his word 2026-12-27
+    assert shares == {"history-en": 30, "hivewood": 60}  # T53, his word 2026-12-27
     assert sum(shares.values()) + s.reserve <= 100
 
 
