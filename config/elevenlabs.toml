@@ -1,5 +1,6 @@
 # ElevenLabs credits split between the projects (T49, his word 2026-12-18: Hivewood and
-# history-en use ElevenLabs, history-en first). Read by `producer eleven`.
+# history-en use ElevenLabs, history-en first; T53, his word 2026-12-27: Hivewood 50,
+# history-en 40). Read by `producer eleven`.
 
 # The `.env` holding ELEVENLABS_API_KEY (Sound Effects, Music, User read). Read, never printed.
 key = "~/VS_Code_projects/studio/team/assembly/.env"
@@ -13,11 +14,11 @@ reserve = 10
 # `first = true`: may spend the reserve when its own share runs out (history-en).
 [[project]]
 name = "history-en"
-share = 60
+share = 40
 root = "~/VS_Code_projects/studio/history-en"
 first = true
 
 [[project]]
 name = "hivewood"
-share = 30
+share = 50
 root = "~/VS_Code_projects/hivewood"
