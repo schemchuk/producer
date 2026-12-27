@@ -585,7 +585,7 @@ first; nothing may fail because a quota ran out.
   (`/v1/user/subscription`, spend by product from `/v1/usage/character-stats`; source
   `elevenlabs-api` in `knowledge/sources.yaml`), each project's spend from assembly's
   `*.gen.json` sidecars under its folder dated in the period, the rest "not by a project".
-- `config/elevenlabs.toml`: history-en 60%, Hivewood 30%, reserve 10% that only the `first`
+- `config/elevenlabs.toml`: history-en 60%, Hivewood 30% (T53: 40% and 50%), reserve 10% that only the `first`
   project (history-en) may spend. Writes `eleven-quota/v1` to
   `~/.local/share/producer/elevenlabs-quota.json` (root, quota, used, left per project,
   `account_left`), the file assembly checks before a call (assembly task).
@@ -643,3 +643,11 @@ first; nothing may fail because a quota ran out.
 - **Accept:** a stop that recovered is not named, one still coming is; a failure logged at
   22:00 is in the next evening's report, also after a send that failed.
 - **Tests:** fixtures only, no network, no neighbour's files.
+
+### T53 — Hivewood takes half of the ElevenLabs credits (his word 2026-12-27) — done
+- **Why:** on 2026-12-27 Hivewood had spent 10 715 of its 11 960 credits with two weeks of the
+  period left; history-en had spent 1 293 of 23 920 and re-uses its music.
+- **Change:** `config/elevenlabs.toml`: Hivewood 50%, history-en 40%, reserve 10% (history-en is
+  still `first`). Hivewood saves music on its side (its T103), never sounds (his word).
+- **Accept:** `producer eleven` shows Hivewood about 9 200 credits left until 2027-01-10.
+- **Tests:** `tests/test_eleven.py`: the shares of the real config.
